@@ -6,11 +6,24 @@
 <title>로또 번호 추첨</title>
 <style>
   :root {
-    --bg: #0f172a;
+    --bg-grad-1: #0f172a;
+    --bg-grad-2: #1e1b4b;
     --card: #1e293b;
     --text: #f1f5f9;
     --sub: #94a3b8;
     --accent: #fbbf24;
+    --border: rgba(255,255,255,0.08);
+    --shadow: rgba(0,0,0,0.4);
+  }
+  :root[data-theme="light"] {
+    --bg-grad-1: #e0e7ff;
+    --bg-grad-2: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --sub: #64748b;
+    --accent: #f59e0b;
+    --border: rgba(0,0,0,0.08);
+    --shadow: rgba(0,0,0,0.15);
   }
   * { box-sizing: border-box; }
   body {
@@ -19,19 +32,45 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #0f172a, #1e1b4b);
+    background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2));
     font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     color: var(--text);
     padding: 24px;
+    transition: background 0.3s, color 0.3s;
   }
   .card {
+    position: relative;
     background: var(--card);
     border-radius: 20px;
     padding: 40px 32px;
     width: 100%;
     max-width: 480px;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    box-shadow: 0 20px 60px var(--shadow);
     text-align: center;
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+  .theme-toggle {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.15s, background 0.2s;
+  }
+  .theme-toggle:hover {
+    transform: translateY(0) scale(1.05);
+    box-shadow: none;
+    background: var(--border);
   }
   h1 {
     margin: 0 0 8px;
@@ -102,7 +141,7 @@
     align-items: center;
     gap: 8px;
     padding: 8px 0;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
+    border-bottom: 1px solid var(--border);
     font-size: 13px;
     color: var(--sub);
   }
@@ -121,6 +160,7 @@
 </head>
 <body>
   <div class="card">
+    <button id="themeToggle" class="theme-toggle" aria-label="테마 전환" title="다크/화이트 모드 전환">🌙</button>
     <h1>🎱 로또 번호 추첨</h1>
     <p class="desc">1~45 중 서로 다른 6개의 번호를 무작위로 뽑아드려요</p>
     <div id="balls" class="balls"></div>
@@ -177,6 +217,24 @@
   });
 
   renderBalls(drawNumbers());
+
+  const themeToggle = document.getElementById('themeToggle');
+  const root = document.documentElement;
+
+  function applyTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    themeToggle.textContent = theme === 'light' ? '☀️' : '🌙';
+  }
+
+  const savedTheme = localStorage.getItem('theme');
+  const systemTheme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  applyTheme(savedTheme || systemTheme);
+
+  themeToggle.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    applyTheme(next);
+    localStorage.setItem('theme', next);
+  });
 </script>
 </body>
 </html>
