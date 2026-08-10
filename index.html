@@ -30,6 +30,7 @@
     margin: 0;
     min-height: 100vh;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2));
@@ -47,6 +48,16 @@
     max-width: 480px;
     box-shadow: 0 20px 60px var(--shadow);
     text-align: center;
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+  .comments-wrap {
+    width: 100%;
+    max-width: 480px;
+    margin-top: 24px;
+    background: var(--card);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 20px 60px var(--shadow);
     transition: background 0.3s, box-shadow 0.3s;
   }
   .theme-toggle {
@@ -177,6 +188,29 @@
     <div id="history" class="history"></div>
     <a class="back-link" href="partnership.html">🤝 제휴 문의</a>
   </div>
+
+  <div class="comments-wrap">
+    <div id="disqus_thread"></div>
+  </div>
+
+<script>
+    /**
+    *  RECOMMENDED CONFIGURATION VARIABLES: EDIT AND UNCOMMENT THE SECTION BELOW TO INSERT DYNAMIC VALUES FROM YOUR PLATFORM OR CMS.
+    *  LEARN WHY DEFINING THESE VARIABLES IS IMPORTANT: https://disqus.com/admin/universalcode/#configuration-variables    */
+    /*
+    var disqus_config = function () {
+    this.page.url = PAGE_URL;  // Replace PAGE_URL with your page's canonical URL variable
+    this.page.identifier = PAGE_IDENTIFIER; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+    };
+    */
+    (function() { // DON'T EDIT BELOW THIS LINE
+    var d = document, s = d.createElement('script');
+    s.src = 'https://tokos-1.disqus.com/embed.js';
+    s.setAttribute('data-timestamp', +new Date());
+    (d.head || d.body).appendChild(s);
+    })();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
 
 <script>
   function colorClass(n) {
