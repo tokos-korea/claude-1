@@ -170,12 +170,32 @@
   .back-link {
     display: block;
     text-align: center;
-    margin-top: 20px;
+    margin-top: 14px;
     font-size: 13px;
     color: var(--sub);
     text-decoration: none;
   }
   .back-link:hover { color: var(--accent); }
+  .feature-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 24px;
+    padding: 14px 24px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 15px;
+    color: #fff;
+    text-decoration: none;
+    background: linear-gradient(135deg, #f472b6, #a78bfa);
+    box-shadow: 0 8px 20px rgba(167,139,250,0.4);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .feature-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(167,139,250,0.5);
+  }
 </style>
 </head>
 <body>
@@ -186,8 +206,8 @@
     <div id="balls" class="balls"></div>
     <button id="drawBtn">번호 추첨하기</button>
     <div id="history" class="history"></div>
+    <a class="feature-link" href="animal-test.html">🐶🐱 동물상 테스트 해보기</a>
     <a class="back-link" href="partnership.html">🤝 제휴 문의</a>
-    <a class="back-link" href="animal-test.html">🐶🐱 동물상 테스트</a>
   </div>
 
   <div class="comments-wrap">
