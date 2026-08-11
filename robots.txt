@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tokos-korea.github.io/claude-1/sitemap.xml

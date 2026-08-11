@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google-adsense-account" content="ca-pub-5499317957221707">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5499317957221707" crossorigin="anonymous"></script>
-<title>로또 번호 추첨</title>
+<meta name="description" content="1~45 중 서로 다른 6개의 로또 번호를 무작위로 뽑아주는 무료 번호 생성기. 사용법, 생성 방식 안내와 자주 묻는 질문을 함께 제공합니다.">
+<link rel="canonical" href="https://tokos-korea.github.io/claude-1/index.html">
+<title>로또 번호 추첨 - 무료 로또 번호 생성기 | 로또프렌즈</title>
 <style>
   :root {
     --bg-grad-1: #0f172a;
@@ -16,6 +18,7 @@
     --accent: #fbbf24;
     --border: rgba(255,255,255,0.08);
     --shadow: rgba(0,0,0,0.4);
+    --input-bg: rgba(255,255,255,0.06);
   }
   :root[data-theme="light"] {
     --bg-grad-1: #e0e7ff;
@@ -26,6 +29,7 @@
     --accent: #f59e0b;
     --border: rgba(0,0,0,0.08);
     --shadow: rgba(0,0,0,0.15);
+    --input-bg: rgba(0,0,0,0.03);
   }
   * { box-sizing: border-box; }
   body {
@@ -34,12 +38,46 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
     background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2));
     font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     color: var(--text);
-    padding: 24px;
     transition: background 0.3s, color 0.3s;
+  }
+  .site-header {
+    width: 100%;
+    max-width: 720px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 20px 24px;
+  }
+  .site-header .logo {
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .site-header nav {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .site-header nav a {
+    color: var(--sub);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .site-header nav a:hover, .site-header nav a.active { color: var(--accent); }
+  main.page {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 24px 24px;
   }
   .card {
     position: relative;
@@ -63,9 +101,6 @@
     transition: background 0.3s, box-shadow 0.3s;
   }
   .theme-toggle {
-    position: absolute;
-    top: 16px;
-    right: 16px;
     width: 40px;
     height: 40px;
     border-radius: 50%;
@@ -79,10 +114,10 @@
     cursor: pointer;
     padding: 0;
     transition: transform 0.15s, background 0.2s;
+    flex-shrink: 0;
   }
   .theme-toggle:hover {
-    transform: translateY(0) scale(1.05);
-    box-shadow: none;
+    transform: scale(1.05);
     background: var(--border);
   }
   h1 {
@@ -169,15 +204,6 @@
     font-weight: 700;
     color: #fff;
   }
-  .back-link {
-    display: block;
-    text-align: center;
-    margin-top: 14px;
-    font-size: 13px;
-    color: var(--sub);
-    text-decoration: none;
-  }
-  .back-link:hover { color: var(--accent); }
   .feature-link {
     display: flex;
     align-items: center;
@@ -198,23 +224,111 @@
     transform: translateY(-2px);
     box-shadow: 0 12px 28px rgba(167,139,250,0.5);
   }
+  .content-section {
+    width: 100%;
+    max-width: 480px;
+    margin-top: 24px;
+    background: var(--card);
+    border-radius: 20px;
+    padding: 28px 26px;
+    box-shadow: 0 20px 60px var(--shadow);
+    text-align: left;
+    line-height: 1.7;
+    font-size: 14px;
+  }
+  .content-section h2 { font-size: 17px; margin: 0 0 10px; }
+  .content-section h2:not(:first-child) { margin-top: 24px; }
+  .content-section p { margin: 0 0 10px; color: var(--sub); }
+  .content-section ol, .content-section ul { margin: 0 0 10px; padding-left: 18px; color: var(--sub); }
+  .content-section li { margin-bottom: 6px; }
+  details.faq { margin-bottom: 10px; border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; }
+  details.faq summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+  details.faq p { margin: 8px 0 0; }
+  .disclaimer-box {
+    font-size: 12px;
+    color: var(--sub);
+    background: var(--input-bg);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-top: 18px;
+  }
+  .site-footer {
+    width: 100%;
+    max-width: 720px;
+    padding: 8px 24px 32px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--sub);
+  }
+  .site-footer a { color: var(--sub); }
+  .site-footer a:hover { color: var(--accent); }
+  .site-footer .disclaimer { margin-top: 8px; opacity: 0.8; }
 </style>
 </head>
 <body>
-  <div class="card">
+  <header class="site-header">
+    <a href="index.html" class="logo">🎱 로또프렌즈</a>
+    <nav>
+      <a href="index.html" class="active">홈</a>
+      <a href="animal-test.html">동물상 테스트</a>
+      <a href="about.html">사이트 소개</a>
+      <a href="partnership.html">제휴 문의</a>
+    </nav>
     <button id="themeToggle" class="theme-toggle" aria-label="테마 전환" title="다크/화이트 모드 전환">🌙</button>
-    <h1>🎱 로또 번호 추첨</h1>
-    <p class="desc">1~45 중 서로 다른 6개의 번호를 무작위로 뽑아드려요</p>
-    <div id="balls" class="balls"></div>
-    <button id="drawBtn">번호 추첨하기</button>
-    <div id="history" class="history"></div>
-    <a class="feature-link" href="animal-test.html">🐶🐱 동물상 테스트 해보기</a>
-    <a class="back-link" href="partnership.html">🤝 제휴 문의</a>
-  </div>
+  </header>
 
-  <div class="comments-wrap">
-    <div id="disqus_thread"></div>
-  </div>
+  <main class="page">
+    <div class="card">
+      <h1>🎱 로또 번호 추첨</h1>
+      <p class="desc">1~45 중 서로 다른 6개의 번호를 무작위로 뽑아드려요</p>
+      <div id="balls" class="balls"></div>
+      <button id="drawBtn">번호 추첨하기</button>
+      <div id="history" class="history"></div>
+      <a class="feature-link" href="animal-test.html">🐶🐱 동물상 테스트 해보기</a>
+    </div>
+
+    <section class="content-section">
+      <h2>로또 번호 자동 생성기 소개</h2>
+      <p>이 페이지의 도구는 1부터 45까지의 숫자 중 서로 다른 6개를 완전히 무작위로 뽑아주는 번호 생성기입니다. 실제 로또 6/45 추첨과 동일한 숫자 범위 안에서 번호를 만들어 볼 수 있어, 번호를 고르기 어려울 때 참고하거나 재미로 즐기기 좋습니다.</p>
+
+      <h2>사용 방법</h2>
+      <ol>
+        <li>'번호 추첨하기' 버튼을 누르면 6개의 번호가 무작위로 나타납니다.</li>
+        <li>마음에 드는 조합이 나올 때까지 여러 번 눌러 볼 수 있습니다.</li>
+        <li>화면의 '추첨 기록'에서 방금 전까지 뽑았던 번호들을 다시 확인할 수 있습니다.</li>
+        <li>우측 상단 버튼으로 다크 모드와 라이트 모드를 전환할 수 있습니다.</li>
+      </ol>
+
+      <h2>번호 생성 방식</h2>
+      <p>번호는 자바스크립트의 난수 함수를 이용해 1~45 범위에서 중복 없이 6개를 추출하는 방식으로 만들어집니다. 특정 숫자가 더 자주 나오도록 설계되어 있지 않으며, 통계적으로 모든 번호가 뽑힐 확률은 동일합니다.</p>
+
+      <h2>자주 묻는 질문</h2>
+      <details class="faq">
+        <summary>이 번호로 로또를 사면 당첨 확률이 올라가나요?</summary>
+        <p>아닙니다. 로또 추첨은 완전한 무작위 확률 게임이며 특정 조합이 다른 조합보다 당첨 확률이 높지 않습니다. 이 도구는 번호를 고민하는 시간을 줄여주는 참고용 서비스입니다.</p>
+      </details>
+      <details class="faq">
+        <summary>뽑은 번호가 서버에 저장되나요?</summary>
+        <p>아니요. 추첨 기록은 현재 화면에서만 보여지며 별도 서버에 저장되지 않습니다. 새로고침하면 기록이 초기화됩니다.</p>
+      </details>
+      <details class="faq">
+        <summary>이 사이트는 동행복권과 관련이 있나요?</summary>
+        <p>아닙니다. 본 사이트는 동행복권 및 관련 기관과 무관하게 개인이 만든 비공식 도구입니다.</p>
+      </details>
+
+      <div class="disclaimer-box">본 서비스는 오락 및 참고 목적의 번호 생성 도구이며 실제 복권 당첨을 보장하지 않습니다. 복권 구매는 법정 연령 이상 이용자의 책임 아래 이루어져야 하며 과도한 구매는 지양해 주세요.</div>
+    </section>
+
+    <div class="comments-wrap">
+      <div id="disqus_thread"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><a href="about.html">사이트 소개</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="partnership.html">제휴 문의</a></p>
+    <p>&copy; 2026 로또프렌즈</p>
+    <p class="disclaimer">본 사이트는 동행복권과 무관한 개인 제작 사이트이며 실제 당첨을 보장하지 않습니다.</p>
+  </footer>
 
 <script>
     /**
