@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5c893389dbf2904d85f8dd17b70ac50, type: 3}
+  m_Name: PlayerStats
+  m_EditorClassIdentifier: Dawn.Runtime::Dawn.PlayerStats
+  maxHealth: 120
+  radius: 0.45
+  hurtInvulnerable: 0.8
+  hurtKnockback: 9
+  moveSpeed: 7.4
+  acceleration: 80
+  turnSpeed: 18
+  attackMoveFactor: 0.25
+  dashSpeed: 25
+  dashDuration: 0.17
+  dashInvulnerable: 0.27
+  dashCharges: 2
+  dashRecharge: 0.85
+  combo:
+  - damage: 20
+    range: 3
+    arc: 140
+    windup: 0.06
+    swing: 0.12
+    hitAt: 0.38
+    recover: 0.1
+    lunge: 9
+    knockback: 7
+    hitStop: 0.05
+    shake: 0.24
+    heavy: 0
+  - damage: 22
+    range: 3
+    arc: 140
+    windup: 0.05
+    swing: 0.12
+    hitAt: 0.38
+    recover: 0.1
+    lunge: 9
+    knockback: 7
+    hitStop: 0.055
+    shake: 0.26
+    heavy: 0
+  - damage: 42
+    range: 3.7
+    arc: 300
+    windup: 0.13
+    swing: 0.18
+    hitAt: 0.38
+    recover: 0.24
+    lunge: 13
+    knockback: 17
+    hitStop: 0.11
+    shake: 0.55
+    heavy: 1
+  comboWindow: 0.45
+  inputBuffer: 0.16
+  aimAssistRange: 4.8
+  aimAssistAngle: 65
+  burstMax: 100
+  burstPerHit: 2.5
+  burstPerOrb: 3
+  burstPerPerfectDodge: 14
+  burstDamage: 110
+  burstRadius: 9
+  burstKnockback: 18
+  burstCharge: 0.32
+  burstRecover: 0.3
+  orbHeal: 0.6
+  orbPickupRadius: 0.7
+  orbSpeed: 20

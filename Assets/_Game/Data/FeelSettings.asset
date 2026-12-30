@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 117b8ec3cced3364ba36d82d0be47195, type: 3}
+  m_Name: FeelSettings
+  m_EditorClassIdentifier: Dawn.Runtime::Dawn.FeelSettings
+  hitStopScale: 0.03
+  killHitStop: 0.09
+  lastKillScale: 0.18
+  lastKillTime: 1.1
+  perfectDodgeScale: 0.3
+  perfectDodgeTime: 0.55
+  hurtHitStop: 0.1
+  cameraPitch: 51
+  cameraDistance: 21
+  cameraFov: 34
+  cameraFollow: 6
+  cameraLookAhead: 1.6
+  shakePosition: 0.75
+  shakeAngle: 2.2
+  shakeDecay: 2.1
+  shakeFrequency: 26
+  kickDistance: 0.45
+  killShake: 0.35
+  hurtShake: 0.6
+  slamShake: 0.55
+  burstShake: 0.95
+  zoomPunch: 2.2
+  playerLight: 15
+  playerLightRange: 11
+  playerLightHeight: 4.3
+  playerLightColor: {r: 1, g: 0.76, b: 0.48, a: 1}
+  bloom: 0.85
+  bloomThreshold: 1.05
+  vignette: 0.3
+  hurtVignette: 0.52
+  hitAberration: 0.35
+  hurtColor: {r: 0.7, g: 0.04, b: 0.05, a: 1}
+  flashDecay: 9
+  hitSquash: 0.34
+  maxAttackers: 3
+  dissolveTime: 0.45
+  chainWindow: 2.6
+  hitsPerMultiplier: 10
+  maxMultiplier: 5
+  sfxVolume: 0.75
+  musicVolume: 0.42
+  minRenderScale: 0.6
+  maxRenderScale: 0.9
+  slowFrame: 18.5

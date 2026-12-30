@@ -1,0 +1,20 @@
+using UnityEngine;
+
+namespace Dawn
+{
+    public interface IGameInput
+    {
+        Vector2 Move { get; }
+        /// <summary>월드 좌표 조준점. 포인터가 없으면(패드) false.</summary>
+        bool TryGetAim(out Vector3 worldPoint);
+        bool AttackHeld { get; }
+        bool AttackPressed { get; }
+        bool DashPressed { get; }
+        bool BurstPressed { get; }
+        bool PausePressed { get; }
+        bool ConfirmPressed { get; }
+        /// <summary>0~2, 선택하지 않았으면 -1.</summary>
+        int ChoicePressed { get; }
+        void Tick(float dt);
+    }
+}

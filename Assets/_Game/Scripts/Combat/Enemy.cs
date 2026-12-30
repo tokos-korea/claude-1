@@ -1,0 +1,253 @@
+using UnityEngine;
+
+namespace Dawn
+{
+    /// <summary>적의 공통 흐름: 등장 → 이동 → 예고 → 공격 → 빈틈. 종류별 차이는 하위 클래스가 채운다.</summary>
+    public abstract class Enemy
+    {
+        protected enum Phase { Spawn, Move, Windup, Strike, Recover, Stagger, Dead }
+
+        protected readonly EnemyDefinition Data;
+        protected readonly CharacterModel Model;
+        protected Phase State = Phase.Spawn;
+        protected float Timer;
+        protected float Cooldown;
+        protected Vector3 Velocity;
+        protected Telegraph Warning;
+        protected bool Struck;
+        protected float Clock;
+        protected float Lift;
+        private Vector3 _knock;
+        private float _flash;
+        private float _squash;
+        private float _dissolve;
+        private float _orbit;
+
+        public Health Health { get; }
+        public EnemyKind Kind => Data.kind;
+        public string Name => Data.displayName;
+        public Vector3 Position { get; protected set; }
+        public Vector3 Facing { get; protected set; } = Vector3.back;
+        public float Radius => Data.radius;
+        public Vector3 Center => Position + Vector3.up * (Model.Height * 0.5f + Lift);
+        public bool Attacking => State == Phase.Windup || State == Phase.Strike;
+        public virtual bool Targetable => State != Phase.Spawn && State != Phase.Dead;
+        public bool Finished { get; private set; }
+        public virtual bool UsesAttackTurn => true;
+
+        protected Color Tint => new Color(Mathf.Min(1, Data.rim.r), Mathf.Min(1, Data.rim.g), Mathf.Min(1, Data.rim.b), 1);
+
+        protected Enemy(EnemyDefinition data, Vector3 position, Transform parent)
+        {
+            Data = data;
+            Health = new Health(data.health);
+            Model = ModelFactory.Create(data, parent, Game.Config.toon);
+            Position = position;
+            Facing = CombatMath.FlatDirection(Game.Player.Position - position, Vector3.back);
+            Timer = data.spawnTime;
+            Cooldown = data.cooldown * Random.Range(0.3f, 1f);
+            Clock = Random.value * 10;
+            _orbit = Random.value < 0.5f ? -1 : 1;
+            Model.SetDissolve(1.1f);
+            Pose(0);
+            Game.Fx.Spawn(position, Tint, data.modelScale);
+            Game.Audio.Play(Sfx.Spawn, 0.55f, 0.15f);
+        }
+
+        public void Tick(float dt)
+        {
+            Clock += dt;
+            _flash = Mathf.MoveTowards(_flash, 0, Game.Feel.flashDecay * dt);
+            _squash = Mathf.Lerp(_squash, 0, 1 - Mathf.Exp(-11 * dt));
+            _knock = Vector3.Lerp(_knock, Vector3.zero, 1 - Mathf.Exp(-7.5f * dt));
+
+            if (State == Phase.Dead)
+            {
+                _dissolve += dt / DeathTime;
+                Model.SetDissolve(Mathf.Clamp01(_dissolve) * 1.1f);
+                Position += _knock * dt;
+                Pose(dt);
+                if (_dissolve >= 1) Finished = true;
+                return;
+            }
+
+            Timer -= dt;
+            if (State == Phase.Spawn)
+            {
+                Model.SetDissolve(Mathf.Clamp01(Timer / Data.spawnTime) * 1.1f);
+                if (Timer <= 0)
+                {
+                    State = Phase.Move;
+                    Model.SetDissolve(0);
+                    OnSpawned();
+                }
+            }
+            else Think(dt);
+
+            Position = Game.Arena.Resolve(Position + (Velocity + _knock) * dt, Data.radius);
+            Pose(dt);
+        }
+
+        protected virtual float DeathTime => Game.Feel.dissolveTime;
+        protected virtual void OnSpawned() { }
+
+        protected virtual void Think(float dt)
+        {
+            Vector3 to = CombatMath.Flat(Game.Player.Position - Position);
+            float distance = to.magnitude;
+            switch (State)
+            {
+                case Phase.Move:
+                    Cooldown -= dt;
+                    Turn(to, 9, dt);
+                    Velocity = Vector3.MoveTowards(Velocity, Steer(to, distance), 26 * dt);
+                    if (Cooldown <= 0 && distance < Data.attackRange && Game.Player.Alive && Game.Horde.TryTakeTurn(this)) BeginWindup(to);
+                    break;
+                case Phase.Windup:
+                    Velocity = Vector3.MoveTowards(Velocity, Vector3.zero, 40 * dt);
+                    if (Timer <= 0)
+                    {
+                        State = Phase.Strike;
+                        Timer = Data.strike;
+                        Struck = false;
+                        StrikeStart();
+                    }
+                    break;
+                case Phase.Strike:
+                    StrikeTick(dt);
+                    if (Timer <= 0)
+                    {
+                        State = Phase.Recover;
+                        Timer = Data.recover;
+                        Velocity *= 0.2f;
+                    }
+                    break;
+                case Phase.Recover:
+                case Phase.Stagger:
+                    Velocity = Vector3.MoveTowards(Velocity, Vector3.zero, 34 * dt);
+                    if (Timer > 0) break;
+                    if (State == Phase.Recover) Cooldown = Data.cooldown * Random.Range(0.8f, 1.25f);
+                    State = Phase.Move;
+                    break;
+            }
+        }
+
+        private void BeginWindup(Vector3 to)
+        {
+            State = Phase.Windup;
+            Timer = Data.windup;
+            Facing = CombatMath.FlatDirection(to, Facing);
+            WindupStart();
+        }
+
+        protected virtual void WindupStart() { }
+        protected virtual void StrikeStart() { }
+        protected virtual void StrikeTick(float dt) { }
+        protected abstract void AnimateParts(float dt);
+
+        protected virtual Vector3 Steer(Vector3 to, float distance)
+        {
+            Vector3 toward = distance > 0.01f ? to / distance : Vector3.zero;
+            Vector3 around = Vector3.Cross(Vector3.up, toward) * _orbit;
+            float hold = Data.attackRange * 0.72f;
+            Vector3 wish = distance > hold ? toward + around * 0.22f : around * 0.6f - toward * 0.25f;
+            return (wish + Separation()) * Data.moveSpeed;
+        }
+
+        protected Vector3 Separation()
+        {
+            Vector3 push = Vector3.zero;
+            for (int i = 0; i < Game.Enemies.Count; i++)
+            {
+                Enemy other = Game.Enemies[i];
+                if (other == this) continue;
+                Vector3 away = CombatMath.Flat(Position - other.Position);
+                float min = Radius + other.Radius + 0.55f;
+                float distance = away.magnitude;
+                if (distance < min && distance > 0.001f) push += away / distance * (1 - distance / min) * 2.2f;
+            }
+            return push;
+        }
+
+        protected void Turn(Vector3 to, float speed, float dt)
+        {
+            if (to.sqrMagnitude < 0.001f) return;
+            Facing = Vector3.Slerp(Facing, to.normalized, 1 - Mathf.Exp(-speed * dt)).normalized;
+        }
+
+        protected bool HurtPlayerWithin(Vector3 center, float radius)
+        {
+            Vector3 to = CombatMath.Flat(Game.Player.Position - center);
+            if (to.magnitude > radius + Game.Player.Radius) return false;
+            return Game.Player.TryHurt(Data.damage, CombatMath.FlatDirection(to, Facing));
+        }
+
+        public virtual void TakeHit(float damage, Vector3 direction, float knockback, bool heavy)
+        {
+            if (!Targetable) return;
+            float dealt = Health.Damage(damage);
+            Game.Run.RegisterHit();
+            _flash = 1;
+            _squash = Game.Feel.hitSquash * (heavy ? 1.3f : 1);
+            _knock = direction * (knockback * (1 - Data.knockbackResist));
+            Vector3 point = Center - direction * Radius * 0.5f;
+            Game.Fx.Hit(point, direction, Tint, heavy);
+            Game.Ui.Numbers.Damage(Center + Vector3.up * 0.7f, dealt, heavy);
+
+            if (Health.Dead)
+            {
+                Die(direction);
+                return;
+            }
+            if (Data.stagger <= 0 || State == Phase.Strike) return;
+            CancelWarning();
+            State = Phase.Stagger;
+            Timer = Data.stagger * (heavy ? 1.5f : 1);
+        }
+
+        protected void CancelWarning()
+        {
+            Warning?.Cancel();
+            Warning = null;
+        }
+
+        protected virtual void Die(Vector3 direction)
+        {
+            CancelWarning();
+            State = Phase.Dead;
+            Velocity = Vector3.zero;
+            _knock *= 1.25f;
+            _dissolve = 0;
+            Game.Fx.Death(Center, direction, Tint, Data.modelScale);
+            Game.Orbs.Drop(Position, Data.orbs);
+            Game.Time.HitStop(Game.Feel.killHitStop, Game.Feel.hitStopScale);
+            Game.Camera.Shake(Game.Feel.killShake);
+            Game.Audio.Play(Sfx.Death, 0.9f, 0.14f);
+            Game.Player.Health.Heal(Game.Run.HealOnKill);
+            Game.Run.RegisterKill(Data.score);
+            Game.Director.OnEnemyKilled(this);
+        }
+
+        /// <summary>장을 다시 시작할 때 점수 없이 치운다.</summary>
+        public void Remove()
+        {
+            CancelWarning();
+            Finished = true;
+        }
+
+        private void Pose(float dt)
+        {
+            Transform root = Model.Root;
+            float rise = State == Phase.Spawn ? -Mathf.Clamp01(Timer / Data.spawnTime) * Model.Height * 0.7f : 0;
+            Vector3 jitter = _flash > 0.3f ? new Vector3(Mathf.Sin(Clock * 90), 0, Mathf.Cos(Clock * 77)) * (0.06f * _flash) : Vector3.zero;
+            root.position = Position + Vector3.up * (rise + Lift) + jitter;
+            root.rotation = Quaternion.LookRotation(Facing);
+            float s = Data.modelScale;
+            root.localScale = new Vector3(s * (1 + _squash * 0.6f), s * (1 - _squash * 0.7f), s * (1 + _squash * 0.6f));
+            Model.SetFlash(_flash * _flash);
+            AnimateParts(dt);
+        }
+
+        public void Destroy() => Model.Destroy();
+    }
+}

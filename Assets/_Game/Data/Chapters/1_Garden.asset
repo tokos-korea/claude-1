@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aabc9bd088396cf4e9a76613284474ad, type: 3}
+  m_Name: 1_Garden
+  m_EditorClassIdentifier: Dawn.Runtime::Dawn.ChapterDefinition
+  title: "\uAC00\uB77C\uC549\uC740 \uC815\uC6D0"
+  subtitle: "\uCCAB \uBC88\uC9F8 \uBD88\uC528"
+  style: 0
+  seed: 11
+  arenaRadius: 13.5
+  healOnEnter: 1
+  palette:
+    top: {r: 0.039215688, g: 0.07058824, b: 0.1882353, a: 1}
+    horizon: {r: 0.18039216, g: 0.43529412, b: 0.5568628, a: 1}
+    cloud: {r: 0.10980392, g: 0.27058825, b: 0.3764706, a: 1}
+    cloudDeep: {r: 0.043137256, g: 0.11372549, b: 0.2, a: 1}
+    cloudCrest: {r: 0.36862746, g: 0.62352943, b: 0.72156864, a: 1}
+    fog: {r: 0.105882354, g: 0.25490198, b: 0.34901962, a: 1}
+    light: {r: 0.6117647, g: 0.78431374, b: 1, a: 1}
+    lightIntensity: 1.15
+    lightAngles: {x: 48, y: -38}
+    ambientSky: {r: 0.2901961, g: 0.39215687, b: 0.53333336, a: 1}
+    ambientGround: {r: 0.11372549, g: 0.15686275, b: 0.21960784, a: 1}
+    orb: {r: 2.3, g: 2.8, b: 3.4, a: 1}
+    orbSize: 0.075
+    eclipse: 0
+    stars: 1
+    aurora: 0.8
+    accent: {r: 0.5, g: 1.7, b: 1.6, a: 1}
+    stone: {r: 0.49803922, g: 0.5137255, b: 0.53333336, a: 1}
+    foliage: {r: 0.16862746, g: 0.36078432, b: 0.30588236, a: 1}
+    saturation: 8
+    exposure: 0
+  waves:
+  - groups:
+    - kind: 0
+      count: 7
+    maxAlive: 5
+    interval: 0.5
+  - groups:
+    - kind: 0
+      count: 6
+    - kind: 1
+      count: 3
+    maxAlive: 5
+    interval: 0.5
+  - groups:
+    - kind: 0
+      count: 7
+    - kind: 1
+      count: 2
+    - kind: 2
+      count: 3
+    maxAlive: 6
+    interval: 0.45
+  endsWithBoss: 0

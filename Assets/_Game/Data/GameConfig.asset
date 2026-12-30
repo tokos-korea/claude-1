@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48cfb6d4d79b6f8498f02de2b80211d8, type: 3}
+  m_Name: GameConfig
+  m_EditorClassIdentifier: Dawn.Runtime::Dawn.GameConfig
+  player: {fileID: 11400000, guid: 53fb3c89ae60b0046a5a5d213fb4cabb, type: 2}
+  boss: {fileID: 11400000, guid: 1f3f90892b81f484c85fffc924ccf568, type: 2}
+  feel: {fileID: 11400000, guid: e6da349ba6433b74e8f250a3080858c4, type: 2}
+  enemies:
+  - {fileID: 11400000, guid: eaebfb3c32b2f8e4c8ec59bced44a38a, type: 2}
+  - {fileID: 11400000, guid: 0aa7def61a6dba243854d51ff4b6fe23, type: 2}
+  - {fileID: 11400000, guid: e272218820cdef9478d1edf5449a405c, type: 2}
+  - {fileID: 11400000, guid: afaf2c98f1491c3498c9b8dc8066815a, type: 2}
+  - {fileID: 11400000, guid: 22782b2121f9e054ea1b3299ca90a36a, type: 2}
+  chapters:
+  - {fileID: 11400000, guid: 90f75424efbc40a4897513398aeac148, type: 2}
+  - {fileID: 11400000, guid: ba4edbbe7ea25614d86afb5b6052a35b, type: 2}
+  - {fileID: 11400000, guid: b2829886f68a44846b39b9371650e2e6, type: 2}
+  upgrades:
+  - {fileID: 11400000, guid: 5fb148a966548794eb85bc0262433cae, type: 2}
+  - {fileID: 11400000, guid: 4020c01170d518948983f2b436b5bb49, type: 2}
+  - {fileID: 11400000, guid: 4550cf8b210fdb247947a603c94ef676, type: 2}
+  - {fileID: 11400000, guid: a308d49bd71245f44ae02e471302ec2a, type: 2}
+  - {fileID: 11400000, guid: 968e6251697d7ff4b99001a1e108017f, type: 2}
+  - {fileID: 11400000, guid: 879db20f648d25c4690028c968c9764f, type: 2}
+  - {fileID: 11400000, guid: b5c0da232deb4e7419486839c4012758, type: 2}
+  - {fileID: 11400000, guid: ea7e809352ac02041ad82df363c05a57, type: 2}
+  endingPalette:
+    top: {r: 0.24313726, g: 0.43529412, b: 0.6901961, a: 1}
+    horizon: {r: 1, g: 0.70980394, b: 0.41960785, a: 1}
+    cloud: {r: 0.9490196, g: 0.6627451, b: 0.54901963, a: 1}
+    cloudDeep: {r: 0.7529412, g: 0.47843137, b: 0.5254902, a: 1}
+    cloudCrest: {r: 1, g: 0.8901961, b: 0.7411765, a: 1}
+    fog: {r: 0.9411765, g: 0.68235296, b: 0.5568628, a: 1}
+    light: {r: 1, g: 0.8509804, b: 0.627451, a: 1}
+    lightIntensity: 2.3
+    lightAngles: {x: 24, y: 168}
+    ambientSky: {r: 0.7882353, g: 0.7058824, b: 0.76862746, a: 1}
+    ambientGround: {r: 0.5411765, g: 0.41568628, b: 0.4, a: 1}
+    orb: {r: 9, g: 6, b: 3.2, a: 1}
+    orbSize: 0.07
+    eclipse: 0
+    stars: 0
+    aurora: 0
+    accent: {r: 2.2, g: 1.4, b: 0.6, a: 1}
+    stone: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+    foliage: {r: 0, g: 1, b: 0, a: 1}
+    saturation: 12
+    exposure: 0.05
+  toon: {fileID: 2100000, guid: fa22a7cfb15d127478760435f85dc934, type: 2}
+  grass: {fileID: 2100000, guid: 4d6def20e01a6e843b23c3210e9bfd52, type: 2}
+  glowSolid: {fileID: 2100000, guid: ea448144b33143946a38965580f848f0, type: 2}
+  glowDisc: {fileID: 2100000, guid: ad4d9a843d367164392c3c041db33873, type: 2}
+  glowRing: {fileID: 2100000, guid: fbee4445371ee4d4ea71e11117ad7e75, type: 2}
+  glowSpark: {fileID: 2100000, guid: 5ce5898af47a7304a808dc59125e9d1e, type: 2}
+  glowBeam: {fileID: 2100000, guid: 1bcc7f64d12101642bc08c0f4ddb4d03, type: 2}
+  slash: {fileID: 2100000, guid: f15a90b9508229d4ea39f94c48ec132a, type: 2}
+  telegraph: {fileID: 2100000, guid: a86b9335c15eec14a867c58e48fbf1ef, type: 2}
+  sky: {fileID: 2100000, guid: 1418d84083006ec49b2ee012e2fe3348, type: 2}
+  cloudSea: {fileID: 2100000, guid: ba8a12f3c67865b4099d47d9e870bb9e, type: 2}
+  volume: {fileID: 11400000, guid: aaa4847945a5fce4b999e78bde9d1d5d, type: 2}

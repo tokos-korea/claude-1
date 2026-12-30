@@ -1,0 +1,499 @@
+using UnityEngine;
+
+namespace Dawn
+{
+    public sealed class PlayerController
+    {
+        private enum Action { Free, Windup, Swing, Recover, Dash, BurstCharge, BurstRecover, Down }
+
+        private static readonly Color Gold = new Color(1, 0.77f, 0.42f);
+
+        private readonly PlayerStats _stats;
+        private readonly CharacterModel _model;
+        private readonly Ribbon _scarfA;
+        private readonly Ribbon _scarfB;
+        private readonly ComboTracker _combo;
+        private readonly Light _light;
+
+        private Action _action;
+        private float _timer;
+        private Vector3 _velocity;
+        private Vector3 _knock;
+        private Vector3 _dashDirection;
+        private float _invulnerable;
+        private float _dodgeWindow;
+        private float _attackBuffer;
+        private float _dashBuffer;
+        private float _dashEnergy;
+        private float _ghostTimer;
+        private float _gatherTimer;
+        private float _stride;
+        private float _flash;
+        private float _swingAngle = 55;
+        private float _bodyTwist;
+        private float _squash;
+        private bool _perfectUsed;
+        private bool _landed;
+        private int _step;
+        private float _burst;
+
+        public Health Health { get; }
+        public Vector3 Position { get; private set; }
+        public Vector3 Facing { get; private set; } = Vector3.forward;
+        public float Radius => _stats.radius;
+        public bool Alive => !Health.Dead;
+        public float BurstRatio => _burst / _stats.burstMax;
+        public bool BurstReady => _burst >= _stats.burstMax;
+        public int MaxDashes => _stats.dashCharges + Game.Run.ExtraDashes;
+        public float DashEnergy => _dashEnergy;
+        /// <summary>연출 중에는 입력을 받지 않는다.</summary>
+        public bool Controllable { get; set; }
+        public CharacterModel Model => _model;
+
+        public PlayerController(GameConfig config, Transform parent)
+        {
+            _stats = config.player;
+            Health = new Health(_stats.maxHealth);
+            _combo = new ComboTracker(_stats.combo.Length, _stats.comboWindow);
+            _model = ModelFactory.Warden(parent, config.toon);
+            var root = new Color(1, 0.62f, 0.25f, 0.22f);
+            var tip = new Color(1, 0.36f, 0.2f, 0.5f);
+            _scarfA = new Ribbon(_model.Body, new Vector3(-0.1f, 0.96f, -0.2f), 11, 1.75f, 0.27f, root, tip, _model.Material);
+            _light = new GameObject("WardenLight").AddComponent<Light>();
+            _light.transform.SetParent(_model.Root, false);
+            _light.transform.localPosition = new Vector3(0, config.feel.playerLightHeight, 0.5f);
+            _light.type = LightType.Point;
+            _light.color = config.feel.playerLightColor;
+            _light.range = config.feel.playerLightRange;
+            _light.intensity = config.feel.playerLight;
+            _light.shadows = LightShadows.None;
+            _scarfB = new Ribbon(_model.Body, new Vector3(0.12f, 0.94f, -0.2f), 9, 1.3f, 0.2f, root, tip, _model.Material);
+        }
+
+        public void Place(Vector3 position, Vector3 facing)
+        {
+            Position = position;
+            Facing = facing;
+            _velocity = _knock = Vector3.zero;
+            _action = Action.Free;
+            _dashEnergy = MaxDashes;
+            _invulnerable = _dodgeWindow = 0;
+            _attackBuffer = _dashBuffer = 0;
+            _combo.Reset();
+            _model.SetDissolve(0);
+            Animate(0.016f);
+            _scarfA.Snap();
+            _scarfB.Snap();
+        }
+
+        public void ResetForNewRun()
+        {
+            _burst = 0;
+            Health.Refill();
+        }
+
+        public void CollectOrb()
+        {
+            GainBurst(_stats.burstPerOrb);
+            Health.Heal(_stats.orbHeal);
+            Game.Audio.Play(Sfx.Orb, 0.5f, 0.12f);
+        }
+
+        private void GainBurst(float amount)
+        {
+            bool before = BurstReady;
+            _burst = Mathf.Min(_stats.burstMax, _burst + amount * Game.Run.BurstFactor);
+            if (before || !BurstReady) return;
+            Game.Audio.Play(Sfx.Ready);
+            Game.Fx.Ring(Position, 5, 0.5f, Gold);
+        }
+
+        public void Tick(float dt)
+        {
+            _invulnerable -= dt;
+            _dodgeWindow -= dt;
+            _attackBuffer -= dt;
+            _dashBuffer -= dt;
+            _flash = Mathf.MoveTowards(_flash, 0, dt * 6);
+            _squash = Mathf.Lerp(_squash, 0, 1 - Mathf.Exp(-12 * dt));
+            _dashEnergy = Mathf.Min(MaxDashes, _dashEnergy + dt / _stats.dashRecharge);
+
+            Vector3 move = Vector3.zero;
+            bool attack = false;
+            if (Controllable && Alive)
+            {
+                IGameInput input = Game.Input;
+                move = new Vector3(input.Move.x, 0, input.Move.y);
+                if (input.AttackPressed) _attackBuffer = _stats.inputBuffer;
+                if (input.DashPressed) _dashBuffer = _stats.inputBuffer;
+                attack = input.AttackHeld || _attackBuffer > 0;
+                if (_dashBuffer > 0 && _dashEnergy >= 1 && _action != Action.Dash && _action != Action.BurstCharge) StartDash(move);
+                else if (input.BurstPressed && BurstReady && _action != Action.Dash && _action != Action.BurstCharge) StartBurst();
+            }
+
+            _timer -= dt;
+            float control = 1;
+            switch (_action)
+            {
+                case Action.Free:
+                    _combo.TickIdle(dt);
+                    if (attack) StartAttack(move);
+                    break;
+                case Action.Windup:
+                    control = _stats.attackMoveFactor;
+                    if (_timer <= 0) Strike();
+                    break;
+                case Action.Swing:
+                    control = 0;
+                    if (!_landed && _timer <= _stats.combo[_step].swing * (1 - _stats.combo[_step].hitAt)) Land();
+                    if (_timer <= 0)
+                    {
+                        _action = Action.Recover;
+                        _timer = _stats.combo[_step].recover;
+                    }
+                    break;
+                case Action.Recover:
+                    control = _stats.attackMoveFactor * 1.6f;
+                    if (_timer <= 0)
+                    {
+                        _action = Action.Free;
+                        if (attack) StartAttack(move);
+                    }
+                    break;
+                case Action.Dash:
+                    TickDash(dt);
+                    control = 0;
+                    break;
+                case Action.BurstCharge:
+                    control = 0;
+                    _gatherTimer -= dt;
+                    if (_gatherTimer <= 0)
+                    {
+                        _gatherTimer = 0.012f;
+                        Game.Fx.Gather(Position + Vector3.up * 0.9f, Gold);
+                    }
+                    if (_timer <= 0) ReleaseBurst();
+                    break;
+                case Action.BurstRecover:
+                    control = 0.3f;
+                    if (_timer <= 0) _action = Action.Free;
+                    break;
+                case Action.Down:
+                    control = 0;
+                    break;
+            }
+
+            if (_action != Action.Dash)
+            {
+                Vector3 goal = move * (_stats.moveSpeed * Game.Run.SpeedFactor * control);
+                _velocity = Vector3.MoveTowards(_velocity, goal, _stats.acceleration * dt);
+                if (_action == Action.Free && move.sqrMagnitude > 0.02f)
+                    Facing = Vector3.Slerp(Facing, move.normalized, 1 - Mathf.Exp(-_stats.turnSpeed * dt)).normalized;
+            }
+            _knock = Vector3.Lerp(_knock, Vector3.zero, 1 - Mathf.Exp(-9 * dt));
+            Position = Game.Arena.Resolve(Position + (_velocity + _knock) * dt, _stats.radius);
+            Animate(dt);
+        }
+
+        private void StartAttack(Vector3 move)
+        {
+            _attackBuffer = 0;
+            _step = _combo.Begin();
+            AttackStep step = _stats.combo[_step];
+            Aim(move, step.range);
+            _action = Action.Windup;
+            _timer = step.windup;
+        }
+
+        private void Aim(Vector3 move, float range)
+        {
+            Vector3 wish = Facing;
+            if (Game.Input.TryGetAim(out Vector3 point)) wish = CombatMath.FlatDirection(point - Position, Facing);
+            else if (move.sqrMagnitude > 0.05f) wish = move.normalized;
+
+            Enemy best = null;
+            float bestScore = float.MaxValue;
+            float reach = Mathf.Max(_stats.aimAssistRange, range);
+            foreach (Enemy enemy in Game.Enemies)
+            {
+                if (!enemy.Targetable) continue;
+                Vector3 to = CombatMath.Flat(enemy.Position - Position);
+                float distance = to.magnitude - enemy.Radius;
+                float angle = Vector3.Angle(wish, to);
+                if (distance > reach || angle > _stats.aimAssistAngle) continue;
+                float score = distance + angle * 0.05f;
+                if (score >= bestScore) continue;
+                bestScore = score;
+                best = enemy;
+            }
+            Facing = best != null ? CombatMath.FlatDirection(best.Position - Position, wish) : wish;
+        }
+
+        private void Strike()
+        {
+            AttackStep step = _stats.combo[_step];
+            RunState run = Game.Run;
+            float range = step.range * run.RangeFactor;
+            _action = Action.Swing;
+            _timer = step.swing;
+            _velocity = Facing * step.lunge;
+            _squash = step.heavy ? 0.3f : 0.16f;
+
+            Color color = step.heavy ? new Color(3.4f, 1.35f, 0.4f) : new Color(3, 1.35f, 0.45f);
+            Game.Fx.Swing(Position + Vector3.up * 0.85f, Facing, Mathf.Min(step.arc + 20, 359), range * 1.06f, _step % 2 == 1, step.heavy ? 0.36f : 0.27f, color, new Color(6, 4.4f, 2.4f), _step == 0 ? 7 : _step == 1 ? -9 : 0);
+            Game.Audio.Play(step.heavy ? Sfx.SwingHeavy : Sfx.Swing, 0.8f, 0.09f);
+            _landed = false;
+        }
+
+        /// <summary>궤적이 적 위를 지나는 순간에 맞춰 판정한다. 그래야 타격 정지 화면에 칼이 닿아 보인다.</summary>
+        private void Land()
+        {
+            _landed = true;
+            AttackStep step = _stats.combo[_step];
+            RunState run = Game.Run;
+            float range = step.range * run.RangeFactor;
+
+            int hits = 0;
+            for (int i = Game.Enemies.Count - 1; i >= 0; i--)
+            {
+                Enemy enemy = Game.Enemies[i];
+                if (!enemy.Targetable || !CombatMath.InArc(Position, Facing, range, step.arc, enemy.Position, enemy.Radius)) continue;
+                Vector3 direction = CombatMath.FlatDirection(enemy.Position - Position, Facing);
+                enemy.TakeHit(step.damage * run.DamageFactor, direction, step.knockback, step.heavy);
+                GainBurst(_stats.burstPerHit);
+                hits++;
+            }
+            int cut = Game.Projectiles.Cut(Position, Facing, range, step.arc);
+            if (hits > 0) Game.Director.OnPlayerHit(step.heavy);
+            if (hits + cut > 0)
+            {
+                Game.Time.HitStop(step.hitStop, Game.Feel.hitStopScale);
+                Game.Camera.Shake(step.shake);
+                Game.Camera.Kick(Facing, step.heavy ? 1.5f : 0.7f);
+                if (step.heavy)
+                {
+                    Game.Camera.Punch(1);
+                    Game.Screen.Pulse(0.8f);
+                }
+                Game.Audio.Play(step.heavy ? Sfx.HitHeavy : Sfx.Hit, 1, 0.1f);
+            }
+            if (step.heavy && run.Shockwave > 0) Shockwave(step, range);
+        }
+
+        private void Shockwave(AttackStep step, float range)
+        {
+            float radius = range + 2;
+            Game.Fx.Ring(Position, radius * 2.2f, 0.4f, Gold);
+            for (int i = Game.Enemies.Count - 1; i >= 0; i--)
+            {
+                Enemy enemy = Game.Enemies[i];
+                Vector3 to = CombatMath.Flat(enemy.Position - Position);
+                if (!enemy.Targetable || to.magnitude > radius + enemy.Radius) continue;
+                enemy.TakeHit(step.damage * Game.Run.Shockwave * Game.Run.DamageFactor, CombatMath.FlatDirection(to, Facing), step.knockback * 0.5f, false);
+            }
+        }
+
+        private void StartDash(Vector3 move)
+        {
+            _dashBuffer = 0;
+            _dashEnergy -= 1;
+            _dashDirection = move.sqrMagnitude > 0.05f ? move.normalized : Facing;
+            Facing = _dashDirection;
+            _action = Action.Dash;
+            _timer = _stats.dashDuration;
+            _invulnerable = Mathf.Max(_invulnerable, _stats.dashInvulnerable);
+            _dodgeWindow = _stats.dashInvulnerable;
+            _ghostTimer = 0;
+            _perfectUsed = false;
+            _squash = -0.28f;
+            Game.Fx.Dash(Position, _dashDirection);
+            Game.Audio.Play(Sfx.Dash, 0.8f, 0.07f);
+        }
+
+        private void TickDash(float dt)
+        {
+            _velocity = _dashDirection * _stats.dashSpeed;
+            _ghostTimer -= dt;
+            if (_ghostTimer <= 0)
+            {
+                _ghostTimer = 0.035f;
+                Game.Fx.Afterimage(_model, new Color(1.5f, 0.75f, 0.26f, 0.5f));
+            }
+            if (_timer > 0) return;
+            _action = Action.Free;
+            _velocity = _dashDirection * _stats.moveSpeed;
+        }
+
+        private void StartBurst()
+        {
+            _burst = 0;
+            _dodgeWindow = 0;
+            _action = Action.BurstCharge;
+            _timer = _stats.burstCharge;
+            _invulnerable = _stats.burstCharge + _stats.burstRecover + 0.3f;
+            _gatherTimer = 0;
+            Game.Time.SlowMotion(0.35f, 0.5f);
+            Game.Camera.Punch(2.2f);
+            Game.Audio.Play(Sfx.Charge);
+        }
+
+        private void ReleaseBurst()
+        {
+            _action = Action.BurstRecover;
+            _timer = _stats.burstRecover;
+            _squash = 0.4f;
+            Game.Fx.Burst(Position, _stats.burstRadius);
+            Game.Fx.Swing(Position + Vector3.up * 0.6f, Facing, 359, _stats.burstRadius * 0.8f, false, 0.5f, new Color(3, 1.2f, 0.35f), new Color(6, 4.2f, 2));
+            Game.Camera.Shake(Game.Feel.burstShake);
+            Game.Screen.Pulse(1.6f);
+            Game.Screen.Flash(0.35f);
+            Game.Time.HitStop(0.12f, Game.Feel.hitStopScale);
+            Game.Audio.Play(Sfx.Burst);
+            Game.Director.OnPlayerHit(true);
+            Game.Projectiles.Clear();
+            for (int i = Game.Enemies.Count - 1; i >= 0; i--)
+            {
+                Enemy enemy = Game.Enemies[i];
+                Vector3 to = CombatMath.Flat(enemy.Position - Position);
+                if (!enemy.Targetable || to.magnitude > _stats.burstRadius + enemy.Radius) continue;
+                enemy.TakeHit(_stats.burstDamage * Game.Run.DamageFactor, CombatMath.FlatDirection(to, Facing), _stats.burstKnockback, true);
+            }
+        }
+
+        /// <returns>공격이 닿아 사라져야 하면 true. 회피 중이면 false.</returns>
+        public bool TryHurt(float damage, Vector3 direction)
+        {
+            if (!Alive || !Controllable) return false;
+            if (_dodgeWindow > 0)
+            {
+                PerfectDodge();
+                return false;
+            }
+            if (_invulnerable > 0) return false;
+
+            Health.Damage(damage);
+            Game.Run.BreakChain();
+            _invulnerable = _stats.hurtInvulnerable;
+            _knock = direction * _stats.hurtKnockback;
+            _flash = 1;
+            _squash = 0.3f;
+            Game.Time.HitStop(Game.Feel.hurtHitStop, Game.Feel.hitStopScale);
+            Game.Camera.Shake(Game.Feel.hurtShake);
+            Game.Camera.Kick(direction, 1.2f);
+            Game.Screen.Hurt();
+            Game.Audio.Play(Sfx.Hurt);
+            Game.Fx.Sparkle(Position + Vector3.up, new Color(1, 0.3f, 0.25f), 14);
+            Game.Ui.Hud.OnPlayerHurt();
+            if (!Alive)
+            {
+                _action = Action.Down;
+                _velocity = Vector3.zero;
+                Game.Director.OnPlayerDown();
+            }
+            return true;
+        }
+
+        private void PerfectDodge()
+        {
+            if (_perfectUsed) return;
+            _perfectUsed = true;
+            Game.Run.PerfectDodges++;
+            GainBurst(_stats.burstPerPerfectDodge);
+            Game.Time.SlowMotion(Game.Feel.perfectDodgeScale, Game.Feel.perfectDodgeTime);
+            Game.Screen.Pulse(1);
+            Game.Fx.Ring(Position, 6, 0.45f, new Color(0.6f, 0.9f, 1));
+            Game.Audio.Play(Sfx.Perfect);
+            Game.Ui.Numbers.Text(Position + Vector3.up * 2.2f, "완벽한 회피", new Color(0.7f, 0.93f, 1), 34);
+        }
+
+        public void ReviveAt(Vector3 position)
+        {
+            Health.Refill();
+            Place(position, Vector3.forward);
+            _invulnerable = 1.2f;
+        }
+
+        public void Destroy()
+        {
+            _scarfA.Destroy();
+            _scarfB.Destroy();
+            _model.Destroy();
+        }
+
+        private void Animate(float dt)
+        {
+            float speed = _velocity.magnitude;
+            float run = Mathf.Clamp01(speed / _stats.moveSpeed);
+            _stride += dt * Mathf.Lerp(2.2f, 13, run);
+            Transform root = _model.Root;
+            root.position = Position;
+            root.rotation = Quaternion.Slerp(root.rotation, Quaternion.LookRotation(Facing), 1 - Mathf.Exp(-28 * dt));
+            root.localScale = new Vector3(1 + _squash * 0.45f, 1 - _squash * 0.5f, 1 + _squash * 0.45f);
+
+            float swingGoal = 62, twistGoal = 0, lift = 0.8f, bladePitch = 24;
+            float follow = 14;
+            if (_action == Action.Windup || _action == Action.Swing || _action == Action.Recover)
+            {
+                AttackStep step = _stats.combo[_step];
+                float side = _step % 2 == 1 ? -1 : 1;
+                float half = step.heavy ? 175 : step.arc * 0.5f + 14;
+                bladePitch = 2;
+                if (_action == Action.Windup)
+                {
+                    swingGoal = -side * half;
+                    twistGoal = -side * 34;
+                    follow = 40;
+                }
+                else
+                {
+                    float t = _action == Action.Swing ? CombatMath.EaseOut(1 - _timer / step.swing) : 1;
+                    _swingAngle = Mathf.Lerp(-side * half, side * half, t);
+                    swingGoal = _swingAngle;
+                    twistGoal = side * 30;
+                    follow = 60;
+                }
+            }
+            else if (_action == Action.Dash)
+            {
+                swingGoal = 150;
+                bladePitch = 10;
+                lift = 0.7f;
+            }
+            else if (_action == Action.BurstCharge || _action == Action.BurstRecover)
+            {
+                swingGoal = 0;
+                bladePitch = _action == Action.BurstCharge ? -86 : 68;
+                lift = _action == Action.BurstCharge ? 1.35f : 0.7f;
+                follow = 26;
+            }
+            else if (_action == Action.Down)
+            {
+                swingGoal = 40;
+                bladePitch = 78;
+                lift = 0.9f;
+            }
+
+            float k = 1 - Mathf.Exp(-follow * dt);
+            _swingAngle = Mathf.Lerp(_swingAngle, swingGoal, k);
+            _bodyTwist = Mathf.Lerp(_bodyTwist, twistGoal, k);
+            Quaternion weapon = Quaternion.Euler(0, _swingAngle, 0) * Quaternion.Euler(bladePitch, 0, 0);
+            _model.Weapon.localRotation = Quaternion.Slerp(_model.Weapon.localRotation, weapon, _action == Action.Swing ? 1 : k);
+            _model.Weapon.localPosition = Vector3.Lerp(_model.Weapon.localPosition, new Vector3(0, lift, 0), k);
+
+            float bob = Mathf.Abs(Mathf.Sin(_stride)) * 0.12f * run + Mathf.Sin(_stride) * 0.025f * (1 - run);
+            float lean = _action == Action.Dash ? 38 : run * 13;
+            if (_action == Action.Down)
+            {
+                bob = -0.25f;
+                lean = 34;
+            }
+            _model.Body.localPosition = new Vector3(0, 0.25f + bob, 0);
+            _model.Body.localRotation = Quaternion.Euler(lean, _bodyTwist, Mathf.Sin(_stride) * 5 * run);
+            _model.Head.localRotation = Quaternion.Euler(-lean * 0.65f, -_bodyTwist * 0.7f, 0);
+            _model.SetFlash(Mathf.Clamp01(_flash));
+
+            _scarfA.Tick(dt);
+            _scarfB.Tick(dt);
+        }
+    }
+}

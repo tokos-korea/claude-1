@@ -1,0 +1,264 @@
+using UnityEngine;
+
+namespace Dawn
+{
+    /// <summary>모든 캐릭터 모형. 숫자는 모양 좌표이며 밸런스와 관계없다.</summary>
+    public static class ModelFactory
+    {
+        private static Color Rgb(string hex, float glow = 0)
+        {
+            ColorUtility.TryParseHtmlString(hex, out Color color);
+            color.a = glow;
+            return color;
+        }
+
+        public static CharacterModel Warden(Transform parent, Material source)
+        {
+            var model = new CharacterModel("Warden", parent, source, new Color(1.5f, 0.95f, 0.5f)) { Height = 1.75f };
+            Color cloth = Rgb("#E9DFC9");
+            Color clothDark = Rgb("#A8896A");
+            Color armor = Rgb("#3E4A6B");
+            Color gold = Rgb("#E8B45C", 0.12f);
+            Color glow = Rgb("#FFC46B", 1);
+
+            model.Body = model.Pivot("Body", model.Root, Vector3.up * 0.25f);
+            var kit = new MeshKit(7) { Variation = 0.05f };
+            kit.At(Vector3.zero).Lathe(new[] { new Vector2(0.5f, 0), new Vector2(0.43f, 0.18f), new Vector2(0.31f, 0.5f), new Vector2(0.27f, 0.82f), new Vector2(0.16f, 0.98f) }, 9, clothDark, 0.04f, cloth);
+            kit.At(new Vector3(0, 0.47f, 0)).Lathe(new[] { new Vector2(0.34f, 0), new Vector2(0.345f, 0.09f) }, 9, gold);
+            kit.At(new Vector3(0, 0.72f, 0.1f), new Vector3(8, 0, 0)).Box(new Vector3(0.42f, 0.32f, 0.3f), armor, 0.75f);
+            kit.At(new Vector3(0, 0.75f, 0.26f), new Vector3(0, 45, 0)).Crystal(0.055f, 0.11f, 0.11f, 4, glow);
+            kit.At(new Vector3(-0.33f, 0.86f, 0), new Vector3(0, 0, 24)).Rock(new Vector3(0.18f, 0.13f, 0.19f), armor, 0.04f, 6);
+            kit.At(new Vector3(0.33f, 0.86f, 0), new Vector3(0, 0, -24)).Rock(new Vector3(0.18f, 0.13f, 0.19f), armor, 0.04f, 6);
+            kit.Spawn("Cloak", model.Body, model.Material);
+
+            model.Head = model.Pivot("Head", model.Body, new Vector3(0, 1.0f, 0));
+            kit = new MeshKit(3) { Variation = 0.04f };
+            kit.At(new Vector3(0, 0.2f, -0.02f)).Rock(new Vector3(0.27f, 0.29f, 0.29f), cloth, 0.03f, 8);
+            kit.At(new Vector3(0, 0.36f, -0.2f), new Vector3(-58, 0, 0)).Crystal(0.18f, 0.4f, 0.08f, 6, cloth, clothDark);
+            kit.At(new Vector3(0, 0.17f, 0.19f)).Rock(new Vector3(0.17f, 0.17f, 0.11f), Rgb("#141221"), 0, 8);
+            kit.At(new Vector3(-0.07f, 0.18f, 0.295f)).Box(new Vector3(0.05f, 0.075f, 0.02f), glow);
+            kit.At(new Vector3(0.07f, 0.18f, 0.295f)).Box(new Vector3(0.05f, 0.075f, 0.02f), glow);
+            kit.Spawn("Hood", model.Head, model.Material);
+
+            model.Weapon = model.Pivot("Sword", model.Root, new Vector3(0, 0.85f, 0));
+            kit = new MeshKit(5) { Variation = 0.02f };
+            kit.At(new Vector3(0, 0, 0.55f)).Rock(new Vector3(0.09f, 0.09f, 0.09f), clothDark, 0, 6);
+            kit.At(new Vector3(0, 0, 0.62f), new Vector3(90, 0, 0)).Lathe(new[] { new Vector2(0.035f, -0.2f), new Vector2(0.035f, 0.1f) }, 6, armor);
+            kit.At(new Vector3(0, 0, 0.74f)).Box(new Vector3(0.38f, 0.07f, 0.08f), gold, 0.8f);
+            kit.At(new Vector3(0, 0, 0.76f)).Blade(0.2f, 1.5f, 0.045f, Rgb("#FFE2A8", 0.6f), Rgb("#FFC46B", 1.1f));
+            kit.Spawn("Blade", model.Weapon, model.Material);
+            return model;
+        }
+
+        public static CharacterModel Create(EnemyDefinition definition, Transform parent, Material source)
+        {
+            CharacterModel model = definition.kind switch
+            {
+                EnemyKind.Shade => Shade(definition, parent, source),
+                EnemyKind.Lancer => Lancer(definition, parent, source),
+                EnemyKind.Watcher => Watcher(definition, parent, source),
+                EnemyKind.Brute => Brute(definition, parent, source),
+                _ => Boss(definition, parent, source)
+            };
+            model.Root.localScale = Vector3.one * definition.modelScale;
+            model.Height *= definition.modelScale;
+            return model;
+        }
+
+        private static CharacterModel Shade(EnemyDefinition definition, Transform parent, Material source)
+        {
+            var model = new CharacterModel("Shade", parent, source, definition.rim) { Height = 1.25f };
+            Color body = Rgb("#3B3560");
+            Color dark = Rgb("#1B1730");
+            Color eye = Rgb("#FF5A8A", 1.4f);
+            model.Body = model.Pivot("Body", model.Root, Vector3.up * 0.55f);
+            var kit = new MeshKit(11);
+            kit.Rock(new Vector3(0.44f, 0.4f, 0.5f), body, 0.12f, 7);
+            kit.At(new Vector3(0, -0.28f, -0.1f)).Crystal(0.3f, 0.1f, 0.42f, 6, dark);
+            for (int i = 0; i < 5; i++)
+                kit.At(new Vector3((i - 2) * 0.13f, 0.24f - Mathf.Abs(i - 2) * 0.06f, -0.16f - Mathf.Abs(i - 2) * 0.03f), new Vector3(-38, 0, (2 - i) * 13)).Crystal(0.1f, 0.48f - Mathf.Abs(i - 2) * 0.08f, 0.05f, 5, dark, body);
+            kit.At(new Vector3(-0.16f, 0.05f, 0.42f), new Vector3(0, -12, 24)).Box(new Vector3(0.17f, 0.075f, 0.07f), eye);
+            kit.At(new Vector3(0.16f, 0.05f, 0.42f), new Vector3(0, 12, -24)).Box(new Vector3(0.17f, 0.075f, 0.07f), eye);
+            kit.Spawn("Core", model.Body, model.Material);
+
+            model.LeftArm = Claw(model, new Vector3(-0.5f, -0.06f, 0.18f), body, dark, 21);
+            model.RightArm = Claw(model, new Vector3(0.5f, -0.06f, 0.18f), body, dark, 22);
+            return model;
+        }
+
+        private static Transform Claw(CharacterModel model, Vector3 position, Color body, Color dark, int seed)
+        {
+            Transform arm = model.Pivot("Claw", model.Body, position);
+            var kit = new MeshKit(seed);
+            kit.Rock(new Vector3(0.12f, 0.12f, 0.15f), body, 0.1f, 5);
+            for (int i = 0; i < 3; i++)
+                kit.At(new Vector3((i - 1) * 0.07f, -0.02f, 0.1f), new Vector3(82, (i - 1) * 16, 0)).Crystal(0.045f, 0.27f, 0.03f, 4, dark, body);
+            kit.Spawn("Hand", arm, model.Material);
+            return arm;
+        }
+
+        private static CharacterModel Lancer(EnemyDefinition definition, Transform parent, Material source)
+        {
+            var model = new CharacterModel("Lancer", parent, source, definition.rim) { Height = 1.9f };
+            Color body = Rgb("#2F4A66");
+            Color dark = Rgb("#152231");
+            Color glow = Rgb("#5AE0FF", 1.2f);
+            model.Body = model.Pivot("Body", model.Root, Vector3.up * 0.8f);
+            var kit = new MeshKit(31);
+            kit.Lathe(new[] { new Vector2(0.06f, -0.75f), new Vector2(0.24f, -0.3f), new Vector2(0.17f, 0.05f), new Vector2(0.37f, 0.42f), new Vector2(0.16f, 0.62f) }, 6, dark, 0.05f, body);
+            kit.At(new Vector3(-0.4f, 0.45f, 0), new Vector3(0, 0, 58)).Crystal(0.13f, 0.46f, 0.14f, 4, body, dark);
+            kit.At(new Vector3(0.4f, 0.45f, 0), new Vector3(0, 0, -58)).Crystal(0.13f, 0.46f, 0.14f, 4, body, dark);
+            kit.At(new Vector3(0, 0.28f, 0.27f), new Vector3(0, 45, 0)).Crystal(0.06f, 0.14f, 0.14f, 4, glow);
+            kit.Spawn("Core", model.Body, model.Material);
+
+            model.Head = model.Pivot("Head", model.Body, new Vector3(0, 0.72f, 0.04f));
+            kit = new MeshKit(32);
+            kit.At(Vector3.zero, new Vector3(18, 0, 0)).Crystal(0.19f, 0.52f, 0.2f, 5, body, dark);
+            kit.At(new Vector3(0, 0.03f, 0.17f)).Box(new Vector3(0.24f, 0.05f, 0.06f), glow);
+            kit.Spawn("Helm", model.Head, model.Material);
+
+            model.Weapon = model.Pivot("Lance", model.Body, new Vector3(0.36f, 0.08f, 0.1f));
+            kit = new MeshKit(33) { Variation = 0.02f };
+            kit.At(new Vector3(0, 0, 0.2f), new Vector3(90, 0, 0)).Lathe(new[] { new Vector2(0.035f, -0.9f), new Vector2(0.05f, 0.75f) }, 5, dark);
+            kit.At(new Vector3(0, 0, 0.9f)).Blade(0.24f, 0.95f, 0.07f, body, Rgb("#5AE0FF", 0.7f));
+            kit.Spawn("Spear", model.Weapon, model.Material);
+            return model;
+        }
+
+        private static CharacterModel Watcher(EnemyDefinition definition, Transform parent, Material source)
+        {
+            var model = new CharacterModel("Watcher", parent, source, definition.rim) { Height = 2.1f };
+            Color body = Rgb("#54336E");
+            Color dark = Rgb("#221430");
+            Color eye = Rgb("#FF7AD0", 1.3f);
+            model.Body = model.Pivot("Body", model.Root, Vector3.up * 1.35f);
+            var kit = new MeshKit(41);
+            kit.Rock(new Vector3(0.45f, 0.45f, 0.42f), body, 0.05f, 8);
+            kit.At(new Vector3(0, 0, 0.27f)).Rock(new Vector3(0.3f, 0.3f, 0.17f), Rgb("#F6DCEB", 0.1f), 0, 9);
+            kit.At(new Vector3(0, 0, 0.4f)).Rock(new Vector3(0.15f, 0.2f, 0.08f), eye, 0, 8);
+            for (int i = 0; i < 4; i++)
+                kit.At(new Vector3((i - 1.5f) * 0.17f, -0.38f, -0.05f), new Vector3(0, 0, (i - 1.5f) * 9)).Crystal(0.075f, 0.1f, 0.6f - Mathf.Abs(i - 1.5f) * 0.14f, 4, dark);
+            kit.Spawn("Eye", model.Body, model.Material);
+
+            model.Halo = model.Pivot("Halo", model.Body, Vector3.zero);
+            model.Shards = new Transform[5];
+            for (int i = 0; i < model.Shards.Length; i++)
+            {
+                float a = i / (float)model.Shards.Length * Mathf.PI * 2;
+                Transform shard = model.Pivot("Shard", model.Halo, new Vector3(Mathf.Cos(a) * 0.78f, 0, Mathf.Sin(a) * 0.78f));
+                shard.localRotation = Quaternion.Euler(0, -a * Mathf.Rad2Deg, 24);
+                new MeshKit(50 + i).Crystal(0.09f, 0.32f, 0.24f, 4, body, Rgb("#FF7AD0", 0.5f)).Spawn("Shard", shard, model.Material);
+                model.Shards[i] = shard;
+            }
+            return model;
+        }
+
+        private static CharacterModel Brute(EnemyDefinition definition, Transform parent, Material source)
+        {
+            var model = new CharacterModel("Brute", parent, source, definition.rim) { Height = 2.5f };
+            Color stone = Rgb("#5C4A52");
+            Color dark = Rgb("#2A2026");
+            Color lava = Rgb("#FF7A3D", 1.2f);
+            model.Body = model.Pivot("Body", model.Root, Vector3.up * 1.05f);
+            var kit = new MeshKit(61);
+            kit.Rock(new Vector3(0.88f, 0.76f, 0.68f), stone, 0.12f, 8);
+            kit.At(new Vector3(0, -0.58f, 0)).Rock(new Vector3(0.52f, 0.42f, 0.46f), dark, 0.1f, 7);
+            kit.At(new Vector3(-0.5f, 0.56f, -0.12f), new Vector3(-18, 0, 26)).Crystal(0.25f, 0.6f, 0.2f, 5, stone, dark);
+            kit.At(new Vector3(0.44f, 0.6f, -0.16f), new Vector3(-24, 0, -20)).Crystal(0.28f, 0.8f, 0.2f, 5, stone, dark);
+            kit.At(new Vector3(0, 0.6f, -0.32f), new Vector3(-32, 0, 0)).Crystal(0.22f, 0.7f, 0.2f, 5, dark, stone);
+            kit.At(new Vector3(0, 0.02f, 0.64f), new Vector3(0, 45, 0)).Crystal(0.15f, 0.27f, 0.27f, 4, lava);
+            kit.At(new Vector3(-0.32f, 0.14f, 0.58f), new Vector3(0, -20, 32)).Box(new Vector3(0.34f, 0.045f, 0.06f), lava);
+            kit.At(new Vector3(0.32f, 0.14f, 0.58f), new Vector3(0, 20, -32)).Box(new Vector3(0.34f, 0.045f, 0.06f), lava);
+            kit.Spawn("Core", model.Body, model.Material);
+
+            model.Head = model.Pivot("Head", model.Body, new Vector3(0, 0.62f, 0.4f));
+            kit = new MeshKit(62);
+            kit.Rock(new Vector3(0.28f, 0.23f, 0.28f), dark, 0.08f, 6);
+            kit.At(new Vector3(-0.1f, 0.02f, 0.24f)).Box(new Vector3(0.1f, 0.055f, 0.07f), lava);
+            kit.At(new Vector3(0.1f, 0.02f, 0.24f)).Box(new Vector3(0.1f, 0.055f, 0.07f), lava);
+            kit.Spawn("Head", model.Head, model.Material);
+
+            model.LeftArm = Fist(model, -1, stone, dark, lava, 63);
+            model.RightArm = Fist(model, 1, stone, dark, lava, 64);
+            return model;
+        }
+
+        private static Transform Fist(CharacterModel model, float side, Color stone, Color dark, Color lava, int seed)
+        {
+            Transform arm = model.Pivot("Arm", model.Body, new Vector3(side * 0.98f, 0.28f, 0));
+            var kit = new MeshKit(seed);
+            kit.Rock(new Vector3(0.32f, 0.3f, 0.32f), dark, 0.1f, 6);
+            kit.At(new Vector3(side * 0.12f, -0.72f, 0.24f)).Rock(new Vector3(0.44f, 0.42f, 0.44f), stone, 0.1f, 7);
+            kit.At(new Vector3(side * 0.05f, -0.34f, 0.12f), new Vector3(-18, 0, 0)).Box(new Vector3(0.26f, 0.42f, 0.26f), dark);
+            kit.At(new Vector3(side * 0.12f, -0.5f, 0.27f)).Lathe(new[] { new Vector2(0.4f, 0), new Vector2(0.4f, 0.05f) }, 7, lava);
+            kit.Spawn("Fist", arm, model.Material);
+            return arm;
+        }
+
+        private static CharacterModel Boss(EnemyDefinition definition, Transform parent, Material source)
+        {
+            var model = new CharacterModel("Eclipse", parent, source, definition.rim) { Height = 3.1f };
+            Color robe = Rgb("#3A1B2C");
+            Color dark = Rgb("#150A14");
+            Color bone = Rgb("#D9C3B4");
+            Color ember = Rgb("#FF4F4A", 1.3f);
+            Color corona = Rgb("#FFB066", 1.5f);
+
+            model.Body = model.Pivot("Body", model.Root, Vector3.up * 0.35f);
+            var kit = new MeshKit(71);
+            kit.Lathe(new[] { new Vector2(0.95f, 0), new Vector2(0.74f, 0.32f), new Vector2(0.46f, 0.92f), new Vector2(0.4f, 1.4f), new Vector2(0.58f, 1.76f), new Vector2(0.24f, 1.98f) }, 9, dark, 0.07f, robe);
+            for (int i = 0; i < 7; i++)
+            {
+                float a = i / 7f * 360;
+                kit.At(Quaternion.Euler(0, a, 0) * new Vector3(0, 0.1f, 0.78f), new Vector3(168, a, 0)).Crystal(0.18f, 0.58f, 0.2f, 4, robe, dark);
+            }
+            for (int side = -1; side <= 1; side += 2)
+                for (int i = 0; i < 3; i++)
+                    kit.At(new Vector3(side * (0.55f + i * 0.13f), 1.72f - i * 0.05f, -0.06f), new Vector3(0, 0, -side * (30 + i * 24))).Crystal(0.13f, 0.72f - i * 0.12f, 0.12f, 4, bone, dark);
+            kit.At(new Vector3(0, 1.45f, 0.42f), new Vector3(0, 45, 0)).Crystal(0.13f, 0.3f, 0.4f, 4, ember);
+            kit.Spawn("Robe", model.Body, model.Material);
+
+            model.Head = model.Pivot("Head", model.Body, new Vector3(0, 2.16f, 0.06f));
+            kit = new MeshKit(72);
+            kit.Rock(new Vector3(0.26f, 0.34f, 0.28f), bone, 0.03f, 7);
+            kit.At(new Vector3(0, -0.2f, 0.12f), new Vector3(16, 0, 0)).Crystal(0.15f, 0.08f, 0.38f, 5, bone);
+            kit.At(new Vector3(-0.1f, 0.02f, 0.25f), new Vector3(0, 0, -20)).Box(new Vector3(0.13f, 0.06f, 0.06f), ember);
+            kit.At(new Vector3(0.1f, 0.02f, 0.25f), new Vector3(0, 0, 20)).Box(new Vector3(0.13f, 0.06f, 0.06f), ember);
+            for (int i = 0; i < 5; i++)
+                kit.At(new Vector3((i - 2) * 0.12f, 0.27f, 0), new Vector3(-8, 0, (2 - i) * 15)).Crystal(0.05f, 0.44f - Mathf.Abs(i - 2) * 0.07f, 0.05f, 4, bone, corona);
+            kit.Spawn("Mask", model.Head, model.Material);
+
+            model.Halo = model.Pivot("Halo", model.Body, new Vector3(0, 2.1f, -0.42f));
+            kit = new MeshKit(73);
+            kit.Torus(1.02f, 0.045f, 36, corona);
+            for (int i = 0; i < 12; i++)
+            {
+                float a = i / 12f * 360;
+                kit.At(Quaternion.Euler(0, 0, a) * Vector3.up * 1.12f, new Vector3(0, 0, a)).Crystal(0.055f, i % 3 == 0 ? 0.52f : 0.24f, 0.05f, 4, corona);
+            }
+            kit.Spawn("Corona", model.Halo, model.Material, false);
+
+            model.LeftArm = Talon(model, -1, bone, dark, 74);
+            model.RightArm = Talon(model, 1, bone, dark, 75);
+
+            model.Weapon = model.Pivot("Glaive", model.RightArm, new Vector3(0.05f, -0.1f, 0.1f));
+            kit = new MeshKit(76) { Variation = 0.03f };
+            kit.At(Vector3.zero, new Vector3(90, 0, 0)).Lathe(new[] { new Vector2(0.05f, -1.3f), new Vector2(0.06f, 1.35f) }, 6, dark);
+            kit.At(new Vector3(0, 0, 1.3f)).Blade(0.52f, 1.5f, 0.09f, robe, Rgb("#FF4F4A", 0.9f));
+            kit.At(new Vector3(0, 0, -1.25f), new Vector3(-90, 0, 0)).Crystal(0.12f, 0.42f, 0.1f, 4, ember);
+            kit.Spawn("Glaive", model.Weapon, model.Material);
+            return model;
+        }
+
+        private static Transform Talon(CharacterModel model, float side, Color bone, Color dark, int seed)
+        {
+            Transform arm = model.Pivot("Arm", model.Body, new Vector3(side * 0.98f, 1.3f, 0.32f));
+            var kit = new MeshKit(seed);
+            kit.Rock(new Vector3(0.17f, 0.15f, 0.2f), bone, 0.06f, 6);
+            for (int i = 0; i < 4; i++)
+                kit.At(new Vector3((i - 1.5f) * 0.08f, 0, 0.15f), new Vector3(78, (i - 1.5f) * 14, 0)).Crystal(0.045f, 0.36f, 0.04f, 4, bone, dark);
+            kit.Spawn("Hand", arm, model.Material);
+            return arm;
+        }
+    }
+}

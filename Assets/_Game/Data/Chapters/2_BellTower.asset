@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aabc9bd088396cf4e9a76613284474ad, type: 3}
+  m_Name: 2_BellTower
+  m_EditorClassIdentifier: Dawn.Runtime::Dawn.ChapterDefinition
+  title: "\uBD80\uC11C\uC9C4 \uC885\uD0D1"
+  subtitle: "\uB450 \uBC88\uC9F8 \uBD88\uC528"
+  style: 1
+  seed: 23
+  arenaRadius: 14
+  healOnEnter: 0.5
+  palette:
+    top: {r: 0.08235294, g: 0.043137256, b: 0.2, a: 1}
+    horizon: {r: 0.47843137, g: 0.24705882, b: 0.61960787, a: 1}
+    cloud: {r: 0.23137255, g: 0.14117648, b: 0.4, a: 1}
+    cloudDeep: {r: 0.09019608, g: 0.050980393, b: 0.2, a: 1}
+    cloudCrest: {r: 0.6039216, g: 0.41960785, b: 0.76862746, a: 1}
+    fog: {r: 0.22745098, g: 0.13725491, b: 0.38431373, a: 1}
+    light: {r: 0.8627451, g: 0.79607844, b: 1, a: 1}
+    lightIntensity: 1.2
+    lightAngles: {x: 44, y: 32}
+    ambientSky: {r: 0.30588236, g: 0.3254902, b: 0.47058824, a: 1}
+    ambientGround: {r: 0.1254902, g: 0.10980392, b: 0.1882353, a: 1}
+    orb: {r: 2.9, g: 2.1, b: 3.4, a: 1}
+    orbSize: 0.06
+    eclipse: 0
+    stars: 0.8
+    aurora: 1
+    accent: {r: 1.4, g: 0.7, b: 2.1, a: 1}
+    stone: {r: 0.5254902, g: 0.5294118, b: 0.56078434, a: 1}
+    foliage: {r: 0.47843137, g: 0.30980393, b: 0.6117647, a: 1}
+    saturation: 8
+    exposure: 0
+  waves:
+  - groups:
+    - kind: 0
+      count: 8
+    - kind: 2
+      count: 3
+    maxAlive: 6
+    interval: 0.42
+  - groups:
+    - kind: 0
+      count: 5
+    - kind: 1
+      count: 4
+    - kind: 3
+      count: 1
+    maxAlive: 6
+    interval: 0.45
+  - groups:
+    - kind: 0
+      count: 7
+    - kind: 1
+      count: 3
+    - kind: 2
+      count: 3
+    - kind: 3
+      count: 2
+    maxAlive: 7
+    interval: 0.4
+  endsWithBoss: 0
