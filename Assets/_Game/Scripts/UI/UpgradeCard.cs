@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -7,12 +8,21 @@ namespace Dawn
 {
     public sealed class UpgradeCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
     {
+        private const int MaxRows = 5;
+        private const int MaxPips = 4;
+        private const float Width = 390;
+        private const float Height = 590;
+
         private Image _border;
         private Image _glow;
         private Image _icon;
         private Text _title;
         private Text _description;
-        private Text _stacks;
+        private Text _slot;
+        private Text _key;
+        private readonly Text[] _names = new Text[MaxRows];
+        private readonly Text[] _values = new Text[MaxRows];
+        private readonly Image[] _pips = new Image[MaxPips];
         private RectTransform _rect;
         private Vector2 _home;
         private float _hover;
@@ -28,38 +38,62 @@ namespace Dawn
         public static UpgradeCard Create(Transform parent, int index)
         {
             Vector2 mid = Vector2.one / 2, top = new Vector2(0.5f, 1), bottom = new Vector2(0.5f, 0);
-            RectTransform rect = UiKit.Rect("Card", parent, mid, mid, new Vector2((index - 1) * 400, -40), new Vector2(350, 450));
+            RectTransform rect = UiKit.Rect("Card", parent, mid, mid, new Vector2((index - 1) * 430, -38), new Vector2(Width, Height));
             var card = rect.gameObject.AddComponent<UpgradeCard>();
             card._rect = rect;
             card._home = rect.anchoredPosition;
-            card._glow = UiKit.Image("Glow", rect, mid, mid, Vector2.zero, new Vector2(700, 800), Color.clear, UiKit.Soft);
-            card._border = UiKit.Image("Border", rect, mid, mid, Vector2.zero, new Vector2(354, 454), Color.white);
-            Image body = UiKit.Image("Body", rect, mid, mid, Vector2.zero, new Vector2(350, 450), new Color(0.066f, 0.058f, 0.108f));
+            card._glow = UiKit.Image("Glow", rect, mid, mid, Vector2.zero, new Vector2(780, 980), Color.clear, UiKit.Soft);
+            card._border = UiKit.Image("Border", rect, mid, mid, Vector2.zero, new Vector2(Width + 4, Height + 4), Color.white);
+            Image body = UiKit.Image("Body", rect, mid, mid, Vector2.zero, new Vector2(Width, Height), new Color(0.066f, 0.058f, 0.108f));
             body.raycastTarget = true;
-            UiKit.Image("IconGlow", rect, top, mid, new Vector2(0, -130), new Vector2(260, 260), new Color(1, 1, 1, 0.07f), UiKit.Soft);
-            card._icon = UiKit.Image("Icon", rect, top, mid, new Vector2(0, -130), new Vector2(116, 116), Color.white);
-            card._title = UiKit.Label("Title", rect, top, top, new Vector2(0, -222), new Vector2(310, 50), 34, UiKit.Ivory, TextAnchor.MiddleCenter, true);
-            card._description = UiKit.Label("Description", rect, top, top, new Vector2(0, -284), new Vector2(286, 90), 23, new Color(0.86f, 0.83f, 0.8f), TextAnchor.UpperCenter);
-            card._description.lineSpacing = 1.15f;
-            card._stacks = UiKit.Label("Key", rect, bottom, bottom, new Vector2(0, 22), new Vector2(310, 34), 22, Color.white, TextAnchor.MiddleCenter, true);
+            card._slot = UiKit.Label("Slot", rect, top, top, new Vector2(0, -20), new Vector2(340, 30), 21, Color.white, TextAnchor.MiddleCenter, true);
+            UiKit.Image("IconGlow", rect, top, mid, new Vector2(0, -118), new Vector2(260, 260), new Color(1, 1, 1, 0.07f), UiKit.Soft);
+            card._icon = UiKit.Image("Icon", rect, top, mid, new Vector2(0, -118), new Vector2(112, 112), Color.white);
+            card._title = UiKit.Label("Title", rect, top, top, new Vector2(0, -184), new Vector2(360, 50), 36, UiKit.Ivory, TextAnchor.MiddleCenter, true);
+            for (int i = 0; i < MaxPips; i++)
+                card._pips[i] = UiKit.Image("Pip", rect, top, mid, Vector2.zero, new Vector2(18, 18), Color.white, UiKit.Diamond);
+            card._description = UiKit.Label("Description", rect, top, top, new Vector2(0, -268), new Vector2(336, 70), 22, new Color(0.86f, 0.83f, 0.8f), TextAnchor.UpperCenter);
+            card._description.lineSpacing = 1.12f;
+            UiKit.Image("Line", rect, top, mid, new Vector2(0, -350), new Vector2(330, 2), new Color(1, 1, 1, 0.12f));
+            for (int i = 0; i < MaxRows; i++)
+            {
+                card._names[i] = UiKit.Label("RowName", rect, top, top, new Vector2(-105, -362 - i * 34), new Vector2(130, 34), 21, new Color(0.72f, 0.7f, 0.72f), TextAnchor.MiddleLeft);
+                card._values[i] = UiKit.Label("RowValue", rect, top, top, new Vector2(60, -362 - i * 34), new Vector2(220, 34), 23, UiKit.Ivory, TextAnchor.MiddleRight, true);
+            }
+            card._key = UiKit.Label("Key", rect, bottom, bottom, new Vector2(0, 12), new Vector2(310, 34), 24, Color.white, TextAnchor.MiddleCenter, true);
             return card;
         }
 
-        public void Show(UpgradeDefinition upgrade, int index, int stacks)
+        /// <param name="level">지금 단계. 0이면 새 능력.</param>
+        public void Show(UpgradeDefinition upgrade, int index, int level)
         {
             _color = upgrade.color;
-            Sprite old = _icon.sprite;
             _icon.sprite = UiKit.Icon(upgrade.kind);
-            if (old != null)
-            {
-                Destroy(old.texture);
-                Destroy(old);
-            }
             _icon.color = _color;
             _title.text = upgrade.title;
             _description.text = upgrade.description;
-            _stacks.text = stacks > 0 ? $"{index + 1}      {stacks}단계 → {stacks + 1}단계" : (index + 1).ToString();
-            _stacks.color = new Color(_color.r, _color.g, _color.b, 0.9f);
+            string stage = level > 0 ? $"{level}단계 → {level + 1}단계" : "새 능력";
+            _slot.text = $"{UpgradeText.Slot(upgrade.slot)}  ·  {stage}";
+            _slot.color = new Color(_color.r, _color.g, _color.b, 0.95f);
+            _key.text = (index + 1).ToString();
+            _key.color = new Color(_color.r, _color.g, _color.b, 0.9f);
+            for (int i = 0; i < MaxPips; i++)
+            {
+                bool used = i < upgrade.MaxLevel;
+                _pips[i].enabled = used;
+                _pips[i].rectTransform.anchoredPosition = new Vector2((i - (upgrade.MaxLevel - 1) * 0.5f) * 30, -250);
+                _pips[i].color = i < level ? _color : i == level ? UiKit.Ivory : new Color(1, 1, 1, 0.16f);
+            }
+            List<UpgradeText.Row> rows = UpgradeText.Rows(upgrade, level);
+            string hex = ColorUtility.ToHtmlStringRGB(Color.Lerp(_color, Color.white, 0.25f));
+            for (int i = 0; i < MaxRows; i++)
+            {
+                bool used = i < rows.Count;
+                _names[i].text = used ? rows[i].Name : "";
+                _values[i].text = !used ? "" :
+                    rows[i].Now == "" ? $"<color=#{hex}>{rows[i].Next}</color>" :
+                    rows[i].Changed ? $"<color=#9A96A2>{rows[i].Now} →</color> <color=#{hex}>{rows[i].Next}</color>" : $"<color=#9A96A2>{rows[i].Now}</color>";
+            }
             _age = 0;
             _delay = index * 0.09f;
             _picked = 0;

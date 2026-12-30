@@ -11,6 +11,8 @@ namespace Dawn.Tests
     public abstract class GameFixture
     {
         private const float Step = 1f / 30;
+        /// <summary>전투 수보다 큰 번호를 주면 보스부터 시작한다.</summary>
+        protected const int Boss = 99;
         private int _vSync;
         private float _volume;
 

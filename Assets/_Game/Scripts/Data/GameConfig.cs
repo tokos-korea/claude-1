@@ -7,7 +7,8 @@ namespace Dawn
     public sealed class GameConfig : ScriptableObject
     {
         public PlayerStats player;
-        public BossStats boss;
+        public MagicStats magic;
+        public BossStats[] bosses = System.Array.Empty<BossStats>();
         public FeelSettings feel;
         public EnemyDefinition[] enemies = System.Array.Empty<EnemyDefinition>();
         public ChapterDefinition[] chapters = System.Array.Empty<ChapterDefinition>();
@@ -27,6 +28,27 @@ namespace Dawn
         public Material sky;
         public Material cloudSea;
         public VolumeProfile volume;
+
+        public BossStats Boss(EnemyKind kind)
+        {
+            foreach (BossStats boss in bosses)
+                if (boss.kind == kind) return boss;
+            throw new System.ArgumentException($"{kind} 보스 데이터가 없습니다.");
+        }
+
+        public bool IsBoss(EnemyKind kind)
+        {
+            foreach (BossStats boss in bosses)
+                if (boss.kind == kind) return true;
+            return false;
+        }
+
+        public UpgradeDefinition Upgrade(UpgradeKind kind)
+        {
+            foreach (UpgradeDefinition upgrade in upgrades)
+                if (upgrade.kind == kind) return upgrade;
+            throw new System.ArgumentException($"{kind} 능력 데이터가 없습니다.");
+        }
 
         public EnemyDefinition Enemy(EnemyKind kind)
         {

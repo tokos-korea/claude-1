@@ -46,7 +46,6 @@ MonoBehaviour:
   hurtColor: {r: 0.7, g: 0.04, b: 0.05, a: 1}
   flashDecay: 9
   hitSquash: 0.34
-  maxAttackers: 3
   dissolveTime: 0.45
   chainWindow: 2.6
   hitsPerMultiplier: 10
@@ -56,3 +55,5 @@ MonoBehaviour:
   minRenderScale: 0.6
   maxRenderScale: 0.9
   slowFrame: 18.5
+  safeShare: 0.5
+  safeWalk: 0.5

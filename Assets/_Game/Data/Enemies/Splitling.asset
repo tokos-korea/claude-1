@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ded330afef3ccc48b86f8336325e4ad, type: 3}
+  m_Name: Splitling
+  m_EditorClassIdentifier: Dawn.Runtime::Dawn.EnemyDefinition
+  kind: 7
+  displayName: "\uC791\uC740 \uB369\uC5B4\uB9AC"
+  health: 26
+  moveSpeed: 4.6
+  radius: 0.42
+  modelScale: 0.62
+  knockbackResist: 0
+  stagger: 0.25
+  score: 50
+  orbs: 1
+  spawnTime: 0.3
+  attackRange: 4
+  windup: 0.45
+  strike: 0.32
+  recover: 0.5
+  cooldown: 1
+  attackRadius: 1.15
+  dashSpeed: 12
+  projectileSpeed: 8
+  blastDamage: 0
+  maxTogether: 0
+  repeats: 01000000i
+  repeatWindup: 0.45
+  amounts: 01000000i
+  rim: {r: 0.7, g: 1.6, b: 0.6, a: 1}

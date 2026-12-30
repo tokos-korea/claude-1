@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3aaa340c2eaefad4a9eac6f7cb151d9a, type: 3}
+  m_Name: Thunder
+  m_EditorClassIdentifier: Dawn.Runtime::Dawn.UpgradeDefinition
+  kind: 5
+  slot: 1
+  title: "\uBCBC\uB77D"
+  description: "\uC5EC\uB7EC \uBC88 \uB9DE\uD788\uBA74\n\uD558\uB298\uC5D0\uC11C \uBCBC\uB77D\uC774 \uB5A8\uC5B4\uC9C4\uB2E4"
+  color: {r: 0.7882353, g: 0.83137256, b: 1, a: 1}
+  levels:
+  - count: 8
+    damage: 45
+    radius: 1.8
+    seconds: 0
+    cooldown: 0
+  - count: 5
+    damage: 55
+    radius: 2.2
+    seconds: 0
+    cooldown: 0
+  - count: 3
+    damage: 60
+    radius: 2.6
+    seconds: 0
+    cooldown: 0
+  - count: 2
+    damage: 60
+    radius: 3
+    seconds: 0
+    cooldown: 0
+  countName: "\uD544\uC694\uD55C \uD0C0\uACA9"
+  countUnit: "\uBC88"
+  damageName: "\uD53C\uD574"
+  radiusName: "\uBC94\uC704"
+  secondsName: 
+  cooldownName: "\uC7AC\uC0AC\uC6A9"
+  needsA: 0
+  needsB: 0
+  needsLevel: 0

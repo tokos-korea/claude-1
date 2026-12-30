@@ -86,7 +86,7 @@ namespace Dawn
             Image veil = UiKit.Stretch("Veil", choice).gameObject.AddComponent<Image>();
             veil.color = new Color(0.02f, 0.015f, 0.04f, 0.66f);
             veil.raycastTarget = false;
-            UiKit.Label("Heading", choice, mid, mid, new Vector2(0, 285), new Vector2(1200, 80), 50, UiKit.Ivory, TextAnchor.MiddleCenter, true, "축복을 하나 고르세요");
+            UiKit.Label("Heading", choice, mid, mid, new Vector2(0, 330), new Vector2(1200, 80), 50, UiKit.Ivory, TextAnchor.MiddleCenter, true, "축복을 하나 고르세요");
             for (int i = 0; i < _cards.Length; i++)
             {
                 int index = i;
@@ -104,7 +104,7 @@ namespace Dawn
             UiButton.Create(title, left, new Vector2(122, -78), "시작하기", 40, () => StartRequested?.Invoke());
             UiButton.Create(title, left, new Vector2(122, -158), "끝내기", 32, () => QuitRequested?.Invoke());
             UiKit.Label("Keys", title, Vector2.zero, Vector2.zero, new Vector2(138, 72), new Vector2(1300, 40), 23, new Color(1, 0.957f, 0.863f, 0.72f), TextAnchor.LowerLeft, false,
-                "이동 WASD     공격 왼쪽 클릭     회피 Space     새벽빛 오른쪽 클릭");
+                "이동 WASD     공격 왼쪽 클릭     회피 Space     마법 E     새벽빛 오른쪽 클릭");
 
             RectTransform pause = UiKit.Stretch("Pause", _canvas);
             _pause = UiKit.Group(pause.gameObject);
@@ -155,7 +155,7 @@ namespace Dawn
         {
             for (int i = 0; i < _cards.Length; i++)
             {
-                if (i < offer.Count) _cards[i].Show(offer[i], i, Game.Run.Stacks(offer[i].kind));
+                if (i < offer.Count) _cards[i].Show(offer[i], i, Game.Run.Level(offer[i].kind));
                 else _cards[i].gameObject.SetActive(false);
             }
             _choiceGoal = 1;

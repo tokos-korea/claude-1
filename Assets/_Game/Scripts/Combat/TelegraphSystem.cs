@@ -9,11 +9,14 @@ namespace Dawn
         private static readonly int AlphaId = Shader.PropertyToID("_Alpha");
         private static readonly int ShapeId = Shader.PropertyToID("_Shape");
         private static readonly int AspectId = Shader.PropertyToID("_Aspect");
+        private static readonly int InnerId = Shader.PropertyToID("_Inner");
 
         private readonly List<Telegraph> _items = new List<Telegraph>();
         private readonly Material _source;
         private readonly Mesh _quad = MeshKit.Quad(true);
         private readonly Transform _root;
+
+        public IReadOnlyList<Telegraph> Items => _items;
 
         public TelegraphSystem(GameConfig config, Transform parent)
         {
@@ -22,35 +25,29 @@ namespace Dawn
             _root.SetParent(parent, false);
         }
 
-        public Telegraph Circle(Vector3 center, float radius, float duration)
-        {
-            Telegraph item = Take(duration);
-            item.IsLine = false;
-            item.Origin = center;
-            item.Radius = radius;
-            item.Material.SetFloat(ShapeId, 0);
-            Transform t = item.Object.transform;
-            t.position = new Vector3(center.x, 0.07f, center.z);
-            t.rotation = Quaternion.identity;
-            t.localScale = new Vector3(radius * 2, 1, radius * 2);
-            return item;
-        }
+        public Telegraph Circle(Vector3 center, float radius, float duration) => Show(AttackShape.Circle(center, radius), duration);
+        public Telegraph Ring(Vector3 center, float inner, float outer, float duration) => Show(AttackShape.Ring(center, inner, outer), duration);
+        public Telegraph Line(Vector3 origin, Vector3 direction, float length, float halfWidth, float duration) => Show(AttackShape.Line(origin, direction, length, halfWidth), duration);
 
-        public Telegraph Line(Vector3 origin, Vector3 direction, float length, float halfWidth, float duration)
+        private Telegraph Show(AttackShape shape, float duration)
         {
             Telegraph item = Take(duration);
-            item.IsLine = true;
-            item.Origin = origin;
-            item.Direction = direction;
-            item.Length = length;
-            item.Radius = halfWidth;
-            item.Material.SetFloat(ShapeId, 1);
-            item.Material.SetFloat(AspectId, length / (halfWidth * 2));
+            item.Shape = shape;
+            item.Material.SetFloat(ShapeId, (int)shape.Kind);
             Transform t = item.Object.transform;
-            Vector3 middle = origin + direction * (length / 2);
-            t.position = new Vector3(middle.x, 0.075f, middle.z);
-            t.rotation = Quaternion.LookRotation(direction);
-            t.localScale = new Vector3(halfWidth * 2, 1, length);
+            if (shape.Kind == ShapeKind.Line)
+            {
+                item.Material.SetFloat(AspectId, shape.Length / (shape.Radius * 2));
+                Vector3 middle = shape.Origin + shape.Direction * (shape.Length / 2);
+                t.position = new Vector3(middle.x, 0.075f, middle.z);
+                t.rotation = Quaternion.LookRotation(shape.Direction);
+                t.localScale = new Vector3(shape.Radius * 2, 1, shape.Length);
+                return item;
+            }
+            item.Material.SetFloat(InnerId, shape.Inner / shape.Radius);
+            t.position = new Vector3(shape.Origin.x, 0.07f, shape.Origin.z);
+            t.rotation = Quaternion.identity;
+            t.localScale = new Vector3(shape.Radius * 2, 1, shape.Radius * 2);
             return item;
         }
 
@@ -58,7 +55,11 @@ namespace Dawn
         {
             Telegraph item = null;
             foreach (Telegraph candidate in _items)
-                if (!candidate.Active && candidate.Fade <= 0) item = candidate;
+                if (!candidate.Active && candidate.Fade <= 0)
+                {
+                    item = candidate;
+                    break;
+                }
             if (item == null)
             {
                 item = new Telegraph { Object = new GameObject("Telegraph"), Material = new Material(_source) };
@@ -108,28 +109,19 @@ namespace Dawn
             }
         }
 
-        public Vector3 Avoid(Vector3 point, float radius)
+        /// <summary>그 자리에 겹친 예고의 위험도. 곧 터질수록 크다.</summary>
+        public float Danger(Vector3 point, float margin)
         {
-            Vector3 push = Vector3.zero;
+            float danger = 0;
             foreach (Telegraph item in _items)
-            {
-                if (!item.Active || !item.Contains(point, radius)) continue;
-                Vector3 d = point - item.Origin;
-                d.y = 0;
-                if (item.IsLine)
-                {
-                    Vector3 side = d - item.Direction * Vector3.Dot(d, item.Direction);
-                    push += side.sqrMagnitude > 0.01f ? side.normalized : Vector3.Cross(Vector3.up, item.Direction);
-                }
-                else push += d.sqrMagnitude > 0.01f ? d.normalized : Vector3.right;
-            }
-            return push;
+                if (item.Active && item.Shape.Contains(point, margin)) danger += 1 + 2 * Mathf.Clamp01(1 - item.Left);
+            return danger;
         }
 
-        public bool Urgent(Vector3 point, float radius)
+        public bool Urgent(Vector3 point, float margin)
         {
             foreach (Telegraph item in _items)
-                if (item.Active && item.Left < 0.2f && item.Contains(point, radius)) return true;
+                if (item.Active && item.Left < 0.16f && item.Shape.Contains(point, margin)) return true;
             return false;
         }
     }

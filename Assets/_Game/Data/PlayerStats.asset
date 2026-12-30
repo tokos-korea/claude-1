@@ -12,9 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5c893389dbf2904d85f8dd17b70ac50, type: 3}
   m_Name: PlayerStats
   m_EditorClassIdentifier: Dawn.Runtime::Dawn.PlayerStats
-  maxHealth: 120
+  hearts: 3
+  heartsPerWave: 1
   radius: 0.45
-  hurtInvulnerable: 0.8
+  hurtRadius: 0.2
+  hurtInvulnerable: 1.4
   hurtKnockback: 9
   moveSpeed: 7.4
   acceleration: 80
@@ -67,14 +69,13 @@ MonoBehaviour:
   aimAssistRange: 4.8
   aimAssistAngle: 65
   burstMax: 100
-  burstPerHit: 2.5
-  burstPerOrb: 3
+  burstPerHit: 1.2
+  burstPerOrb: 0.8
   burstPerPerfectDodge: 14
   burstDamage: 110
   burstRadius: 9
   burstKnockback: 18
   burstCharge: 0.32
   burstRecover: 0.3
-  orbHeal: 0.6
   orbPickupRadius: 0.7
   orbSpeed: 20

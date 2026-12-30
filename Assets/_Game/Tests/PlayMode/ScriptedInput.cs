@@ -10,11 +10,12 @@ namespace Dawn.Tests
         public bool AttackPressed => AttackHeld;
         public bool DashPressed { get; private set; }
         public bool BurstPressed { get; private set; }
+        public bool MagicPressed { get; private set; }
         public bool PausePressed { get; private set; }
         public bool ConfirmPressed { get; private set; }
         public int ChoicePressed { get; private set; } = -1;
 
-        public bool Dash, Burst, Pause, Confirm;
+        public bool Dash, Burst, Magic, Pause, Confirm;
         public int Choice = -1;
         public Vector3 Aim = Vector3.forward * 5;
 
@@ -22,10 +23,11 @@ namespace Dawn.Tests
         {
             DashPressed = Dash;
             BurstPressed = Burst;
+            MagicPressed = Magic;
             PausePressed = Pause;
             ConfirmPressed = Confirm;
             ChoicePressed = Choice;
-            Dash = Burst = Pause = Confirm = false;
+            Dash = Burst = Magic = Pause = Confirm = false;
             Choice = -1;
         }
 

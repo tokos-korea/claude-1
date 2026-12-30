@@ -12,7 +12,7 @@ namespace Dawn
             public Transform Core;
             public Transform Glow;
             public Vector3 Position, Velocity;
-            public float Life, Damage, Trail;
+            public float Life, Trail;
             public bool Active;
         }
 
@@ -35,7 +35,10 @@ namespace Dawn
             _root.SetParent(parent, false);
         }
 
-        public void Fire(Vector3 position, Vector3 velocity, float damage)
+        public const float LaneWidth = Radius;
+
+        /// <param name="range">예고선의 길이. 그보다 멀리 날아가지 않는다.</param>
+        public void Fire(Vector3 position, Vector3 velocity, float range)
         {
             Shot shot = null;
             foreach (Shot candidate in _shots)
@@ -53,8 +56,7 @@ namespace Dawn
             position.y = 0.95f;
             shot.Position = position;
             shot.Velocity = velocity;
-            shot.Damage = damage;
-            shot.Life = 6;
+            shot.Life = range / Mathf.Max(0.1f, velocity.magnitude);
             shot.Active = true;
             shot.Object.transform.SetPositionAndRotation(position, Quaternion.LookRotation(velocity));
             shot.Object.SetActive(true);
@@ -98,8 +100,8 @@ namespace Dawn
                     continue;
                 }
                 Vector3 d = flat - player.Position;
-                float reach = Radius + player.Radius;
-                if (d.x * d.x + d.z * d.z < reach * reach && player.TryHurt(shot.Damage, shot.Velocity.normalized)) Pop(shot);
+                float reach = Radius + player.HurtRadius;
+                if (d.x * d.x + d.z * d.z < reach * reach && player.TryHurt(shot.Velocity.normalized)) Pop(shot);
             }
         }
 
@@ -131,9 +133,10 @@ namespace Dawn
             }
         }
 
-        public Vector3 Avoid(Vector3 point, float radius)
+        /// <summary>곧 그 자리를 지나갈 탄의 위험도.</summary>
+        public float Danger(Vector3 point, float margin)
         {
-            Vector3 push = Vector3.zero;
+            float danger = 0;
             foreach (Shot shot in _shots)
             {
                 if (!shot.Active) continue;
@@ -141,12 +144,17 @@ namespace Dawn
                 to.y = 0;
                 Vector3 v = shot.Velocity.normalized;
                 float ahead = Vector3.Dot(to, v);
-                if (ahead < 0 || ahead > 4.5f) continue;
-                Vector3 side = to - v * ahead;
-                if (side.magnitude > radius * 0.6f) continue;
-                push += side.sqrMagnitude > 0.001f ? side.normalized : Vector3.Cross(Vector3.up, v);
+                if (ahead < -0.4f || ahead > 4) continue;
+                if ((to - v * ahead).magnitude < Radius + margin) danger += 1 + (4 - ahead) * 0.4f;
             }
-            return push;
+            return danger;
+        }
+
+        public bool Urgent(Vector3 point, float margin)
+        {
+            foreach (Shot shot in _shots)
+                if (shot.Active && CombatMath.Flat(shot.Position - point).magnitude < Radius + margin + 0.9f) return true;
+            return false;
         }
     }
 }

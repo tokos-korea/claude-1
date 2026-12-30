@@ -17,6 +17,8 @@ namespace Dawn
         public static EnemySystem Horde;
         public static ProjectileSystem Projectiles;
         public static TelegraphSystem Telegraphs;
+        public static HazardSystem Hazards;
+        public static MagicSystem Magic;
         public static OrbSystem Orbs;
         public static CameraRig Camera;
         public static FxSystem Fx;
@@ -40,6 +42,8 @@ namespace Dawn
             Horde = null;
             Projectiles = null;
             Telegraphs = null;
+            Hazards = null;
+            Magic = null;
             Orbs = null;
             Camera = null;
             Fx = null;

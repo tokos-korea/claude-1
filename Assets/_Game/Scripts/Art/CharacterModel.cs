@@ -9,6 +9,12 @@ namespace Dawn
         private static readonly int DissolveId = Shader.PropertyToID("_Dissolve");
         private static readonly int RimColorId = Shader.PropertyToID("_RimColor");
 
+        private static readonly int FlashColorId = Shader.PropertyToID("_FlashColor");
+
+        private readonly Color _flashColor;
+        private Color _shownFlash;
+        private bool _visible = true;
+
         public readonly Transform Root;
         public readonly Material Material;
         public Transform Body;
@@ -26,6 +32,7 @@ namespace Dawn
             Root.SetParent(parent, false);
             Material = new Material(source);
             Material.SetColor(RimColorId, rim);
+            _flashColor = _shownFlash = Material.GetColor(FlashColorId);
         }
 
         public Transform Pivot(string name, Transform parent, Vector3 position)
@@ -36,7 +43,24 @@ namespace Dawn
             return pivot;
         }
 
-        public void SetFlash(float value) => Material.SetFloat(FlashId, value);
+        /// <param name="color">비우면 원래 번쩍임 색을 쓴다.</param>
+        public void SetFlash(float value, Color? color = null)
+        {
+            Material.SetFloat(FlashId, value);
+            Color goal = color ?? _flashColor;
+            if (goal == _shownFlash) return;
+            _shownFlash = goal;
+            Material.SetColor(FlashColorId, goal);
+        }
+
+        /// <summary>맞은 뒤 깜빡일 때 쓴다.</summary>
+        public void SetVisible(bool visible)
+        {
+            if (_visible == visible) return;
+            _visible = visible;
+            foreach (MeshRenderer renderer in Root.GetComponentsInChildren<MeshRenderer>()) renderer.enabled = visible;
+        }
+
         public void SetDissolve(float value) => Material.SetFloat(DissolveId, value);
 
         public void Destroy()

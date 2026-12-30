@@ -39,13 +39,14 @@ namespace Dawn.Tests
         }
 
         [Test]
-        public void RaiseMaxAlsoHeals()
+        public void ThreeCellsMeanThreeHits()
         {
-            var health = new Health(100);
-            health.Damage(50);
-            health.RaiseMax(30);
-            Assert.AreEqual(130, health.Max);
-            Assert.AreEqual(80, health.Current);
+            var health = new Health(3);
+            health.Damage(1);
+            health.Damage(1);
+            Assert.IsFalse(health.Dead);
+            health.Damage(1);
+            Assert.IsTrue(health.Dead);
         }
     }
 }

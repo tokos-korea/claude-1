@@ -34,12 +34,13 @@ namespace Dawn.Tests
             return item;
         }
 
-        private UpgradeDefinition Upgrade(UpgradeKind kind, float value, int max)
+        private UpgradeDefinition Upgrade(UpgradeKind kind, int levels)
         {
             var upgrade = Make<UpgradeDefinition>();
             upgrade.kind = kind;
-            upgrade.value = value;
-            upgrade.maxStacks = max;
+            upgrade.countName = "수";
+            upgrade.levels = new UpgradeLevel[levels];
+            for (int i = 0; i < levels; i++) upgrade.levels[i] = new UpgradeLevel { count = i + 1, damage = 10 * (i + 1), radius = 2 };
             return upgrade;
         }
 
@@ -73,21 +74,25 @@ namespace Dawn.Tests
         }
 
         [Test]
-        public void UpgradesAddUp()
+        public void EachPickMovesToTheNextLevel()
         {
-            UpgradeDefinition damage = Upgrade(UpgradeKind.Damage, 0.2f, 4);
-            _run.Take(damage);
-            _run.Take(damage);
-            _run.Take(Upgrade(UpgradeKind.Dash, 1, 2));
-            Assert.AreEqual(1.4f, _run.DamageFactor, 0.001f);
-            Assert.AreEqual(1, _run.ExtraDashes);
-            Assert.AreEqual(1, _run.SpeedFactor);
+            UpgradeDefinition storm = Upgrade(UpgradeKind.Storm, 3);
+            Assert.IsNull(_run.Current(UpgradeKind.Storm));
+            for (int level = 1; level <= 3; level++)
+            {
+                _run.Take(storm);
+                Assert.AreEqual(level, _run.Level(UpgradeKind.Storm));
+                Assert.AreSame(storm.levels[level - 1], _run.Current(UpgradeKind.Storm));
+            }
+            _run.Take(storm);
+            Assert.AreEqual(3, _run.Level(UpgradeKind.Storm), "마지막 단계를 넘지 않는다");
+            Assert.AreEqual(1, _run.Owned.Count);
         }
 
         [Test]
         public void OfferSkipsMaxedUpgradesAndNeverRepeats()
         {
-            var pool = new[] { Upgrade(UpgradeKind.Damage, 0.2f, 1), Upgrade(UpgradeKind.Range, 0.2f, 3), Upgrade(UpgradeKind.Speed, 0.1f, 3), Upgrade(UpgradeKind.Dash, 1, 2) };
+            var pool = new[] { Upgrade(UpgradeKind.Meteor, 1), Upgrade(UpgradeKind.Frost, 3), Upgrade(UpgradeKind.Storm, 3), Upgrade(UpgradeKind.Orbit, 2) };
             _run.Take(pool[0]);
             for (int seed = 0; seed < 50; seed++)
             {
@@ -96,6 +101,37 @@ namespace Dawn.Tests
                 CollectionAssert.AllItemsAreUnique(offer);
                 CollectionAssert.DoesNotContain(offer, pool[0]);
             }
+        }
+
+        [Test]
+        public void FusionAppearsOnlyAfterBothPartsAreReady()
+        {
+            UpgradeDefinition meteor = Upgrade(UpgradeKind.Meteor, 3), ember = Upgrade(UpgradeKind.Ember, 3), inferno = Upgrade(UpgradeKind.Inferno, 2);
+            inferno.needsA = UpgradeKind.Meteor;
+            inferno.needsB = UpgradeKind.Ember;
+            inferno.needsLevel = 2;
+            var pool = new[] { meteor, ember, inferno, Upgrade(UpgradeKind.Frost, 3), Upgrade(UpgradeKind.Storm, 3), Upgrade(UpgradeKind.Orbit, 3) };
+            _run.Take(meteor);
+            _run.Take(meteor);
+            _run.Take(ember);
+            for (int seed = 0; seed < 30; seed++) CollectionAssert.DoesNotContain(_run.Offer(pool, 3, new System.Random(seed)), inferno);
+            _run.Take(ember);
+            for (int seed = 0; seed < 30; seed++) CollectionAssert.Contains(_run.Offer(pool, 3, new System.Random(seed)), inferno);
+        }
+
+        [Test]
+        public void CardTextShowsNowAndNext()
+        {
+            UpgradeDefinition storm = Upgrade(UpgradeKind.Storm, 3);
+            List<UpgradeText.Row> fresh = UpgradeText.Rows(storm, 0);
+            Assert.AreEqual("", fresh[0].Now);
+            Assert.AreEqual("1개", fresh[0].Next);
+            List<UpgradeText.Row> second = UpgradeText.Rows(storm, 1);
+            Assert.AreEqual(3, second.Count);
+            Assert.AreEqual("1개", second[0].Now);
+            Assert.AreEqual("2개", second[0].Next);
+            Assert.IsTrue(second[1].Changed);
+            Assert.IsFalse(second[2].Changed);
         }
     }
 }

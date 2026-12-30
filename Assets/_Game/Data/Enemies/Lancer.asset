@@ -15,7 +15,7 @@ MonoBehaviour:
   kind: 1
   displayName: "\uCC3D\uADC0"
   health: 84
-  moveSpeed: 3.5
+  moveSpeed: 3.8
   radius: 0.55
   modelScale: 1.12
   knockbackResist: 0.2
@@ -23,14 +23,17 @@ MonoBehaviour:
   score: 180
   orbs: 5
   spawnTime: 0.7
-  damage: 16
   attackRange: 8
-  windup: 0.8
+  windup: 0.72
   strike: 0.34
-  recover: 0.9
-  cooldown: 1.8
+  recover: 0.8
+  cooldown: 1.3
   attackRadius: 0.85
   dashSpeed: 27
   projectileSpeed: 8
-  projectileCount: 1
+  blastDamage: 0
+  maxTogether: 4
+  repeats: 010000000200000003000000i
+  repeatWindup: 0.52
+  amounts: 01000000i
   rim: {r: 0.4, g: 1.1, b: 1.5, a: 1}

@@ -20,19 +20,18 @@ namespace Dawn
 
         protected override void WindupStart()
         {
-            Warning = Game.Telegraphs.Line(Position + Facing, Facing, Data.attackRange * 0.8f, 0.24f, Data.windup);
+            int count = Data.Amount(Threat);
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 direction = Quaternion.Euler(0, (i - (count - 1) * 0.5f) * SpreadDegrees, 0) * Facing;
+                Warn(Game.Telegraphs.Line(Position + direction * 0.8f, direction, Data.attackRange + 3, ProjectileSystem.LaneWidth, WindupTime));
+            }
             Game.Audio.Play(Sfx.Warn, 0.4f, 0.15f);
         }
 
         protected override void StrikeStart()
         {
-            Warning = null;
-            float start = -(Data.projectileCount - 1) * 0.5f * SpreadDegrees;
-            for (int i = 0; i < Data.projectileCount; i++)
-            {
-                Vector3 direction = Quaternion.Euler(0, start + i * SpreadDegrees, 0) * Facing;
-                Game.Projectiles.Fire(Position + direction * 0.8f, direction * Data.projectileSpeed, Data.damage);
-            }
+            foreach (AttackShape lane in Danger) Game.Projectiles.Fire(lane.Origin, lane.Direction * Data.projectileSpeed, lane.Length);
             Velocity = -Facing * 4;
             Game.Fx.Sparkle(Center + Facing * 0.6f, Tint, 8);
             Game.Audio.Play(Sfx.Shoot, 0.7f, 0.1f);
@@ -40,7 +39,7 @@ namespace Dawn
 
         protected override void AnimateParts(float dt)
         {
-            float charge = State == Phase.Windup ? 1 - Mathf.Clamp01(Timer / Data.windup) : 0;
+            float charge = State == Phase.Windup ? 1 - Mathf.Clamp01(Timer / WindupTime) : 0;
             _spin += dt * Mathf.Lerp(60, 720, charge);
             Model.Body.localPosition = new Vector3(0, 1.35f + Mathf.Sin(Clock * 2.1f) * 0.14f, 0);
             Model.Body.localRotation = Quaternion.Euler(State == Phase.Stagger ? -28 : 9, 0, Mathf.Sin(Clock * 1.4f) * 7);

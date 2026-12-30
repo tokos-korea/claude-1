@@ -11,6 +11,7 @@ namespace Dawn.Tests
 
         private static IEnumerator StartFight(int chapter = 1)
         {
+            DevOptions.Upgrades = "Meteor1";
             yield return Load(chapter);
             _input = new ScriptedInput();
             Game.Input = _input;
@@ -23,17 +24,24 @@ namespace Dawn.Tests
         public IEnumerator FallingRestartsTheChapterAndKeepsUpgrades()
         {
             yield return StartFight(2);
-            Game.Run.Take(Game.Config.upgrades[0]);
-            float damage = Game.Run.DamageFactor;
-            Assert.Greater(damage, 1);
-            Assert.IsTrue(Game.Player.TryHurt(99999, Vector3.forward));
+            Game.Run.Take(Game.Config.Upgrade(UpgradeKind.Orbit));
+            for (int hit = 1; hit <= 3; hit++)
+            {
+                Assert.IsTrue(Game.Player.TryHurt(Vector3.forward), $"{hit}번째 공격");
+                Assert.AreEqual(3 - hit, Game.Player.Health.Current);
+                if (hit == 3) break;
+                Assert.IsTrue(Game.Player.HurtGuarded);
+                Assert.IsFalse(Game.Player.TryHurt(Vector3.forward), "맞은 직후에는 무적");
+                Assert.AreEqual(3 - hit, Game.Player.Health.Current);
+                yield return Until(() => !Game.Player.HurtGuarded, 3, "무적 끝");
+            }
             Assert.IsFalse(Game.Player.Alive);
             yield return null;
             yield return Until(() => Game.Director.State == GameState.Down, 5, "쓰러짐");
             yield return Until(() => Game.Director.State == GameState.Fighting, 30, "다시 시작");
             Assert.AreEqual(1, Game.Director.ChapterIndex);
             Assert.AreEqual(1, Game.Run.Deaths);
-            Assert.AreEqual(damage, Game.Run.DamageFactor);
+            Assert.AreEqual(1, Game.Run.Level(UpgradeKind.Orbit));
             Assert.AreEqual(1, Game.Player.Health.Ratio);
         }
 
@@ -69,7 +77,7 @@ namespace Dawn.Tests
             _input.Move = Vector2.right;
             _input.Dash = true;
             yield return null;
-            Assert.IsFalse(Game.Player.TryHurt(10, Vector3.forward));
+            Assert.IsFalse(Game.Player.TryHurt(Vector3.forward));
             Assert.AreEqual(1, Game.Run.PerfectDodges);
             Assert.AreEqual(1, Game.Player.Health.Ratio);
             _input.Move = Vector2.zero;

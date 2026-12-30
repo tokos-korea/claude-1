@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3aaa340c2eaefad4a9eac6f7cb151d9a, type: 3}
+  m_Name: Swords
+  m_EditorClassIdentifier: Dawn.Runtime::Dawn.UpgradeDefinition
+  kind: 10
+  slot: 3
+  title: "\uBE5B\uC758 \uAC80"
+  description: "\uB5A0 \uC788\uB294 \uAC80\uC774 \uC2A4\uC2A4\uB85C\n\uC801\uC744 \uCC3E\uC544 \uB0A0\uC544\uAC04\uB2E4"
+  color: {r: 1, g: 0.9137255, b: 0.65882355, a: 1}
+  levels:
+  - count: 1
+    damage: 26
+    radius: 0
+    seconds: 0
+    cooldown: 2.2
+  - count: 2
+    damage: 28
+    radius: 0
+    seconds: 0
+    cooldown: 1.9
+  - count: 4
+    damage: 30
+    radius: 0
+    seconds: 0
+    cooldown: 1.6
+  - count: 6
+    damage: 32
+    radius: 0
+    seconds: 0
+    cooldown: 1.4
+  countName: "\uAC80"
+  countUnit: "\uAC1C"
+  damageName: "\uD53C\uD574"
+  radiusName: "\uBC94\uC704"
+  secondsName: 
+  cooldownName: "\uC3D8\uB294 \uAC04\uACA9"
+  needsA: 0
+  needsB: 0
+  needsLevel: 0

@@ -4,14 +4,14 @@ using UnityEngine;
 namespace Dawn
 {
     /// <summary>
-    /// 월식. 각 공격을 "기다릴 시간"을 돌려주는 순서로 적고, 매 프레임 이어서 실행한다.
+    /// 보스. 공격 순서와 수치는 BossStats에서 읽는다. 각 공격을 "기다릴 시간"을 돌려주는 순서로 적고, 매 프레임 이어서 실행한다.
     /// </summary>
     public sealed class BossEnemy : Enemy
     {
         private enum Pose { Rest, Raise, Slam, Aim, Thrust, Cast }
 
         private readonly BossStats _stats;
-        private readonly List<Telegraph> _eruptions = new List<Telegraph>();
+        private readonly Color _color;
         private IEnumerator<float> _script;
         private float _wait;
         private bool _tracking = true;
@@ -24,6 +24,7 @@ namespace Dawn
         private float _dashTrail;
 
         public bool PhaseTwo => _phaseTwo;
+        public BossStats Stats => _stats;
         public override bool Targetable => base.Targetable && !_shielded;
         public override bool UsesAttackTurn => false;
         protected override float DeathTime => _stats.deathTime;
@@ -31,14 +32,14 @@ namespace Dawn
 
         public BossEnemy(EnemyDefinition data, Vector3 position, Transform parent) : base(data, position, parent)
         {
-            _stats = Game.Config.boss;
+            _stats = Game.Config.Boss(data.kind);
+            _color = Tint;
         }
 
         public void Awaken() => _shielded = false;
 
         protected override void Think(float dt)
         {
-            TickEruptions();
             if (_shielded && !_phaseTwo) return;
             Vector3 to = CombatMath.Flat(Game.Player.Position - Position);
             if (_tracking) Turn(to, 7, dt);
@@ -57,13 +58,17 @@ namespace Dawn
             _pose = Pose.Rest;
             _tracking = true;
             _dashing = false;
-            int pick = _pattern++ % 4;
-            return pick switch
+            BossPattern[] order = _phaseTwo ? _stats.phaseTwo : _stats.phaseOne;
+            return order[_pattern++ % order.Length] switch
             {
-                0 => Leap(),
-                1 => Charges(),
-                2 => Volleys(),
-                _ => _phaseTwo ? Summon() : Leap()
+                BossPattern.Leap => Leap(),
+                BossPattern.Charges => Charges(),
+                BossPattern.Volleys => Volleys(),
+                BossPattern.Rings => Rings(),
+                BossPattern.Beams => Beams(),
+                BossPattern.Rain => Rain(),
+                BossPattern.Cracks => Cracks(),
+                _ => Summon()
             };
         }
 
@@ -84,14 +89,15 @@ namespace Dawn
 
         private IEnumerator<float> Leap()
         {
-            int leaps = _phaseTwo ? 2 : 1;
+            int leaps = _stats.leaps + (_phaseTwo ? 1 : 0);
             for (int n = 0; n < leaps; n++)
             {
                 Vector3 start = Position;
                 Vector3 to = CombatMath.Flat(Game.Player.Position - Position);
                 Vector3 landing = Game.Arena.Resolve(Position + Vector3.ClampMagnitude(to, _stats.slamRange + 3), Radius);
                 float duration = _stats.slamWindup;
-                Warning = Game.Telegraphs.Circle(landing, _stats.slamRadius, duration / Pace);
+                Danger.Clear();
+                Warn(Game.Telegraphs.Circle(landing, _stats.slamRadius, duration / Pace));
                 Game.Audio.Play(Sfx.Warn, 0.9f);
                 _pose = Pose.Raise;
                 _tracking = false;
@@ -105,38 +111,22 @@ namespace Dawn
                     yield return duration / steps;
                 }
                 Lift = 0;
-                Warning = null;
                 _pose = Pose.Slam;
-                HurtPlayerWithin(landing, _stats.slamRadius);
-                Game.Fx.Slam(landing, _stats.slamRadius, new Color(1, 0.35f, 0.25f));
+                HurtInDanger();
+                Game.Fx.Slam(landing, _stats.slamRadius, _color);
                 Game.Camera.Shake(Mathf.Min(1, Game.Feel.slamShake * 1.3f));
                 Game.Screen.Pulse(0.7f);
                 Game.Audio.Play(Sfx.Slam);
                 if (_phaseTwo)
                     for (int i = 0; i < _stats.eruptions; i++)
                     {
-                        _eruptions.Add(Game.Telegraphs.Circle(Game.Player.Position, _stats.eruptionRadius, _stats.eruptionDelay));
+                        Game.Hazards.Add(Game.Telegraphs.Circle(Game.Player.Position, _stats.eruptionRadius, _stats.eruptionDelay), HazardStyle.Slam, _color);
                         yield return _stats.eruptionInterval * Pace;
                     }
                 yield return n == leaps - 1 ? _stats.slamRecover : 0.3f;
             }
             IEnumerator<float> rest = Rest();
             while (rest.MoveNext()) yield return rest.Current;
-        }
-
-        private void TickEruptions()
-        {
-            for (int i = _eruptions.Count - 1; i >= 0; i--)
-            {
-                Telegraph item = _eruptions[i];
-                if (item.Active) continue;
-                _eruptions.RemoveAt(i);
-                if (item.Left > 0.02f) continue;
-                HurtPlayerWithin(item.Origin, item.Radius);
-                Game.Fx.Slam(item.Origin, item.Radius, new Color(1, 0.4f, 0.3f));
-                Game.Camera.Shake(0.3f);
-                Game.Audio.Play(Sfx.Slam, 0.55f, 0.15f);
-            }
         }
 
         private IEnumerator<float> Charges()
@@ -149,16 +139,16 @@ namespace Dawn
                 yield return 0.24f;
                 _tracking = false;
                 Facing = CombatMath.FlatDirection(Game.Player.Position - Position, Facing);
-                Warning = Game.Telegraphs.Line(Position, Facing, _stats.chargeLength, _stats.chargeWidth, _stats.chargeWindup / Pace);
+                Danger.Clear();
+                Warn(Game.Telegraphs.Line(Position - Facing * _stats.chargeWidth, Facing, _stats.chargeLength + _stats.chargeWidth * 2, _stats.chargeWidth, _stats.chargeWindup / Pace));
                 Game.Audio.Play(Sfx.Warn, 0.7f, 0.08f);
                 yield return _stats.chargeWindup;
-                Warning = null;
                 _pose = Pose.Thrust;
                 _dashing = true;
                 Struck = false;
                 Game.Audio.Play(Sfx.EnemyDash);
                 Game.Camera.Shake(0.3f);
-                Game.Fx.Swing(Position + Vector3.up * 1.2f, Facing, 200, 4, i % 2 == 0, 0.4f, new Color(6, 1.1f, 0.9f), new Color(8, 4, 3));
+                Game.Fx.Swing(Position + Vector3.up * 1.2f, Facing, 200, 4, i % 2 == 0, 0.4f, _color * 6, new Color(8, 4, 3));
                 yield return _stats.chargeLength / _stats.chargeSpeed * Pace;
                 _dashing = false;
                 Velocity = Vector3.zero;
@@ -176,12 +166,13 @@ namespace Dawn
             if (_dashTrail <= 0)
             {
                 _dashTrail = 0.012f;
-                Game.Fx.Trail(Center + Random.insideUnitSphere * 0.6f, new Color(1, 0.3f, 0.25f) * 0.7f, 1.9f, 0.3f);
+                Game.Fx.Trail(Center + Random.insideUnitSphere * 0.6f, _color * 0.7f, 1.9f, 0.3f);
             }
-            if (!Struck && HurtPlayerWithin(Position, _stats.chargeWidth)) Struck = true;
+            HurtByDash(_stats.chargeWidth);
         }
 
-        private IEnumerator<float> Volleys()
+        /// <summary>섬 가운데로 떠올라 마법을 준비한다.</summary>
+        private IEnumerator<float> RiseToCenter()
         {
             _pose = Pose.Cast;
             _tracking = false;
@@ -190,38 +181,162 @@ namespace Dawn
             {
                 Position = Vector3.Lerp(start, Vector3.zero, Mathf.SmoothStep(0, 1, i / 30f));
                 Lift = Mathf.SmoothStep(0, 0.9f, i / 30f);
-                yield return 0.8f / 30;
+                yield return 0.7f / 30;
             }
+        }
+
+        private IEnumerator<float> Settle()
+        {
+            Lift = 0;
+            yield return 0.4f;
+            IEnumerator<float> rest = Rest();
+            while (rest.MoveNext()) yield return rest.Current;
+        }
+
+        private IEnumerator<float> Volleys()
+        {
+            IEnumerator<float> rise = RiseToCenter();
+            while (rise.MoveNext()) yield return rise.Current;
             int volleys = _stats.volleys + (_phaseTwo ? 2 : 0);
+            float reach = Game.Arena.Radius + 2;
             for (int v = 0; v < volleys; v++)
             {
                 float offset = v * 180f / _stats.orbsPerVolley * 0.62f;
+                Vector3 center = Position;
                 for (int i = 0; i < _stats.orbsPerVolley; i++)
                 {
                     Vector3 direction = Quaternion.Euler(0, offset + i * 360f / _stats.orbsPerVolley, 0) * Vector3.forward;
-                    Game.Projectiles.Fire(Position + direction * 1.4f, direction * _stats.orbSpeed, _stats.orbDamage);
+                    Game.Telegraphs.Line(center + direction * 1.4f, direction, reach, ProjectileSystem.LaneWidth, _stats.volleyWindup / Pace);
                 }
-                Game.Fx.Ring(Position, 5, 0.35f, new Color(1, 0.4f, 0.5f));
+                Game.Audio.Play(Sfx.Warn, 0.45f, 0.05f);
+                yield return _stats.volleyWindup;
+                for (int i = 0; i < _stats.orbsPerVolley; i++)
+                {
+                    Vector3 direction = Quaternion.Euler(0, offset + i * 360f / _stats.orbsPerVolley, 0) * Vector3.forward;
+                    Game.Projectiles.Fire(center + direction * 1.4f, direction * _stats.orbSpeed, reach);
+                }
+                Game.Fx.Ring(Position, 5, 0.35f, _color);
                 Game.Camera.Shake(0.22f);
                 Game.Audio.Play(Sfx.Shoot, 1, 0.06f);
                 yield return _stats.volleyInterval;
             }
-            Lift = 0;
-            yield return 0.6f;
-            IEnumerator<float> rest = Rest();
-            while (rest.MoveNext()) yield return rest.Current;
+            IEnumerator<float> end = Settle();
+            while (end.MoveNext()) yield return end.Current;
+        }
+
+        /// <summary>가운데에서 밖으로 고리가 차례로 터진다. 안쪽이 터진 뒤 그 자리로 들어가면 안전하다.</summary>
+        private IEnumerator<float> Rings()
+        {
+            _pose = Pose.Cast;
+            _tracking = false;
+            Velocity = Vector3.zero;
+            int waves = _stats.ringWaves + (_phaseTwo ? 1 : 0);
+            for (int w = 0; w < waves; w++)
+            {
+                Game.Audio.Play(Sfx.Toll, 0.9f);
+                Game.Camera.Shake(0.3f);
+                for (int i = 0; i < _stats.rings; i++)
+                {
+                    float time = (_stats.ringWindup + i * _stats.ringInterval) / Pace;
+                    float inner = i * _stats.ringWidth, outer = inner + _stats.ringWidth;
+                    Telegraph warning = i == 0 ? Game.Telegraphs.Circle(Position, outer, time) : Game.Telegraphs.Ring(Position, inner, outer, time);
+                    Game.Hazards.Add(warning, HazardStyle.Ring, _color);
+                }
+                yield return _stats.ringWindup + _stats.rings * _stats.ringInterval;
+            }
+            IEnumerator<float> end = Settle();
+            while (end.MoveNext()) yield return end.Current;
+        }
+
+        /// <summary>보스를 지나는 직선 여러 개가 돌아가며 터진다.</summary>
+        private IEnumerator<float> Beams()
+        {
+            IEnumerator<float> rise = RiseToCenter();
+            while (rise.MoveNext()) yield return rise.Current;
+            int waves = _stats.beamWaves + (_phaseTwo ? 2 : 0);
+            float reach = Game.Arena.Radius + 1;
+            float angle = Vector3.SignedAngle(Vector3.forward, CombatMath.FlatDirection(Game.Player.Position - Position, Facing), Vector3.up);
+            for (int w = 0; w < waves; w++)
+            {
+                for (int i = 0; i < _stats.beamLines; i++)
+                {
+                    Vector3 direction = Quaternion.Euler(0, angle + i * 180f / _stats.beamLines, 0) * Vector3.forward;
+                    Game.Hazards.Add(Game.Telegraphs.Line(Position - direction * reach, direction, reach * 2, _stats.beamWidth, _stats.beamWindup / Pace), HazardStyle.Beam, _color);
+                }
+                Game.Audio.Play(Sfx.Warn, 0.6f, 0.05f);
+                angle += 90f / _stats.beamLines;
+                yield return _stats.beamInterval;
+            }
+            yield return _stats.beamWindup;
+            IEnumerator<float> end = Settle();
+            while (end.MoveNext()) yield return end.Current;
+        }
+
+        private IEnumerator<float> Rain()
+        {
+            _pose = Pose.Cast;
+            _tracking = false;
+            Velocity = Vector3.zero;
+            Game.Audio.Play(Sfx.Roar, 0.5f, 0.1f);
+            yield return 0.4f;
+            int count = _stats.rainCount + (_phaseTwo ? _stats.rainCount / 2 : 0);
+            for (int i = 0; i < count; i++)
+            {
+                // 셋 중 하나는 플레이어 발밑이라 멈춰 있을 수 없다.
+                Vector2 random = Random.insideUnitCircle * (Game.Arena.Radius - 1);
+                Vector3 spot = i % 3 == 0 ? Game.Player.Position : new Vector3(random.x, 0, random.y);
+                Game.Hazards.Add(Game.Telegraphs.Circle(spot, _stats.rainRadius, _stats.rainWindup), HazardStyle.Slam, _color);
+                yield return _stats.rainInterval;
+            }
+            yield return _stats.rainWindup;
+            IEnumerator<float> end = Settle();
+            while (end.MoveNext()) yield return end.Current;
+        }
+
+        /// <summary>내려친 자리에서 부채꼴로 균열이 뻗어 나간다.</summary>
+        private IEnumerator<float> Cracks()
+        {
+            int waves = _phaseTwo ? 3 : 2;
+            for (int w = 0; w < waves; w++)
+            {
+                _pose = Pose.Raise;
+                _tracking = true;
+                yield return 0.35f;
+                _tracking = false;
+                Facing = CombatMath.FlatDirection(Game.Player.Position - Position, Facing);
+                int lanes = _stats.crackLanes + (w % 2);
+                for (int lane = 0; lane < lanes; lane++)
+                {
+                    Vector3 direction = Quaternion.Euler(0, (lane - (lanes - 1) * 0.5f) * _stats.crackAngle, 0) * Facing;
+                    for (int i = 0; i < _stats.crackSteps; i++)
+                    {
+                        Vector3 spot = Position + direction * (Radius + _stats.crackRadius + i * _stats.crackGap);
+                        if (spot.magnitude > Game.Arena.Radius + 0.5f) break;
+                        Game.Hazards.Add(Game.Telegraphs.Circle(spot, _stats.crackRadius, _stats.crackWindup / Pace + i * _stats.crackInterval), HazardStyle.Slam, _color);
+                    }
+                }
+                Game.Audio.Play(Sfx.Warn, 0.8f, 0.05f);
+                yield return _stats.crackWindup;
+                _pose = Pose.Slam;
+                Game.Audio.Play(Sfx.Slam);
+                Game.Camera.Shake(Game.Feel.slamShake);
+                yield return 0.45f;
+            }
+            IEnumerator<float> end = Settle();
+            while (end.MoveNext()) yield return end.Current;
         }
 
         private IEnumerator<float> Summon()
         {
             _pose = Pose.Cast;
+            Velocity = Vector3.zero;
             Game.Audio.Play(Sfx.Roar, 0.7f);
             Game.Camera.Shake(0.45f);
             yield return 0.6f;
             for (int i = 0; i < _stats.summonCount && Game.Enemies.Count <= _stats.summonCount; i++)
             {
                 Vector3 side = Quaternion.Euler(0, 360f / _stats.summonCount * i + 60, 0) * Facing;
-                Game.Horde.Spawn(EnemyKind.Shade, Game.Arena.Resolve(Position + side * 4, 1));
+                Game.Horde.Spawn(_stats.summonKind, Game.Arena.Resolve(Position + side * 4, 1));
                 yield return 0.15f;
             }
             IEnumerator<float> rest = Rest();
@@ -235,11 +350,12 @@ namespace Dawn
             Velocity = Vector3.zero;
             Lift = 0;
             Game.Projectiles.Clear();
+            Game.Hazards.Clear();
             Game.Director.OnBossPhaseTwo(this);
             int beats = 24;
             for (int i = 0; i < beats; i++)
             {
-                for (int k = 0; k < 3; k++) Game.Fx.Gather(Center, new Color(1, 0.35f, 0.25f));
+                for (int k = 0; k < 3; k++) Game.Fx.Gather(Center, _color);
                 yield return _stats.phaseChangeTime * _stats.phaseTwoSpeed / beats;
             }
             Game.Fx.Burst(Position, 7);
@@ -247,33 +363,32 @@ namespace Dawn
             Game.Screen.Pulse(1.4f);
             Game.Audio.Play(Sfx.Slam);
             _shielded = false;
-            _pattern = 1;
+            _pattern = 0;
         }
 
-        public override void TakeHit(float damage, Vector3 direction, float knockback, bool heavy)
+        public override bool TakeHit(Hit hit)
         {
-            if (!_phaseTwo && Health.Current - damage <= Health.Max * _stats.phaseTwoAt)
-            {
-                base.TakeHit(Mathf.Max(0, Health.Current - Health.Max * _stats.phaseTwoAt), direction, knockback, heavy);
-                _phaseTwo = true;
-                _shielded = true;
-                _dashing = false;
-                CancelWarning();
-                _script = PhaseChange();
-                _wait = 0;
-                return;
-            }
-            base.TakeHit(damage, direction, knockback, heavy);
+            float limit = Health.Max * _stats.phaseTwoAt;
+            if (_phaseTwo || !Targetable || Health.Current - hit.Damage > limit) return base.TakeHit(hit);
+            base.TakeHit(hit.WithDamage(Mathf.Max(0, Health.Current - limit)));
+            _phaseTwo = true;
+            _shielded = true;
+            _dashing = false;
+            CancelWarning();
+            _script = PhaseChange();
+            _wait = 0;
+            return true;
         }
 
-        protected override void Die(Vector3 direction)
+        public override void Freeze(float seconds) { }
+
+        protected override void Die(Vector3 direction, bool quiet)
         {
             Lift = 0;
             _pose = Pose.Cast;
-            foreach (Telegraph item in _eruptions) item.Cancel();
-            _eruptions.Clear();
+            Game.Hazards.Clear();
             Game.Projectiles.Clear();
-            base.Die(direction);
+            base.Die(direction, false);
         }
 
         protected override void AnimateParts(float dt)

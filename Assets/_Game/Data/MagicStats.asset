@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ad2db6ff2be35a418c8bd77245fe82b, type: 3}
+  m_Name: MagicStats
+  m_EditorClassIdentifier: Dawn.Runtime::Dawn.MagicStats
+  startingSpell: 0
+  castRange: 9
+  castTime: 0.2
+  spellGap: 0.35
+  meteorFall: 0.5
+  meteorInterval: 0.13
+  meteorSpread: 2.7
+  meteorKnockback: 12
+  stormKnockback: 4
+  stormHop: 0.06
+  stormFirstRange: 11
+  vortexPull: 8
+  vortexKnockback: 15
+  crescentSpeed: 21
+  crescentReach: 12
+  crescentSpread: 17
+  crescentKnockback: 6
+  burnTick: 0.5
+  emberBlast: 2.5
+  afterimageDelay: 0.3
+  afterimageGap: 0.14
+  afterimageKnockback: 9
+  orbitSpeed: 190
+  orbitSize: 0.55
+  orbitHitGap: 0.4
+  swordSpeed: 26
+  swordRange: 13
+  swordKnockback: 3
+  shieldKnockback: 20
+  shieldInvulnerable: 0.8
+  blastShake: 0.3
+  blastHitStop: 0.04

@@ -29,10 +29,16 @@ namespace Dawn
         private int _frames;
         private int _slowFrames;
         private float _frameSum;
+        private float _clock;
 
         public GameState State { get; private set; } = GameState.Loading;
         public int ChapterIndex { get; private set; }
         public int WaveIndex { get; private set; }
+        /// <summary>적의 공격 패턴 단계.</summary>
+        public int Threat => _chapter != null ? _chapter.threat : 1;
+        public float AttackRate => _chapter != null ? _chapter.attackRate : 1;
+        public float EnemyHealth => _chapter != null ? _chapter.enemyHealth : 1;
+        public int MaxAttackers => _chapter != null ? _chapter.maxAttackers : 1;
         /// <summary>처음부터 엔딩까지 끝낸 횟수.</summary>
         public int Completions { get; private set; }
         public Color Accent
@@ -48,9 +54,15 @@ namespace Dawn
         private void Awake()
         {
             DevOptions.ReadCommandLine();
+            if (DevOptions.Fast)
+            {
+                Time.captureDeltaTime = 1f / 30;
+                QualitySettings.vSyncCount = 0;
+                AudioListener.volume = 0;
+            }
             Application.targetFrameRate = DevOptions.Autoplay && Time.captureDeltaTime > 0 ? -1 : 60;
-            _random = new System.Random(DevOptions.Autoplay ? 7 : System.Environment.TickCount);
-            if (DevOptions.Autoplay) UnityEngine.Random.InitState(7);
+            _random = new System.Random(DevOptions.Autoplay ? DevOptions.Seed : System.Environment.TickCount);
+            if (DevOptions.Autoplay) UnityEngine.Random.InitState(DevOptions.Seed);
 
             Transform root = transform;
             Game.Clear();
@@ -68,6 +80,8 @@ namespace Dawn
             Game.Screen = new ScreenFx(config, root);
             Game.Telegraphs = new TelegraphSystem(config, root);
             Game.Projectiles = new ProjectileSystem(config, root);
+            Game.Hazards = new HazardSystem();
+            Game.Magic = new MagicSystem(config, root);
             Game.Orbs = new OrbSystem(config, root);
             Game.Horde = new EnemySystem(root);
             Game.Ui = new GameUi(root);
@@ -85,6 +99,7 @@ namespace Dawn
         private void Update()
         {
             float raw = TimeDirector.RawDelta;
+            _clock += raw;
             Game.Time.Tick(raw);
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
             Game.Input.Tick(dt);
@@ -95,6 +110,8 @@ namespace Dawn
                 if (State == GameState.Fighting) Game.Run.Tick(dt);
                 Game.Player.Tick(dt);
                 Game.Horde.Tick(dt);
+                Game.Hazards.Tick(dt);
+                Game.Magic.Tick(dt);
                 Game.Telegraphs.Tick(dt);
                 Game.Projectiles.Tick(dt);
                 Game.Orbs.Tick(dt);
@@ -103,7 +120,7 @@ namespace Dawn
                 Game.Fx.Tick(dt, raw);
                 Game.Camera.Tick(raw);
             }
-            Game.Screen.Danger = State == GameState.Fighting && Game.Player.Alive ? Mathf.InverseLerp(0.3f, 0.1f, Game.Player.Health.Ratio) : 0;
+            Game.Screen.Danger = State == GameState.Fighting && Game.Player.Alive && Game.Player.Health.Current <= 1 ? 1 : 0;
             Game.Screen.Tick(raw);
             Game.Audio.Tick(raw);
             Game.Ui.Tick(raw);
@@ -127,7 +144,7 @@ namespace Dawn
         }
 
         private void Report(string reason) =>
-            Debug.Log($"[Dawn] {reason}: 점수 {Game.Run.Score}, 전투 {Game.Run.PlayTime:0}초, 처치 {Game.Run.Kills}, 쓰러짐 {Game.Run.Deaths}, 체력 {Game.Player.Health.Current:0}, 전투 프레임 평균 {_frameSum * 1000 / Mathf.Max(1, _frames):0.0}ms, 20ms 넘은 비율 {100f * _slowFrames / Mathf.Max(1, _frames):0.0}%, 화면 {Screen.width}x{Screen.height}, 해상도 배율 {Game.Screen.RenderScale:0.0}");
+            Debug.Log($"[Dawn] {reason}: 전체 {_clock:0}초, 맞음 {Game.Run.HurtCount}, 점수 {Game.Run.Score}, 전투 {Game.Run.PlayTime:0}초, 처치 {Game.Run.Kills}, 쓰러짐 {Game.Run.Deaths}, 체력 {Game.Player.Health.Current:0}, 전투 프레임 평균 {_frameSum * 1000 / Mathf.Max(1, _frames):0.0}ms, 20ms 넘은 비율 {100f * _slowFrames / Mathf.Max(1, _frames):0.0}%, 화면 {Screen.width}x{Screen.height}, 해상도 배율 {Game.Screen.RenderScale:0.0}");
 
         private void OnApplicationFocus(bool focused)
         {
@@ -154,11 +171,13 @@ namespace Dawn
                 while (!finished)
                 {
                     yield return PlayChapter(ChapterIndex);
+                    if (DevOptions.Autoplay) Report($"섬 {ChapterIndex + 1} {(_playerDown ? $"쓰러짐 (전투 {WaveIndex + 1})" : "끝")}");
                     if (_playerDown)
                     {
                         yield return Defeat();
                         continue;
                     }
+                    if (DevOptions.QuitAtChapterEnd) Quit();
                     ChapterIndex++;
                     finished = ChapterIndex >= config.chapters.Length;
                 }
@@ -171,11 +190,36 @@ namespace Dawn
             Game.Run = new RunState(config.feel);
             Game.Player = Rebuild(Game.Player);
             Game.Player.ResetForNewRun();
+            Game.Magic.Clear();
+            Game.Magic.Visible = true;
+            Game.Run.Take(config.Upgrade(config.magic.startingSpell));
+            Game.Magic.Refresh();
             ChapterIndex = Mathf.Clamp(DevOptions.StartChapter, 0, config.chapters.Length - 1);
             _startWave = DevOptions.StartWave;
+            GiveDevUpgrades();
         }
 
-        /// <summary>축복으로 늘어난 최대 체력까지 처음 상태로 돌리려고 플레이어를 새로 만든다.</summary>
+        /// <summary>중간부터 시작하는 검사에서, 그때까지 얻었을 만큼의 능력을 준다.</summary>
+        private void GiveDevUpgrades()
+        {
+            if (!string.IsNullOrEmpty(DevOptions.Upgrades))
+            {
+                foreach (string item in DevOptions.Upgrades.Split(','))
+                {
+                    var kind = (UpgradeKind)System.Enum.Parse(typeof(UpgradeKind), item.Substring(0, item.Length - 1));
+                    while (Game.Run.Level(kind) < item[item.Length - 1] - '0') Game.Run.Take(config.Upgrade(kind));
+                }
+                return;
+            }
+            int picks = Mathf.Min(_startWave, config.chapters[ChapterIndex].waves.Length);
+            for (int i = 0; i < ChapterIndex; i++) picks += config.chapters[i].waves.Length + (config.chapters[i].endsWithBoss ? 1 : 0);
+            for (int i = 0; i < picks; i++)
+            {
+                List<UpgradeDefinition> offer = Game.Run.Offer(config.upgrades, 3, _random);
+                if (offer.Count > 0) Game.Run.Take(offer[0]);
+            }
+        }
+
         private PlayerController Rebuild(PlayerController old)
         {
             old.Destroy();
@@ -187,8 +231,10 @@ namespace Dawn
             _chapter = config.chapters[index];
             Game.Horde.Clear();
             Game.Projectiles.Clear();
+            Game.Hazards.Clear();
             Game.Telegraphs.Clear();
             Game.Orbs.Clear();
+            Game.Magic.Clear();
             _island.Build(_chapter, Game.Arena);
             Game.Sky.Show(_chapter.palette, 0);
         }
@@ -196,6 +242,7 @@ namespace Dawn
         private IEnumerator TitleScreen()
         {
             State = GameState.Title;
+            Game.Magic.Visible = false;
             Game.Ui.ClearChoice();
             Game.Ui.Hud.Visible = false;
             Game.Ui.Hud.Boss = null;
@@ -230,7 +277,8 @@ namespace Dawn
             Game.Screen.GrayGoal = 0;
             Game.Player.Controllable = false;
             Game.Player.Place(new Vector3(0, 0, -4.5f), Vector3.forward);
-            Game.Player.Health.Heal(Game.Player.Health.Max * _chapter.healOnEnter);
+            Game.Player.Health.Refill();
+            Game.Magic.Refresh();
             Game.Ui.Hud.Snap();
             Game.Camera.Focus(new Vector3(0, 2.2f, 2), 21, -22, 30, 0.1f);
             Game.Camera.Tick(100);
@@ -258,7 +306,12 @@ namespace Dawn
             if (_chapter.endsWithBoss)
             {
                 yield return BossFight();
-                yield break;
+                if (_playerDown || index == config.chapters.Length - 1) yield break;
+                Game.Ui.Letterbox = false;
+                Game.Camera.Follow();
+                yield return Wait(0.8f);
+                Game.Ui.Hud.Visible = true;
+                yield return ChooseUpgrade();
             }
             State = GameState.Cinematic;
             Game.Player.Controllable = false;
@@ -285,7 +338,7 @@ namespace Dawn
             float hint = 9;
             while (true)
             {
-                if (runner.TrySpawn(Time.deltaTime, Game.Horde.Alive, out EnemyKind kind))
+                if (!DevOptions.EmptyWaves && runner.TrySpawn(Time.deltaTime, Game.Horde.Alive, out EnemyKind kind))
                     Game.Horde.Spawn(kind, Game.Arena.SpawnPoint(_random, Game.Player.Position, 6));
                 _waveEnding = runner.Remaining == 0;
                 hint -= Time.deltaTime;
@@ -297,9 +350,11 @@ namespace Dawn
 
             Game.Ui.Hud.HintVisible = false;
             Game.Projectiles.Clear();
+            Game.Hazards.Clear();
             Game.Audio.SetMusic(Music.Calm);
             _island.SetFire((index + 1f) / _chapter.waves.Length);
             yield return Wait(0.8f);
+            Game.Player.Health.Heal(config.player.heartsPerWave);
             Game.Audio.Play(Sfx.Clear);
             yield return Wait(0.7f);
         }
@@ -321,11 +376,13 @@ namespace Dawn
             }
             UpgradeDefinition picked = offer[_choice];
             Game.Run.Take(picked);
-            if (picked.kind == UpgradeKind.Health) Game.Player.Health.RaiseMax(picked.value);
+            Game.Magic.OnUpgraded(picked.kind);
             Game.Ui.HideChoice(_choice);
             Game.Audio.Play(Sfx.Choose);
             Game.Fx.Ring(Game.Player.Position, 7, 0.6f, picked.color);
             Game.Fx.Sparkle(Game.Player.Position + Vector3.up, picked.color, 26);
+            string name = Game.Run.Level(picked.kind) > 1 ? $"{picked.title} {Game.Run.Level(picked.kind)}단계" : picked.title;
+            Game.Ui.Numbers.Text(Game.Player.Position + Vector3.up * 2.6f, name, picked.color, 44);
             yield return Wait(0.5f);
             Game.Ui.ClearChoice();
         }
@@ -335,21 +392,23 @@ namespace Dawn
             State = GameState.Cinematic;
             Game.Player.Controllable = false;
             Game.Audio.SetMusic(Music.None);
-            Game.Ui.Hud.SetPlace(_chapter.title, "마지막 전투");
+            BossStats stats = config.Boss(_chapter.boss);
+            WaveIndex = _chapter.waves.Length;
+            Game.Ui.Hud.SetPlace(_chapter.title, "보스");
             Game.Ui.Hud.Visible = false;
             Game.Player.Place(new Vector3(0, 0, -6), Vector3.forward);
-            Game.Camera.Focus(new Vector3(0, 3.1f, 5), 7, -13, 13, config.boss.introTime);
+            Game.Camera.Focus(new Vector3(0, 3.1f, 5), 7, -13, 13, stats.introTime);
             Game.Ui.Letterbox = true;
             yield return Wait(0.6f);
-            var boss = (BossEnemy)Game.Horde.Spawn(EnemyKind.Boss, new Vector3(0, 0, 5));
+            var boss = (BossEnemy)Game.Horde.Spawn(_chapter.boss, new Vector3(0, 0, 5));
             Game.Audio.Play(Sfx.Bell);
             yield return Wait(1.1f);
             Game.Audio.Play(Sfx.Roar);
             Game.Camera.Shake(0.8f);
             Game.Screen.Pulse(1);
-            Game.Ui.Banner(boss.Name, "아침을 삼킨 자", 2, new Color(1, 0.55f, 0.45f), -270);
+            Game.Ui.Banner(boss.Name, stats.subtitle, 2, new Color(1, 0.55f, 0.45f), -270);
             Game.Audio.SetMusic(Music.Boss);
-            yield return Wait(Mathf.Max(0.5f, config.boss.introTime - 1.7f));
+            yield return Wait(Mathf.Max(0.5f, stats.introTime - 1.7f));
 
             Game.Ui.Letterbox = false;
             Game.Camera.Follow(3);
@@ -368,8 +427,9 @@ namespace Dawn
             Game.Ui.Hud.Visible = false;
             Game.Ui.Letterbox = true;
             Game.Horde.KillAll();
-            Game.Camera.Focus(boss.Position + Vector3.up * 1.7f, 18, -16, 13, config.boss.deathTime);
-            float left = config.boss.deathTime;
+            Game.Ui.Hud.Boss = null;
+            Game.Camera.Focus(boss.Position + Vector3.up * 1.7f, 18, -16, 13, stats.deathTime);
+            float left = stats.deathTime;
             float beat = 0;
             while (left > 0)
             {
@@ -407,12 +467,15 @@ namespace Dawn
             yield return Wait(0.8f);
             Game.Ui.Hud.Boss = null;
             Game.Horde.Clear();
+            // 보스에게 졌으면 보스부터 다시 한다.
+            _startWave = WaveIndex >= _chapter.waves.Length ? WaveIndex : WaveIndex >= _chapter.checkpoint ? _chapter.checkpoint : 0;
             Game.Player.ReviveAt(new Vector3(0, 0, -4.5f));
         }
 
         private IEnumerator Ending()
         {
             State = GameState.Cinematic;
+            Game.Magic.Visible = false;
             Game.Projectiles.Clear();
             Game.Ui.Letterbox = true;
             Game.Audio.SetMusic(Music.Dawn);
@@ -445,7 +508,7 @@ namespace Dawn
         public void OnEnemyKilled(Enemy enemy)
         {
             Game.Horde.Bury(enemy);
-            if (enemy is BossEnemy)
+            if (enemy is BossEnemy && State == GameState.Fighting)
             {
                 _bossDefeated = true;
                 Game.Time.SlowMotion(config.feel.lastKillScale, config.feel.lastKillTime * 1.6f);
@@ -469,7 +532,7 @@ namespace Dawn
             Game.Time.SlowMotion(0.25f, 0.9f);
             Game.Camera.Shake(0.9f);
             Game.Camera.Punch(2);
-            Game.Ui.Banner("월식이 깊어진다", "", 1.7f, UiKit.Danger);
+            Game.Ui.Banner(boss.Stats.phaseTwoText, "", 1.7f, UiKit.Danger);
         }
 
         /// <summary>자동 캡처가 타격 순간을 찍도록 알린다.</summary>

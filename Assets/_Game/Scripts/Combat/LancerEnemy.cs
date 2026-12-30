@@ -8,13 +8,12 @@ namespace Dawn
 
         protected override void WindupStart()
         {
-            Warning = Game.Telegraphs.Line(Position, Facing, Data.dashSpeed * Data.strike, Data.attackRadius, Data.windup);
+            WarnDash();
             Game.Audio.Play(Sfx.Warn, 0.5f, 0.05f);
         }
 
         protected override void StrikeStart()
         {
-            Warning = null;
             Velocity = Facing * Data.dashSpeed;
             Game.Audio.Play(Sfx.EnemyDash, 0.8f, 0.08f);
             Game.Fx.Dash(Position, Facing);
@@ -24,7 +23,7 @@ namespace Dawn
         {
             Velocity = Facing * Data.dashSpeed;
             Game.Fx.Trail(Center, Tint * 0.7f, 1.1f, 0.22f);
-            if (!Struck && HurtPlayerWithin(Position, Data.attackRadius)) Struck = true;
+            HurtByDash(Data.attackRadius);
         }
 
         protected override void AnimateParts(float dt)

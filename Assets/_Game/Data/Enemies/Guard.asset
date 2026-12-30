@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ded330afef3ccc48b86f8336325e4ad, type: 3}
+  m_Name: Guard
+  m_EditorClassIdentifier: Dawn.Runtime::Dawn.EnemyDefinition
+  kind: 8
+  displayName: "\uBC29\uD328\uBCD1"
+  health: 130
+  moveSpeed: 3
+  radius: 0.65
+  modelScale: 1.12
+  knockbackResist: 0.5
+  stagger: 0.22
+  score: 260
+  orbs: 6
+  spawnTime: 0.7
+  attackRange: 3.6
+  windup: 0.6
+  strike: 0.2
+  recover: 0.85
+  cooldown: 1
+  attackRadius: 0.9
+  dashSpeed: 17
+  projectileSpeed: 8
+  blastDamage: 0
+  maxTogether: 0
+  repeats: 010000000200000002000000i
+  repeatWindup: 0.5
+  amounts: 01000000i
+  rim: {r: 1.5, g: 1.05, b: 0.45, a: 1}

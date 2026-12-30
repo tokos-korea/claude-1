@@ -5,7 +5,7 @@ namespace Dawn
     /// <summary>모든 캐릭터 모형. 숫자는 모양 좌표이며 밸런스와 관계없다.</summary>
     public static class ModelFactory
     {
-        private static Color Rgb(string hex, float glow = 0)
+        internal static Color Rgb(string hex, float glow = 0)
         {
             ColorUtility.TryParseHtmlString(hex, out Color color);
             color.a = glow;
@@ -58,6 +58,15 @@ namespace Dawn
                 EnemyKind.Lancer => Lancer(definition, parent, source),
                 EnemyKind.Watcher => Watcher(definition, parent, source),
                 EnemyKind.Brute => Brute(definition, parent, source),
+                EnemyKind.Bomber => MonsterModels.Bomber(definition, parent, source),
+                EnemyKind.Raven => MonsterModels.Raven(definition, parent, source),
+                EnemyKind.Splitter => MonsterModels.Splitter(definition, parent, source),
+                EnemyKind.Splitling => MonsterModels.Splitter(definition, parent, source),
+                EnemyKind.Guard => MonsterModels.Guard(definition, parent, source),
+                EnemyKind.Hexer => MonsterModels.Hexer(definition, parent, source),
+                EnemyKind.Obelisk => MonsterModels.Obelisk(definition, parent, source),
+                EnemyKind.Colossus => MonsterModels.Colossus(definition, parent, source),
+                EnemyKind.Bellkeeper => MonsterModels.Bellkeeper(definition, parent, source),
                 _ => Boss(definition, parent, source)
             };
             model.Root.localScale = Vector3.one * definition.modelScale;

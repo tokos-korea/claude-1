@@ -6,9 +6,11 @@ namespace Dawn
     public sealed class PlayerStats : ScriptableObject
     {
         [Header("몸")]
-        [Min(1)] public float maxHealth = 120;
+        [Min(1), Tooltip("이만큼 맞으면 쓰러진다")] public int hearts = 3;
+        [Min(0), Tooltip("전투 하나를 이기면 회복하는 칸")] public int heartsPerWave = 1;
         [Min(0.1f)] public float radius = 0.45f;
-        [Min(0), Tooltip("맞은 뒤 무적 시간 (초)")] public float hurtInvulnerable = 0.8f;
+        [Min(0.05f), Tooltip("공격에 맞는 몸의 크기. 보이는 몸보다 작아야 억울하지 않다")] public float hurtRadius = 0.2f;
+        [Min(0), Tooltip("맞은 뒤 무적 시간 (초)")] public float hurtInvulnerable = 1.4f;
         [Min(0)] public float hurtKnockback = 9;
 
         [Header("이동")]
@@ -33,8 +35,8 @@ namespace Dawn
 
         [Header("새벽빛")]
         [Min(1)] public float burstMax = 100;
-        [Min(0)] public float burstPerHit = 2.5f;
-        [Min(0)] public float burstPerOrb = 3;
+        [Min(0)] public float burstPerHit = 1.2f;
+        [Min(0)] public float burstPerOrb = 0.8f;
         [Min(0)] public float burstPerPerfectDodge = 14;
         [Min(1)] public float burstDamage = 110;
         [Min(1)] public float burstRadius = 9;
@@ -43,7 +45,6 @@ namespace Dawn
         [Min(0.05f)] public float burstRecover = 0.3f;
 
         [Header("빛 조각")]
-        [Min(0)] public float orbHeal = 0.6f;
         [Min(0)] public float orbPickupRadius = 0.7f;
         [Min(1)] public float orbSpeed = 20;
     }

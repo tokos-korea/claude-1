@@ -29,11 +29,5 @@ namespace Dawn
         }
 
         public void Refill() => Current = Max;
-
-        public void RaiseMax(float amount)
-        {
-            Max += Mathf.Max(0, amount);
-            Current = Mathf.Min(Max, Current + Mathf.Max(0, amount));
-        }
     }
 }

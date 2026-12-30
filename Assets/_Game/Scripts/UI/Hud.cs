@@ -5,13 +5,24 @@ namespace Dawn
 {
     public sealed class Hud
     {
-        private const float BarWidth = 430;
+        private const float BarWidth = 372;
+        private const float CellGap = 12;
+        private const int MaxOwned = 16;
 
         private readonly CanvasGroup _group;
-        private readonly Image _health;
-        private readonly Image _healthLag;
+        private readonly Image[] _cells;
+        private readonly Image[] _cellFlash;
         private readonly Image _healthGlow;
-        private readonly Text _healthText;
+        private readonly Image _shield;
+        private readonly Image[] _spellPlate = new Image[4];
+        private readonly Image[] _spellBack = new Image[4];
+        private readonly Image[] _spellFill = new Image[4];
+        private readonly Text[] _spellText = new Text[4];
+        private readonly Text _spellKey;
+        private readonly Image[] _ownedIcons = new Image[MaxOwned];
+        private readonly Text[] _ownedLevels = new Text[MaxOwned];
+        private readonly string[] _digits = new string[31];
+        private int _ownedShown = -1;
         private readonly Image _burst;
         private readonly Text _burstText;
         private readonly Image[] _dashes = new Image[6];
@@ -30,7 +41,7 @@ namespace Dawn
         private float _chainPop;
         private int _lastChain;
         private float _hurt;
-        private int _healthShown = -1;
+        private int _healthShown;
         private int _scoreShown = -1;
         private bool _readyShown;
 
@@ -42,17 +53,52 @@ namespace Dawn
         {
             RectTransform root = UiKit.Stretch("Hud", canvas);
             _group = UiKit.Group(root.gameObject);
+            for (int i = 0; i < _digits.Length; i++) _digits[i] = i.ToString();
             Vector2 bl = Vector2.zero, tl = new Vector2(0, 1), tr = Vector2.one, left = new Vector2(0, 0.5f);
 
             _corner = UiKit.Rect("Vitals", root, bl, bl, new Vector2(56, 48), new Vector2(BarWidth, 120));
-            _healthText = UiKit.Label("HealthText", _corner, bl, bl, new Vector2(0, 82), new Vector2(BarWidth, 40), 30, UiKit.Ivory, TextAnchor.LowerLeft, true);
-            _healthGlow = UiKit.Image("HealthGlow", _corner, bl, left, new Vector2(-30, 64), new Vector2(BarWidth + 60, 74), new Color(1, 0.3f, 0.25f, 0), UiKit.Soft);
-            UiKit.Image("HealthBack", _corner, bl, left, new Vector2(-3, 64), new Vector2(BarWidth + 6, 24), new Color(0.03f, 0.03f, 0.06f, 0.78f));
-            _healthLag = UiKit.Image("HealthLag", _corner, bl, left, new Vector2(0, 64), new Vector2(BarWidth, 18), new Color(1, 0.35f, 0.25f, 0.85f));
-            _health = UiKit.Image("Health", _corner, bl, left, new Vector2(0, 64), new Vector2(BarWidth, 18), UiKit.Gold);
-            UiKit.Image("BurstBack", _corner, bl, left, new Vector2(-3, 38), new Vector2(BarWidth * 0.72f + 6, 13), new Color(0.03f, 0.03f, 0.06f, 0.78f));
-            _burst = UiKit.Image("Burst", _corner, bl, left, new Vector2(0, 38), new Vector2(0, 7), new Color(0.62f, 0.88f, 1));
-            _burstText = UiKit.Label("BurstText", _corner, bl, left, new Vector2(BarWidth * 0.72f + 16, 38), new Vector2(320, 34), 21, new Color(0.75f, 0.92f, 1), TextAnchor.MiddleLeft, true);
+            _healthGlow = UiKit.Image("HealthGlow", _corner, bl, left, new Vector2(-40, 74), new Vector2(BarWidth + 80, 110), new Color(1, 0.3f, 0.25f, 0), UiKit.Soft);
+            int hearts = Game.Config.player.hearts;
+            _cells = new Image[hearts];
+            _cellFlash = new Image[hearts];
+            float cell = (BarWidth - CellGap * (hearts - 1)) / hearts;
+            for (int i = 0; i < hearts; i++)
+            {
+                float x = i * (cell + CellGap);
+                UiKit.Image("CellBack", _corner, bl, left, new Vector2(x - 4, 74), new Vector2(cell + 8, 38), new Color(0.03f, 0.03f, 0.06f, 0.82f));
+                UiKit.Image("CellEmpty", _corner, bl, left, new Vector2(x, 74), new Vector2(cell, 30), new Color(1, 0.36f, 0.3f, 0.13f));
+                _cells[i] = UiKit.Image("Cell", _corner, bl, left, new Vector2(x, 74), new Vector2(cell, 30), UiKit.Gold);
+                _cellFlash[i] = UiKit.Image("CellFlash", _corner, bl, Vector2.one / 2, new Vector2(x + cell / 2, 74), new Vector2(cell, 30), Color.clear);
+            }
+            _shield = UiKit.Image("Shield", _corner, bl, Vector2.one / 2, new Vector2(BarWidth + 34, 74), new Vector2(46, 46), Color.clear);
+            _shield.sprite = UiKit.Icon(UpgradeKind.Shield);
+            _shield.type = UnityEngine.UI.Image.Type.Filled;
+            _shield.fillMethod = UnityEngine.UI.Image.FillMethod.Vertical;
+
+            _spellKey = UiKit.Label("SpellKey", _corner, bl, left, new Vector2(0, 156), new Vector2(48, 60), 40, UiKit.Ivory, TextAnchor.MiddleLeft, true, "E");
+            for (int i = 0; i < _spellBack.Length; i++)
+            {
+                var at = new Vector2(88 + i * 98, 156);
+                Image plate = UiKit.Image("SpellPlate", _corner, bl, Vector2.one / 2, at, new Vector2(86, 86), new Color(0.04f, 0.05f, 0.09f, 0));
+                _spellPlate[i] = plate;
+                _spellBack[i] = UiKit.Image("SpellBack", _corner, bl, Vector2.one / 2, at, new Vector2(70, 70), Color.clear);
+                _spellFill[i] = UiKit.Image("SpellFill", _corner, bl, Vector2.one / 2, at, new Vector2(70, 70), Color.clear);
+                _spellFill[i].type = UnityEngine.UI.Image.Type.Filled;
+                _spellFill[i].fillMethod = UnityEngine.UI.Image.FillMethod.Radial360;
+                _spellFill[i].fillOrigin = (int)UnityEngine.UI.Image.Origin360.Top;
+                _spellText[i] = UiKit.Label("SpellTime", _corner, bl, Vector2.one / 2, at, new Vector2(80, 50), 36, UiKit.Ivory, TextAnchor.MiddleCenter, true);
+            }
+
+            Vector2 br = new Vector2(1, 0);
+            for (int i = 0; i < MaxOwned; i++)
+            {
+                var at = new Vector2(-78 - i % 8 * 58, 76 + i / 8 * 72);
+                _ownedIcons[i] = UiKit.Image("Owned", root, br, Vector2.one / 2, at, new Vector2(42, 42), Color.clear);
+                _ownedLevels[i] = UiKit.Label("OwnedLevel", root, br, Vector2.one / 2, at + new Vector2(0, -32), new Vector2(60, 24), 17, UiKit.Ivory, TextAnchor.MiddleCenter, true);
+            }
+            UiKit.Image("BurstBack", _corner, bl, left, new Vector2(-3, 40), new Vector2(BarWidth * 0.72f + 6, 13), new Color(0.03f, 0.03f, 0.06f, 0.78f));
+            _burst = UiKit.Image("Burst", _corner, bl, left, new Vector2(0, 40), new Vector2(0, 7), new Color(0.62f, 0.88f, 1));
+            _burstText = UiKit.Label("BurstText", _corner, bl, left, new Vector2(BarWidth * 0.72f + 16, 40), new Vector2(320, 34), 21, new Color(0.75f, 0.92f, 1), TextAnchor.MiddleLeft, true);
             for (int i = 0; i < _dashes.Length; i++)
                 _dashes[i] = UiKit.Image("Dash", _corner, bl, Vector2.one / 2, new Vector2(9 + i * 28, 10), new Vector2(20, 20), UiKit.Ivory, UiKit.Diamond);
 
@@ -77,7 +123,7 @@ namespace Dawn
             _hint = UiKit.Group(hint.gameObject);
             UiKit.Image("Back", hint, Vector2.one / 2, Vector2.one / 2, Vector2.zero, new Vector2(1100, 110), new Color(0, 0, 0, 0.6f), UiKit.Soft);
             UiKit.Label("Text", hint, Vector2.one / 2, Vector2.one / 2, Vector2.zero, new Vector2(1000, 44), 25, UiKit.Ivory, TextAnchor.MiddleCenter, false,
-                "이동 <b>WASD</b>      공격 <b>왼쪽 클릭</b>      회피 <b>Space</b>      새벽빛 <b>오른쪽 클릭</b>");
+                "이동 <b>WASD</b>     공격 <b>왼쪽 클릭</b>     회피 <b>Space</b>     마법 <b>E</b>     새벽빛 <b>오른쪽 클릭</b>");
         }
 
         public void SetPlace(string place, string wave)
@@ -91,7 +137,7 @@ namespace Dawn
         public void Snap()
         {
             _shownScore = Game.Run.Score;
-            SetWidth(_healthLag, BarWidth * Game.Player.Health.Ratio);
+            _healthShown = Mathf.RoundToInt(Game.Player.Health.Current);
         }
 
         public void Tick(float raw)
@@ -101,20 +147,24 @@ namespace Dawn
             PlayerController player = Game.Player;
             RunState run = Game.Run;
 
-            float ratio = player.Health.Ratio;
-            SetWidth(_health, BarWidth * ratio);
-            SetWidth(_healthLag, Mathf.Max(BarWidth * ratio, Mathf.Lerp(_healthLag.rectTransform.sizeDelta.x, BarWidth * ratio, 1 - Mathf.Exp(-3.5f * raw))));
-            bool low = ratio < 0.3f;
-            _health.color = low ? UiKit.Danger : UiKit.Gold;
+            int health = Mathf.RoundToInt(player.Health.Current);
+            for (int i = Mathf.Min(health, _healthShown); i < Mathf.Max(health, _healthShown) && i < _cells.Length; i++)
+                _cellFlash[i].color = health < _healthShown ? new Color(1, 0.4f, 0.3f, 1) : new Color(1, 0.95f, 0.8f, 1);
+            _healthShown = health;
+            bool low = health <= 1;
+            for (int i = 0; i < _cells.Length; i++)
+            {
+                _cells[i].enabled = i < health;
+                _cells[i].color = low ? UiKit.Danger : UiKit.Gold;
+                Color flash = _cellFlash[i].color;
+                flash.a = Mathf.MoveTowards(flash.a, 0, raw * 1.8f);
+                _cellFlash[i].color = flash;
+                _cellFlash[i].rectTransform.localScale = Vector3.one * (1 + (1 - flash.a) * 0.7f);
+            }
             _hurt = Mathf.MoveTowards(_hurt, 0, raw * 2.4f);
             _healthGlow.color = new Color(1, 0.3f, 0.25f, Mathf.Max(_hurt * 0.7f, low ? 0.2f + 0.14f * Mathf.Sin(Time.unscaledTime * 6) : 0));
             _corner.anchoredPosition = new Vector2(56 + Mathf.Sin(_hurt * 40) * _hurt * 11, 48);
-            int health = Mathf.CeilToInt(player.Health.Current);
-            if (health != _healthShown)
-            {
-                _healthShown = health;
-                _healthText.text = $"{health}<size=20> / {Mathf.CeilToInt(player.Health.Max)}</size>";
-            }
+            TickMagic(run);
 
             SetWidth(_burst, BarWidth * 0.72f * player.BurstRatio);
             bool ready = player.BurstReady;
@@ -163,6 +213,52 @@ namespace Dawn
                 SetWidth(_bossLag, Mathf.Max(860 * Boss.Health.Ratio, Mathf.Lerp(_bossLag.rectTransform.sizeDelta.x, 860 * Boss.Health.Ratio, 1 - Mathf.Exp(-3 * raw))));
             }
             _hint.alpha = Mathf.MoveTowards(_hint.alpha, HintVisible ? 1 : 0, raw * 1.5f);
+        }
+
+        private void TickMagic(RunState run)
+        {
+            ShieldAbility shield = Game.Magic.Shield;
+            _shield.color = shield.Owned ? new Color(1, 0.93f, 0.72f, shield.Ready ? 1 : 0.4f) : Color.clear;
+            _shield.fillAmount = shield.Charge;
+
+            Spell next = Game.Magic.Next;
+            int slot = 0;
+            foreach (Spell spell in Game.Magic.Spells)
+            {
+                if (!spell.Owned) continue;
+                Color color = Game.Config.Upgrade(spell.Kind).color;
+                bool chosen = spell == next;
+                _spellBack[slot].sprite = _spellFill[slot].sprite = UiKit.Icon(spell.Kind);
+                _spellPlate[slot].color = new Color(0.04f, 0.05f, 0.09f, 0.6f);
+                _spellBack[slot].color = new Color(color.r, color.g, color.b, 0.25f);
+                _spellFill[slot].color = spell.Ready ? color : new Color(color.r, color.g, color.b, 0.4f);
+                _spellFill[slot].fillAmount = spell.Charge;
+                _spellBack[slot].rectTransform.localScale = _spellFill[slot].rectTransform.localScale = Vector3.one * (chosen ? 1.12f : 0.86f);
+                int left = Mathf.CeilToInt(spell.SecondsLeft);
+                string text = spell.Ready ? "" : left < _digits.Length ? _digits[left] : "";
+                if (_spellText[slot].text != text) _spellText[slot].text = text;
+                slot++;
+            }
+            for (; slot < _spellBack.Length; slot++)
+            {
+                _spellPlate[slot].color = _spellBack[slot].color = _spellFill[slot].color = Color.clear;
+                if (_spellText[slot].text != "") _spellText[slot].text = "";
+            }
+            _spellKey.color = next != null ? UiKit.Ivory : new Color(1, 0.957f, 0.863f, 0.35f);
+
+            int total = 0;
+            foreach (UpgradeDefinition upgrade in run.Owned) total += run.Level(upgrade.kind);
+            if (total == _ownedShown) return;
+            _ownedShown = total;
+            for (int i = 0; i < MaxOwned; i++)
+            {
+                bool used = i < run.Owned.Count;
+                _ownedIcons[i].color = used ? run.Owned[i].color : Color.clear;
+                _ownedLevels[i].text = used ? new string('●', run.Level(run.Owned[i].kind)) : "";
+                if (!used) continue;
+                _ownedIcons[i].sprite = UiKit.Icon(run.Owned[i].kind);
+                _ownedLevels[i].color = run.Owned[i].color;
+            }
         }
 
         private static void SetWidth(Image image, float width)

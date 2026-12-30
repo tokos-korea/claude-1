@@ -15,7 +15,7 @@ MonoBehaviour:
   kind: 2
   displayName: "\uC751\uC2DC\uC790"
   health: 62
-  moveSpeed: 3
+  moveSpeed: 3.2
   radius: 0.6
   modelScale: 1.15
   knockbackResist: 0
@@ -23,14 +23,17 @@ MonoBehaviour:
   score: 160
   orbs: 4
   spawnTime: 0.7
-  damage: 9
   attackRange: 10
-  windup: 0.75
+  windup: 0.7
   strike: 0.2
-  recover: 0.7
-  cooldown: 2.1
+  recover: 0.6
+  cooldown: 1.6
   attackRadius: 0.3
   dashSpeed: 12
-  projectileSpeed: 8
-  projectileCount: 3
+  projectileSpeed: 9
+  blastDamage: 0
+  maxTogether: 3
+  repeats: 010000000100000002000000i
+  repeatWindup: 0.5
+  amounts: 030000000500000005000000i
   rim: {r: 1.4, g: 0.55, b: 1.2, a: 1}

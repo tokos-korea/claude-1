@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ded330afef3ccc48b86f8336325e4ad, type: 3}
   m_Name: Eclipse
   m_EditorClassIdentifier: Dawn.Runtime::Dawn.EnemyDefinition
-  kind: 4
+  kind: 13
   displayName: "\uC6D4\uC2DD"
-  health: 2300
+  health: 15000
   moveSpeed: 3.1
   radius: 1.15
   modelScale: 1.12
@@ -23,7 +23,6 @@ MonoBehaviour:
   score: 5000
   orbs: 30
   spawnTime: 1.2
-  damage: 22
   attackRange: 5
   windup: 0.55
   strike: 0.18
@@ -32,5 +31,9 @@ MonoBehaviour:
   attackRadius: 1.4
   dashSpeed: 12
   projectileSpeed: 8
-  projectileCount: 1
+  blastDamage: 0
+  maxTogether: 0
+  repeats: 01000000i
+  repeatWindup: 0.45
+  amounts: 01000000i
   rim: {r: 1.6, g: 0.5, b: 0.35, a: 1}

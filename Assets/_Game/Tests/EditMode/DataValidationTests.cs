@@ -39,7 +39,8 @@ namespace Dawn.Tests
         public void EveryDataAssetIsUsedByTheConfig()
         {
             GameConfig config = Config;
-            var used = new HashSet<ScriptableObject> { config, config.player, config.boss, config.feel };
+            var used = new HashSet<ScriptableObject> { config, config.player, config.magic, config.feel };
+            used.UnionWith(config.bosses);
             used.UnionWith(config.enemies);
             used.UnionWith(config.chapters);
             used.UnionWith(config.upgrades);
@@ -98,32 +99,68 @@ namespace Dawn.Tests
             {
                 Assert.IsNotEmpty(upgrade.title);
                 Assert.IsNotEmpty(upgrade.description);
-                Assert.Greater(upgrade.value, 0);
+                Assert.That(upgrade.MaxLevel, Is.InRange(1, 4), upgrade.name);
+                Assert.AreEqual(upgrade.slot == UpgradeSlot.Fusion, upgrade.needsLevel > 0, upgrade.name);
+                Assert.AreEqual(upgrade.slot == UpgradeSlot.Spell, upgrade.levels[0].cooldown > 0 && upgrade.kind <= UpgradeKind.Vortex, upgrade.name);
             }
+        }
+
+        [Test]
+        public void EveryUpgradeLevelChangesSomethingOnTheCard()
+        {
+            foreach (UpgradeDefinition upgrade in Config.upgrades)
+                for (int level = 0; level < upgrade.MaxLevel; level++)
+                {
+                    List<UpgradeText.Row> rows = UpgradeText.Rows(upgrade, level);
+                    Assert.That(rows.Count, Is.InRange(1, 5), upgrade.name);
+                    Assert.GreaterOrEqual(rows.Count(r => r.Changed), 2, $"{upgrade.name} {level + 1}단계");
+                }
         }
 
         [Test]
         public void ThereAreEnoughUpgradesForTheWholeRun()
         {
-            int picks = Config.chapters.Sum(c => c.waves.Length);
-            Assert.GreaterOrEqual(Config.upgrades.Sum(u => u.maxStacks), picks + 3);
+            int picks = Config.chapters.Sum(c => c.waves.Length + (c.endsWithBoss ? 1 : 0));
+            Assert.GreaterOrEqual(Config.upgrades.Where(u => u.needsLevel == 0).Sum(u => u.MaxLevel), picks + 3);
         }
 
         [Test]
         public void ChaptersArePlayable()
         {
             ChapterDefinition[] chapters = Config.chapters;
-            for (int i = 0; i < chapters.Length; i++)
+            Assert.IsTrue(chapters[chapters.Length - 1].endsWithBoss);
+            Assert.AreEqual(EnemyKind.Boss, chapters[chapters.Length - 1].boss);
+            foreach (ChapterDefinition chapter in chapters)
             {
-                Assert.IsNotEmpty(chapters[i].title);
-                Assert.Greater(chapters[i].waves.Length, 0);
-                Assert.AreEqual(i == chapters.Length - 1, chapters[i].endsWithBoss, "보스는 마지막 장에만 나온다");
-                foreach (WaveDefinition wave in chapters[i].waves)
+                Assert.IsNotEmpty(chapter.title);
+                Assert.Greater(chapter.waves.Length, 0);
+                if (chapter.endsWithBoss) Assert.IsNotEmpty(Config.Boss(chapter.boss).subtitle);
+                foreach (WaveDefinition wave in chapter.waves)
                 {
                     Assert.Greater(wave.TotalCount, 0);
-                    foreach (WaveDefinition.Group group in wave.groups) Assert.AreNotEqual(EnemyKind.Boss, group.kind);
+                    foreach (WaveDefinition.Group group in wave.groups) Assert.IsFalse(Config.IsBoss(group.kind), chapter.name);
                 }
             }
+        }
+
+        [Test]
+        public void EveryMonsterAndBossAppearsSomewhere()
+        {
+            var seen = new HashSet<EnemyKind> { EnemyKind.Splitling };
+            foreach (ChapterDefinition chapter in Config.chapters)
+            {
+                if (chapter.endsWithBoss) seen.Add(chapter.boss);
+                foreach (WaveDefinition wave in chapter.waves) seen.UnionWith(wave.groups.Select(g => g.kind));
+            }
+            CollectionAssert.AreEquivalent(Enum.GetValues(typeof(EnemyKind)), seen);
+        }
+
+        [Test]
+        public void ThreeHitsKillAndThereIsTimeToRecover()
+        {
+            Assert.AreEqual(3, Config.player.hearts);
+            Assert.GreaterOrEqual(Config.player.hurtInvulnerable, 1);
+            Assert.Less(Config.player.hurtRadius, Config.player.radius);
         }
 
         [Test]
@@ -135,13 +172,50 @@ namespace Dawn.Tests
             Assert.AreEqual(combo.Max(s => s.damage), combo[combo.Length - 1].damage);
         }
 
-        [Test]
-        public void AttacksLeaveTimeToReact()
+        /// <summary>예고가 뜬 뒤 0.25초 만에 알아채고 걷기만 해도 가운데에서 빠져나올 수 있어야 한다.</summary>
+        private static void CanWalkOut(float distance, float time, string what)
         {
-            foreach (EnemyDefinition enemy in Config.enemies) Assert.GreaterOrEqual(enemy.windup, 0.4f, enemy.name);
-            Assert.GreaterOrEqual(Config.boss.slamWindup / Config.boss.phaseTwoSpeed, 0.45f);
-            Assert.GreaterOrEqual(Config.boss.chargeWindup / Config.boss.phaseTwoSpeed, 0.4f);
-            Assert.GreaterOrEqual(Config.boss.eruptionDelay, 0.4f);
+            const float reaction = 0.25f;
+            float walk = Config.player.moveSpeed * (time - reaction);
+            Assert.GreaterOrEqual(walk, distance + Config.player.hurtRadius, $"{what}: {time:0.00}초 안에 {distance:0.0}m를 벗어날 수 없다");
+        }
+
+        [Test]
+        public void EveryAttackCanBeWalkedOutOf()
+        {
+            foreach (EnemyDefinition enemy in Config.enemies)
+            {
+                if (Config.IsBoss(enemy.kind)) continue;
+                bool leaps = enemy.kind == EnemyKind.Splitter || enemy.kind == EnemyKind.Splitling;
+                float extra = leaps ? enemy.strike : 0;
+                CanWalkOut(enemy.attackRadius, enemy.windup + extra, enemy.name);
+                if (enemy.repeats.Max() > 1) CanWalkOut(enemy.attackRadius, enemy.repeatWindup + extra, enemy.name + " 연속 공격");
+                if (enemy.kind == EnemyKind.Brute) CanWalkOut(enemy.attackRadius * 0.5f, enemy.repeatWindup, enemy.name + " 균열");
+            }
+            foreach (BossStats boss in Config.bosses)
+            {
+                float pace = boss.phaseTwoSpeed;
+                CanWalkOut(boss.eruptionRadius, boss.eruptionDelay, boss.name + " 발밑 폭발");
+                CanWalkOut(ProjectileSystem.LaneWidth, boss.volleyWindup / pace, boss.name + " 탄막");
+                CanWalkOut(boss.beamWidth, boss.beamWindup / pace, boss.name + " 빛줄기");
+                CanWalkOut(boss.rainRadius, boss.rainWindup, boss.name + " 쏟아지는 폭발");
+                CanWalkOut(boss.crackRadius, boss.crackWindup / pace, boss.name + " 균열");
+                CanWalkOut(boss.ringWidth, boss.ringWindup / pace, boss.name + " 고리");
+                CanWalkOut(boss.chargeWidth, boss.chargeWindup / pace, boss.name + " 돌진");
+            }
+        }
+
+        /// <summary>보스의 내려치기는 커서 회피를 한 번 써야 하지만, 회피로는 반드시 빠져나올 수 있다.</summary>
+        [Test]
+        public void BossSlamCanBeDashedOutOf()
+        {
+            PlayerStats player = Config.player;
+            float dash = player.dashSpeed * player.dashDuration;
+            foreach (BossStats boss in Config.bosses)
+            {
+                float walk = player.moveSpeed * (boss.slamWindup / boss.phaseTwoSpeed - 0.25f - player.dashDuration);
+                Assert.GreaterOrEqual(walk + dash, boss.slamRadius + player.hurtRadius, boss.name);
+            }
         }
 
         [Test]

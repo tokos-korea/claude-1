@@ -7,15 +7,14 @@ namespace Dawn
         public ShadeEnemy(EnemyDefinition data, Vector3 position, Transform parent) : base(data, position, parent) { }
 
         protected override void WindupStart() =>
-            Warning = Game.Telegraphs.Circle(Position + Facing * (Data.attackRange * 0.72f), Data.attackRadius, Data.windup);
+            Warn(Game.Telegraphs.Circle(Position + Facing * (Data.attackRange * 0.72f), Data.attackRadius, WindupTime));
 
         protected override void StrikeStart()
         {
             Velocity = Facing * Data.dashSpeed;
             Game.Audio.Play(Sfx.EnemySwing, 0.6f, 0.12f);
             Game.Fx.Swing(Position + Facing * 0.7f + Vector3.up * 0.6f, Facing, 130, Data.attackRange * 0.75f, Random.value < 0.5f, 0.24f, new Color(4, 0.8f, 1.4f), new Color(5, 2, 3));
-            if (Warning != null) HurtPlayerWithin(Warning.Origin, Data.attackRadius);
-            Warning = null;
+            HurtInDanger();
         }
 
         protected override void StrikeTick(float dt) => Velocity = Vector3.MoveTowards(Velocity, Vector3.zero, Data.dashSpeed / Data.strike * dt);

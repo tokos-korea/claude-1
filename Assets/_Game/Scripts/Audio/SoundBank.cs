@@ -44,6 +44,17 @@ namespace Dawn
                 case Sfx.Shoot: return new Synth(0.35f, seed: 13).Tone(0, 0.3, 940, 230, 0.8, 1).Tone(0, 0.25, 1410, 340, 0.3).Noise(0, 0.12, 5000, 900, 0.35).Finish(0.42f).Data;
                 case Sfx.Warn: return new Synth(0.34f).Tone(0, 0.15, 740, 740, 0.6, 2).Tone(0.13, 0.19, 988, 988, 0.7, 2).Finish(0.3f).Data;
                 case Sfx.Roar: return new Synth(1.8f, seed: 14).Tone(0, 1.7, 98, 41, 1, 2, 0.12, 1.2).Tone(0, 1.7, 104, 43, 0.9, 2, 0.12, 1.2).Noise(0, 1.6, 900, 180, 1.4, 0.1, 1.3).Finish(0.85f, 2.4).Data;
+                case Sfx.SpellFire: return new Synth(0.7f, seed: 31).Noise(0, 0.66, 500, 5200, 1, 0.22, 1.4, 160).Tone(0, 0.6, 130, 420, 0.5, 2, 0.2, 1.2).Bell(0.02, 0.5, 392, 0.3).Finish(0.5f).Data;
+                case Sfx.SpellIce: return new Synth(1.1f, seed: 32).Noise(0, 0.3, 11000, 2400, 0.9, 0.001, 2.4, 1800).Bell(0, 1, 1175, 0.6).Bell(0.05, 0.9, 1568, 0.5).Bell(0.11, 0.8, 2093, 0.4).Tone(0, 0.4, 180, 60, 0.7).Finish(0.55f).Data;
+                case Sfx.SpellBolt: return new Synth(0.8f, seed: 33).Noise(0, 0.06, 13000, 5000, 1.5, 0.0005, 1.6).Noise(0.02, 0.7, 6200, 140, 1.2, 0.002, 2.6).Tone(0, 0.24, 1900, 90, 0.5, 2, 0.001, 2).Tone(0, 0.5, 95, 34, 1).Finish(0.72f, 2).Data;
+                case Sfx.SpellVoid: return new Synth(1.3f, seed: 34).Tone(0, 1.25, 60, 220, 1, 2, 0.5, 0.8).Tone(0, 1.25, 91, 330, 0.5, 1, 0.5, 0.8).Noise(0, 1.2, 200, 2600, 0.7, 0.6, 0.9).Finish(0.55f, 1.4).Data;
+                case Sfx.Zap: return new Synth(0.16f, seed: 35).Noise(0, 0.13, 12000, 3000, 1, 0.0005, 2, 900).Tone(0, 0.1, 2300, 420, 0.5, 2, 0.001, 2).Finish(0.36f).Data;
+                case Sfx.Crescent: return new Synth(0.4f, seed: 36).Noise(0, 0.36, 7000, 1500, 0.8, 0.02, 2, 900).Tone(0, 0.34, 1250, 520, 0.4, 1).Bell(0, 0.36, 1319, 0.25).Finish(0.36f).Data;
+                case Sfx.ShieldBreak: return new Synth(1f, seed: 37).Noise(0, 0.22, 12000, 3200, 1, 0.0005, 2.2, 1200).Bell(0, 0.95, 1047, 0.7).Bell(0.03, 0.8, 1397, 0.5).Tone(0, 0.5, 160, 45, 1).Finish(0.65f, 1.5).Data;
+                case Sfx.Block: return new Synth(0.35f, seed: 38).Bell(0, 0.32, 740, 1).Bell(0, 0.24, 1109, 0.7).Noise(0, 0.05, 9000, 3000, 0.8, 0.0005, 2).Finish(0.5f, 1.4).Data;
+                case Sfx.Fuse: return new Synth(0.7f, seed: 39).Noise(0, 0.68, 9000, 11000, 0.6, 0.05, 0.6, 3000).Tone(0, 0.66, 420, 1250, 0.3, 1, 0.1, 0.5).Finish(0.32f).Data;
+                case Sfx.Screech: return new Synth(0.4f, seed: 40).Tone(0, 0.36, 1500, 780, 0.7, 2, 0.02, 1.4).Tone(0, 0.36, 1610, 800, 0.5, 2, 0.02, 1.4).Noise(0, 0.3, 6000, 2200, 0.5, 0.01, 1.8, 900).Finish(0.32f).Data;
+                case Sfx.Toll: return new Synth(2.2f).Bell(0, 2.1, 98, 1).Bell(0, 1.7, 147, 0.6).Tone(0, 0.5, 80, 38, 0.8).Finish(0.72f, 1.3).Data;
                 case Sfx.Click: return new Synth(0.12f).Tone(0, 0.1, 880, 700, 0.6, 1).Finish(0.28f).Data;
                 case Sfx.Choose: return new Synth(1.2f).Bell(0, 1.1, 440, 0.6).Bell(0.08, 1.05, 659, 0.6).Bell(0.16, 1, 880, 0.6).Finish(0.5f).Data;
                 case Sfx.Bell: return new Synth(3.4f).Bell(0, 3.3, 147, 1).Bell(0, 2.6, 220, 0.4).Finish(0.62f).Data;

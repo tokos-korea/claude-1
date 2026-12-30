@@ -2,13 +2,18 @@ using UnityEngine;
 
 namespace Dawn
 {
-    /// <summary>자동 검사용 플레이어. 사람과 같은 입력만 쓰고 게임 상태를 바꾸지 않는다.</summary>
+    /// <summary>자동 검사용 플레이어. 화면에 보이는 예고와 사람이 쓰는 입력만 쓰고 게임 상태를 바꾸지 않는다.</summary>
     public sealed class BotInput : IGameInput
     {
+        private const int Directions = 16;
+        private const float Margin = 0.45f;
+
         private float _dashWait;
         private float _confirmWait;
+        private float _castWait;
         private float _orbit = 1;
         private float _orbitTimer;
+        private float _noticed;
         private Vector3 _aim;
 
         public Vector2 Move { get; private set; }
@@ -16,6 +21,7 @@ namespace Dawn
         public bool AttackPressed => AttackHeld;
         public bool DashPressed { get; private set; }
         public bool BurstPressed { get; private set; }
+        public bool MagicPressed { get; private set; }
         public bool PausePressed => false;
         public bool ConfirmPressed { get; private set; }
         public int ChoicePressed { get; private set; } = -1;
@@ -30,9 +36,10 @@ namespace Dawn
         {
             float raw = TimeDirector.RawDelta;
             Move = Vector2.zero;
-            AttackHeld = DashPressed = BurstPressed = ConfirmPressed = false;
+            AttackHeld = DashPressed = BurstPressed = MagicPressed = ConfirmPressed = false;
             ChoicePressed = -1;
             _dashWait -= dt;
+            _castWait -= dt;
 
             if (Game.Director.State != GameState.Fighting)
             {
@@ -57,8 +64,6 @@ namespace Dawn
                 best = d;
                 target = enemy;
             }
-
-            Vector3 danger = Game.Telegraphs.Avoid(me, 1.1f) + Game.Projectiles.Avoid(me, 1.9f);
             _orbitTimer -= dt;
             if (_orbitTimer <= 0)
             {
@@ -66,28 +71,58 @@ namespace Dawn
                 _orbit = -_orbit;
             }
 
+            float danger = Danger(me);
+            _noticed = danger > 0 ? _noticed + dt : 0;
+            if (_noticed <= DevOptions.BotDelay) danger = 0;
             Vector3 want = -me * 0.1f;
             if (target != null)
             {
                 _aim = target.Position;
-                Vector3 to = target.Position - me;
-                to.y = 0;
+                Vector3 to = CombatMath.Flat(target.Position - me);
                 float distance = to.magnitude;
                 float reach = Game.Config.player.combo[0].range * 0.72f + target.Radius;
                 want = distance > reach ? to / distance : Vector3.Cross(Vector3.up, to / Mathf.Max(distance, 0.01f)) * (_orbit * 0.3f);
-                AttackHeld = distance < reach + 1.3f && danger.sqrMagnitude < 0.01f;
+                AttackHeld = distance < reach + 1.3f && danger <= 0;
                 BurstPressed = Game.Player.BurstReady && distance < 6;
-            }
-            if (danger.sqrMagnitude > 0.01f)
-            {
-                want = danger.normalized;
-                if (_dashWait <= 0 && Game.Telegraphs.Urgent(me, 1.1f))
+                if (_castWait <= 0 && distance < Game.Config.magic.castRange)
                 {
-                    DashPressed = true;
-                    _dashWait = 0.5f;
+                    MagicPressed = true;
+                    _castWait = 0.6f;
                 }
             }
+            if (danger > 0) want = Escape(me, want);
+            if (_dashWait <= 0 && danger > 0 && (Game.Telegraphs.Urgent(me, Game.Player.HurtRadius) || Game.Projectiles.Urgent(me, Game.Player.HurtRadius)))
+            {
+                DashPressed = true;
+                _dashWait = 0.35f;
+            }
             Move = Vector2.ClampMagnitude(new Vector2(want.x, want.z), 1);
+        }
+
+        private static float Danger(Vector3 point) => Game.Telegraphs.Danger(point, Margin) + Game.Projectiles.Danger(point, Margin);
+
+        /// <summary>둘러보고 가장 덜 위험한 쪽을 고른다.</summary>
+        private static Vector3 Escape(Vector3 me, Vector3 wish)
+        {
+            Vector3 best = Vector3.zero;
+            float bestCost = Danger(me) * 2.5f;
+            for (int i = 0; i < Directions; i++)
+            {
+                float a = i / (float)Directions * Mathf.PI * 2;
+                var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
+                for (int step = 1; step <= 3; step++)
+                {
+                    float distance = step * 1.3f;
+                    Vector3 p = Game.Arena.Resolve(me + d * distance, Game.Player.Radius);
+                    float cost = Danger(p) * 2 + distance * 0.35f - Vector3.Dot(d, wish) * 0.25f + (CombatMath.Flat(p - me).magnitude < distance * 0.5f ? 2 : 0);
+                    foreach (Enemy enemy in Game.Enemies)
+                        if (CombatMath.Flat(enemy.Position - p).magnitude < enemy.Radius + 0.9f) cost += 0.4f;
+                    if (cost >= bestCost) continue;
+                    bestCost = cost;
+                    best = d;
+                }
+            }
+            return best;
         }
     }
 }

@@ -17,7 +17,10 @@ MonoBehaviour:
   style: 0
   seed: 11
   arenaRadius: 13.5
-  healOnEnter: 1
+  threat: 1
+  maxAttackers: 4
+  attackRate: 1
+  enemyHealth: 1
   palette:
     top: {r: 0.039215688, g: 0.07058824, b: 0.1882353, a: 1}
     horizon: {r: 0.18039216, g: 0.43529412, b: 0.5568628, a: 1}
@@ -43,23 +46,50 @@ MonoBehaviour:
   waves:
   - groups:
     - kind: 0
-      count: 7
-    maxAlive: 5
-    interval: 0.5
+      count: 16
+    maxAlive: 7
+    interval: 0.4
   - groups:
     - kind: 0
-      count: 6
-    - kind: 1
-      count: 3
-    maxAlive: 5
-    interval: 0.5
+      count: 14
+    - kind: 4
+      count: 9
+    maxAlive: 8
+    interval: 0.4
   - groups:
     - kind: 0
-      count: 7
+      count: 15
     - kind: 1
-      count: 2
+      count: 9
+    maxAlive: 8
+    interval: 0.4
+  - groups:
+    - kind: 0
+      count: 14
     - kind: 2
-      count: 3
-    maxAlive: 6
-    interval: 0.45
+      count: 9
+    - kind: 4
+      count: 6
+    maxAlive: 9
+    interval: 0.35
+  - groups:
+    - kind: 1
+      count: 15
+    - kind: 4
+      count: 11
+    maxAlive: 9
+    interval: 0.35
+  - groups:
+    - kind: 0
+      count: 16
+    - kind: 1
+      count: 9
+    - kind: 2
+      count: 8
+    - kind: 3
+      count: 2
+    maxAlive: 10
+    interval: 0.35
+  checkpoint: 3
   endsWithBoss: 0
+  boss: 13

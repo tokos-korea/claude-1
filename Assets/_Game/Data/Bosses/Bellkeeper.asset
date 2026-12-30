@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e155a00e526d1cf4d9f0e05c45c48a77, type: 3}
+  m_Name: Bellkeeper
+  m_EditorClassIdentifier: Dawn.Runtime::Dawn.BossStats
+  kind: 12
+  subtitle: "\uC544\uCE68 \uC885\uC744 \uBA48\uCD98 \uC790"
+  phaseTwoText: "\uC885\uC774 \uAC70\uAFB8\uB85C \uC6B8\uB9B0\uB2E4"
+  phaseOne: 03000000020000000400000007000000i
+  phaseTwo: 0400000003000000050000000200000007000000i
+  phaseTwoAt: 0.5
+  phaseTwoSpeed: 1.25
+  introTime: 3.2
+  phaseChangeTime: 1.8
+  deathTime: 2.6
+  restAfterPattern: 0.7
+  leaps: 1
+  slamRadius: 4.2
+  slamRange: 5.5
+  slamWindup: 0.85
+  slamRecover: 0.9
+  eruptions: 3
+  eruptionRadius: 2.3
+  eruptionDelay: 0.75
+  eruptionInterval: 0.4
+  chargeCount: 3
+  chargeSpeed: 30
+  chargeLength: 15
+  chargeWidth: 1.7
+  chargeWindup: 0.75
+  volleys: 3
+  orbsPerVolley: 14
+  volleyWindup: 0.65
+  volleyInterval: 0.25
+  orbSpeed: 7.5
+  rings: 4
+  ringWidth: 3.4
+  ringWindup: 1.05
+  ringInterval: 0.5
+  ringWaves: 2
+  beamLines: 2
+  beamWaves: 3
+  beamWidth: 0.9
+  beamWindup: 0.85
+  beamInterval: 0.7
+  rainCount: 12
+  rainRadius: 2
+  rainWindup: 0.95
+  rainInterval: 0.13
+  crackLanes: 3
+  crackSteps: 5
+  crackAngle: 32
+  crackRadius: 1.6
+  crackGap: 2.5
+  crackWindup: 0.75
+  crackInterval: 0.12
+  summonKind: 5
+  summonCount: 4

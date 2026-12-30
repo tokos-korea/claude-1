@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e155a00e526d1cf4d9f0e05c45c48a77, type: 3}
+  m_Name: Colossus
+  m_EditorClassIdentifier: Dawn.Runtime::Dawn.BossStats
+  kind: 11
+  subtitle: "\uBAA8\uB798\uC5D0 \uBB3B\uD78C \uCCAB \uBC88\uC9F8 \uD30C\uC218\uAFBC"
+  phaseTwoText: "\uC720\uB9AC\uAC00 \uB2EC\uC544\uC624\uB978\uB2E4"
+  phaseOne: 00000000060000000100000007000000i
+  phaseTwo: 0600000000000000050000000100000007000000i
+  phaseTwoAt: 0.5
+  phaseTwoSpeed: 1.2
+  introTime: 3.2
+  phaseChangeTime: 1.8
+  deathTime: 2.6
+  restAfterPattern: 0.8
+  leaps: 1
+  slamRadius: 4
+  slamRange: 5.5
+  slamWindup: 0.95
+  slamRecover: 0.9
+  eruptions: 2
+  eruptionRadius: 2.3
+  eruptionDelay: 0.75
+  eruptionInterval: 0.4
+  chargeCount: 2
+  chargeSpeed: 24
+  chargeLength: 12
+  chargeWidth: 1.7
+  chargeWindup: 0.7
+  volleys: 4
+  orbsPerVolley: 14
+  volleyWindup: 0.65
+  volleyInterval: 0.25
+  orbSpeed: 7.5
+  rings: 4
+  ringWidth: 3.4
+  ringWindup: 1.05
+  ringInterval: 0.5
+  ringWaves: 2
+  beamLines: 2
+  beamWaves: 3
+  beamWidth: 0.9
+  beamWindup: 0.85
+  beamInterval: 0.7
+  rainCount: 9
+  rainRadius: 2
+  rainWindup: 0.95
+  rainInterval: 0.13
+  crackLanes: 3
+  crackSteps: 5
+  crackAngle: 32
+  crackRadius: 1.6
+  crackGap: 2.5
+  crackWindup: 0.75
+  crackInterval: 0.12
+  summonKind: 4
+  summonCount: 4

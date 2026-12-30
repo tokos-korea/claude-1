@@ -13,27 +13,50 @@ MonoBehaviour:
   m_Name: GameConfig
   m_EditorClassIdentifier: Dawn.Runtime::Dawn.GameConfig
   player: {fileID: 11400000, guid: 53fb3c89ae60b0046a5a5d213fb4cabb, type: 2}
-  boss: {fileID: 11400000, guid: 1f3f90892b81f484c85fffc924ccf568, type: 2}
+  magic: {fileID: 11400000, guid: f8de2abaf00cafb4a827d6f96ac77d17, type: 2}
+  bosses:
+  - {fileID: 11400000, guid: 160d7d1c3670bc14ba4f822686032d27, type: 2}
+  - {fileID: 11400000, guid: 99bbb87fe086f964587d60c48dc21e11, type: 2}
+  - {fileID: 11400000, guid: 4ebefb21baf7d824b90d965559b65a7d, type: 2}
   feel: {fileID: 11400000, guid: e6da349ba6433b74e8f250a3080858c4, type: 2}
   enemies:
   - {fileID: 11400000, guid: eaebfb3c32b2f8e4c8ec59bced44a38a, type: 2}
   - {fileID: 11400000, guid: 0aa7def61a6dba243854d51ff4b6fe23, type: 2}
   - {fileID: 11400000, guid: e272218820cdef9478d1edf5449a405c, type: 2}
   - {fileID: 11400000, guid: afaf2c98f1491c3498c9b8dc8066815a, type: 2}
+  - {fileID: 11400000, guid: df5594e5f9ad04b49aca79b5d559d9ae, type: 2}
+  - {fileID: 11400000, guid: 5e5deda9d66208d4c9da3eeddf232a34, type: 2}
+  - {fileID: 11400000, guid: 90aa488e088122c43bba33feab33de83, type: 2}
+  - {fileID: 11400000, guid: d81f2cd16700870489b19cdb4ee7989b, type: 2}
+  - {fileID: 11400000, guid: ec6ec50eb86aaf841b6071beec99db07, type: 2}
+  - {fileID: 11400000, guid: fd4a7659bba74a94ba44dd82b7859ea8, type: 2}
+  - {fileID: 11400000, guid: 742cfd5f2ac71bc48963f219180c8777, type: 2}
+  - {fileID: 11400000, guid: f4462886e99bc0042a64d40c4a422a7a, type: 2}
+  - {fileID: 11400000, guid: 19de79c451f707b4a9528a120af869d7, type: 2}
   - {fileID: 11400000, guid: 22782b2121f9e054ea1b3299ca90a36a, type: 2}
   chapters:
   - {fileID: 11400000, guid: 90f75424efbc40a4897513398aeac148, type: 2}
-  - {fileID: 11400000, guid: ba4edbbe7ea25614d86afb5b6052a35b, type: 2}
-  - {fileID: 11400000, guid: b2829886f68a44846b39b9371650e2e6, type: 2}
+  - {fileID: 11400000, guid: c6cb825f7fd68b24a960f79fbb6c5c39, type: 2}
+  - {fileID: 11400000, guid: 56fe753de69b601428de4206dd422a79, type: 2}
+  - {fileID: 11400000, guid: da0bf6631ebfbb5458764b42cbb2daab, type: 2}
+  - {fileID: 11400000, guid: 6227d495f70f69149a8d23f377bbade5, type: 2}
+  - {fileID: 11400000, guid: ec4fce36f08478242afb8202bcec64e3, type: 2}
   upgrades:
-  - {fileID: 11400000, guid: 5fb148a966548794eb85bc0262433cae, type: 2}
-  - {fileID: 11400000, guid: 4020c01170d518948983f2b436b5bb49, type: 2}
-  - {fileID: 11400000, guid: 4550cf8b210fdb247947a603c94ef676, type: 2}
-  - {fileID: 11400000, guid: a308d49bd71245f44ae02e471302ec2a, type: 2}
-  - {fileID: 11400000, guid: 968e6251697d7ff4b99001a1e108017f, type: 2}
-  - {fileID: 11400000, guid: 879db20f648d25c4690028c968c9764f, type: 2}
-  - {fileID: 11400000, guid: b5c0da232deb4e7419486839c4012758, type: 2}
-  - {fileID: 11400000, guid: ea7e809352ac02041ad82df363c05a57, type: 2}
+  - {fileID: 11400000, guid: 74fafa9cc8d1af448bce9d2f0270f73f, type: 2}
+  - {fileID: 11400000, guid: 820d047fc2b3430439009401d1fd57b4, type: 2}
+  - {fileID: 11400000, guid: 35f566a1282778d45ab925d9c0a79873, type: 2}
+  - {fileID: 11400000, guid: 9e2733bba8d1bf446b183c85e8f60e93, type: 2}
+  - {fileID: 11400000, guid: 1a45cfb551f289e43bc69c330ad7d779, type: 2}
+  - {fileID: 11400000, guid: 88ab9faa46a7d144fa94dc4147d52d11, type: 2}
+  - {fileID: 11400000, guid: 45ab13a91f7540b4091ef59c730051c4, type: 2}
+  - {fileID: 11400000, guid: ee70013355bfe9b4895ae6c00fbf9244, type: 2}
+  - {fileID: 11400000, guid: 18e446b0093359045af481941dff5f29, type: 2}
+  - {fileID: 11400000, guid: 22f1b0bd05f8d0843a67fef5ca4411cb, type: 2}
+  - {fileID: 11400000, guid: d770087757727e343abe7b1d2d364a7b, type: 2}
+  - {fileID: 11400000, guid: f8177794680c69c408a79ac703236fa2, type: 2}
+  - {fileID: 11400000, guid: 401c5522cded2ec4a93804c5db6e2531, type: 2}
+  - {fileID: 11400000, guid: 0b9ecf42fd2295046ae758e0d83d06b9, type: 2}
+  - {fileID: 11400000, guid: e7372209ce696784198af00efcec516f, type: 2}
   endingPalette:
     top: {r: 0.24313726, g: 0.43529412, b: 0.6901961, a: 1}
     horizon: {r: 1, g: 0.70980394, b: 0.41960785, a: 1}

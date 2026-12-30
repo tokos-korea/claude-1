@@ -48,7 +48,6 @@ namespace Dawn
         [Header("적")]
         [Min(0.1f)] public float flashDecay = 9;
         [Min(0)] public float hitSquash = 0.34f;
-        [Min(1)] public int maxAttackers = 3;
         [Min(0.1f)] public float dissolveTime = 0.45f;
 
         [Header("점수")]
@@ -64,5 +63,9 @@ namespace Dawn
         [Range(0.5f, 1)] public float minRenderScale = 0.6f;
         [Range(0.5f, 1)] public float maxRenderScale = 0.9f;
         [Min(1), Tooltip("이보다 느리면 렌더링 해상도를 낮춤 (ms)")] public float slowFrame = 18.5f;
+
+        [Header("공정함")]
+        [Range(0, 1), Tooltip("플레이어 주위에 예고 없는 자리가 이 비율보다 적으면 다른 적은 공격을 시작하지 않고 기다린다")] public float safeShare = 0.5f;
+        [Min(0.1f), Tooltip("주위를 살피는 거리. 걸어서 이만큼 걸리는 곳까지 (초)")] public float safeWalk = 0.5f;
     }
 }

@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3aaa340c2eaefad4a9eac6f7cb151d9a, type: 3}
+  m_Name: Shield
+  m_EditorClassIdentifier: Dawn.Runtime::Dawn.UpgradeDefinition
+  kind: 11
+  slot: 3
+  title: "\uC5EC\uBA85\uC758 \uBC29\uD328"
+  description: "\uACF5\uACA9 \uD55C \uBC88\uC744 \uB300\uC2E0 \uB9C9\uACE0\n\uC8FC\uC704\uB97C \uB0A0\uB824 \uBC84\uB9B0\uB2E4"
+  color: {r: 1, g: 0.9411765, b: 0.7529412, a: 1}
+  levels:
+  - count: 3
+    damage: 40
+    radius: 3
+    seconds: 0
+    cooldown: 40
+  - count: 4
+    damage: 70
+    radius: 4
+    seconds: 0
+    cooldown: 28
+  - count: 6
+    damage: 110
+    radius: 5
+    seconds: 0
+    cooldown: 18
+  - count: 8
+    damage: 160
+    radius: 6
+    seconds: 0
+    cooldown: 12
+  countName: 
+  countUnit: "\uAC1C"
+  damageName: "\uBC18\uACA9 \uD53C\uD574"
+  radiusName: "\uBC94\uC704"
+  secondsName: 
+  cooldownName: "\uB2E4\uC2DC \uC0DD\uAE40"
+  needsA: 0
+  needsB: 0
+  needsLevel: 0

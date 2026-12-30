@@ -63,6 +63,9 @@ namespace Dawn
             {
                 case IslandStyle.Garden: Garden(chapter, arena, random, stone, dark, R); break;
                 case IslandStyle.BellTower: BellTower(chapter, arena, random, stone, dark, glow, R); break;
+                case IslandStyle.Dunes: Dunes(chapter, arena, stone, dark, glow, R); break;
+                case IslandStyle.Frost: Frost(chapter, arena, stone, dark, glow, R); break;
+                case IslandStyle.Grove: Grove(chapter, arena, random, stone, dark, glow, R); break;
                 default: Throne(chapter, stone, dark, glow, R); break;
             }
             FarIslands(chapter, stone);
@@ -125,7 +128,7 @@ namespace Dawn
             float dx = size * 1.5f;
             float dz = size * Mathf.Sqrt(3);
             int n = Mathf.CeilToInt(R / size) + 2;
-            Color moss = Color.Lerp(stone, chapter.palette.foliage, chapter.style == IslandStyle.Garden ? 0.62f : 0.22f);
+            Color moss = Color.Lerp(stone, chapter.palette.foliage, chapter.style == IslandStyle.Garden || chapter.style == IslandStyle.Grove ? 0.62f : 0.22f);
             for (int x = -n; x <= n; x++)
                 for (int z = -n; z <= n; z++)
                 {
@@ -342,6 +345,130 @@ namespace Dawn
                     kit.At(new Vector3(0, 0.05f, 0), new Vector3(0, a + ((k & 1) == 0 ? 3 : -2.5f), 0)).FlatRing(3.4f + k * 2, 5.2f + k * 2, 1, scar, 0, 0.6f - k * 0.1f);
             }
             Add(kit, "Ruins", _config.toon);
+        }
+
+        /// <summary>모래에 반쯤 묻힌 유적과 유리 기둥.</summary>
+        private void Dunes(ChapterDefinition chapter, Arena arena, Color stone, Color dark, Color glow, float R)
+        {
+            var kit = new MeshKit(chapter.seed + 9);
+            Color sand = Color.Lerp(stone, chapter.palette.foliage, 0.5f);
+            sand.a = 0;
+            Color glass = glow;
+            glass = Color.Lerp(glass, dark, 0.35f);
+            glass.a = 0.05f;
+            for (int i = 0; i < 9; i++)
+            {
+                float a = (15 + i * 19 + kit.Random(-5, 5)) * Mathf.Deg2Rad;
+                Vector3 p = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (R + kit.Random(0.6f, 2)) + Vector3.down * 0.5f;
+                float height = kit.Random(1.8f, 5.6f);
+                kit.At(p, new Vector3(kit.Random(-14, 14), i * 50, kit.Random(-18, 18))).Crystal(kit.Random(0.4f, 0.85f), height, 0.8f, 6, dark, glass);
+                kit.At(p + new Vector3(0.6f, 0, -0.4f), new Vector3(10, i * 70, 24)).Crystal(0.3f, height * 0.5f, 0.6f, 5, dark, glass);
+            }
+            for (int i = 0; i < 14; i++)
+            {
+                float a = i / 14f * Mathf.PI * 2 + 0.2f;
+                kit.At(new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (R + 0.2f) + Vector3.down * 0.35f, new Vector3(0, -a * Mathf.Rad2Deg + 90, 0)).Rock(new Vector3(kit.Random(1.6f, 2.8f), 0.55f, 0.9f), sand, 0.08f, 8);
+            }
+            float[] angles = { 40, 140, 250 };
+            foreach (float degrees in angles)
+            {
+                float a = degrees * Mathf.Deg2Rad;
+                Vector3 p = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * R * 0.56f;
+                bool tall = degrees < 180;
+                kit.At(p, new Vector3(5, degrees, -7)).Crystal(0.55f, tall ? 2.2f : 0.7f, 0.5f, 6, dark, glass);
+                kit.At(p + new Vector3(0.45f, 0, -0.25f), new Vector3(8, 0, -30)).Crystal(0.28f, tall ? 1.2f : 0.5f, 0.3f, 5, dark, glass);
+                arena.AddObstacle(p, 0.72f);
+            }
+            // 모래에 묻힌 큰 문
+            Vector3 gate = new Vector3(0, -2.2f, R + 2.4f);
+            for (int side = -1; side <= 1; side += 2) kit.At(gate + new Vector3(side * 3.1f, 3.2f, 0), new Vector3(0, 0, side * -3)).Box(new Vector3(1.5f, 6.8f, 1.4f), stone, 0.82f);
+            kit.At(gate + new Vector3(0.2f, 6.9f, 0), new Vector3(0, 0, -4)).Box(new Vector3(8.4f, 1.1f, 1.7f), dark, 0.94f);
+            kit.At(gate + new Vector3(0.2f, 5.2f, 0.1f)).Torus(1.05f, 0.12f, 24, glow);
+            Add(kit, "Ruins", _config.toon);
+        }
+
+        /// <summary>얼음 기둥과 눈 덮인 나무.</summary>
+        private void Frost(ChapterDefinition chapter, Arena arena, Color stone, Color dark, Color glow, float R)
+        {
+            var kit = new MeshKit(chapter.seed + 9);
+            Color ice = new Color(0.5f, 0.76f, 0.92f, 0.1f);
+            Color snow = new Color(0.8f, 0.88f, 0.96f, 0);
+            for (int i = 0; i < 15; i++)
+            {
+                float a = (8 + i * 11.8f + kit.Random(-3, 3)) * Mathf.Deg2Rad;
+                Vector3 p = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (R + kit.Random(0.5f, 1.8f)) + Vector3.down * 0.6f;
+                kit.At(p, new Vector3(kit.Random(-8, 8), i * 40, kit.Random(-10, 10))).Crystal(kit.Random(0.35f, 0.75f), kit.Random(1.6f, 4.8f), 0.8f, 6, Color.Lerp(dark, ice, 0.5f), ice);
+            }
+            for (int i = 0; i < 18; i++)
+            {
+                float a = i / 18f * Mathf.PI * 2;
+                kit.At(new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (R + 0.35f) + Vector3.down * 0.3f, new Vector3(0, i * 40, 0)).Rock(new Vector3(kit.Random(0.9f, 1.7f), 0.42f, kit.Random(0.7f, 1.2f)), snow, 0.1f, 8);
+            }
+            float[] angles = { 20, 90, 160, 225, 315 };
+            for (int i = 0; i < angles.Length; i++)
+            {
+                float a = angles[i] * Mathf.Deg2Rad;
+                Vector3 p = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * R * 0.6f;
+                bool tall = angles[i] < 180;
+                kit.At(p, new Vector3(4, i * 30, 6)).Crystal(0.5f, tall ? 2.5f : 0.75f, 0.4f, 6, Color.Lerp(dark, ice, 0.6f), ice);
+                kit.At(p + new Vector3(-0.4f, 0, 0.2f), new Vector3(0, 0, 26)).Crystal(0.26f, tall ? 1.3f : 0.45f, 0.3f, 5, ice);
+                arena.AddObstacle(p, 0.66f);
+            }
+            foreach (float x in new[] { -0.75f, -0.45f, 0.5f, 0.82f })
+            {
+                Vector3 p = new Vector3(x * R, -0.3f, R * Mathf.Sqrt(1.12f - x * x));
+                kit.At(p).Lathe(new[] { new Vector2(0.2f, 0), new Vector2(0.14f, 1.2f) }, 6, dark);
+                for (int k = 0; k < 4; k++) kit.At(p + Vector3.up * (0.9f + k * 0.75f), new Vector3(0, k * 30, 0)).Lathe(new[] { new Vector2(1.25f - k * 0.26f, 0), new Vector2(0.1f, 1.05f) }, 7, Color.Lerp(chapter.palette.foliage, dark, 0.3f), 0.06f, snow);
+            }
+            Color crack = glow * 0.5f;
+            crack.a = 0.14f;
+            for (int i = 0; i < 9; i++) kit.At(new Vector3(0, 0.05f, 0), new Vector3(0, i * 40 + 11, 0)).FlatRing(3.5f + i % 3, 5.6f + i % 3 * 1.6f, 1, crack, 0, 0.7f);
+            Add(kit, "Ruins", _config.toon);
+        }
+
+        /// <summary>빛나는 큰 버섯과 등불이 걸린 숲.</summary>
+        private void Grove(ChapterDefinition chapter, Arena arena, System.Random random, Color stone, Color dark, Color glow, float R)
+        {
+            var kit = new MeshKit(chapter.seed + 9);
+            Color cap = Color.Lerp(chapter.palette.foliage, new Color(0.75f, 0.35f, 0.5f), 0.55f);
+            cap.a = 0.02f;
+            Color stem = Color.Lerp(stone, Color.white, 0.25f);
+            stem.a = 0;
+            void Mushroom(Vector3 p, float height, float width, float lean)
+            {
+                Vector3 top = p + new Vector3(lean, height, 0);
+                kit.At(p, new Vector3(0, 0, -lean * 14)).Lathe(new[] { new Vector2(width * 0.26f, -0.3f), new Vector2(width * 0.17f, height * 0.5f), new Vector2(width * 0.2f, height) }, 7, stem, 0.04f);
+                kit.At(top).Lathe(new[] { new Vector2(width, -0.05f), new Vector2(width * 0.92f, width * 0.2f), new Vector2(width * 0.6f, width * 0.46f), new Vector2(width * 0.1f, width * 0.6f) }, 11, cap, 0.05f);
+                kit.At(top + Vector3.down * 0.05f).Lathe(new[] { new Vector2(width * 0.9f, -0.03f), new Vector2(width * 0.9f, 0.02f) }, 11, glow);
+                for (int i = 0; i < 5; i++)
+                    kit.At(top + Quaternion.Euler(0, i * 72 + height * 40, 0) * new Vector3(0, width * 0.36f, width * 0.68f)).Rock(Vector3.one * (width * 0.09f), glow, 0, 6);
+            }
+            for (int i = 0; i < 8; i++)
+            {
+                float a = Mathf.Lerp(18, 162, i / 7f) * Mathf.Deg2Rad;
+                Mushroom(new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (R + 1 + i % 2 * 1.2f) + Vector3.down * 0.4f, 2.2f + i * 7 % 5 * 0.75f, 1.2f + i * 3 % 4 * 0.38f, (i % 3 - 1) * 0.4f);
+            }
+            float[] angles = { 55, 128, 205, 290 };
+            foreach (float degrees in angles)
+            {
+                float a = degrees * Mathf.Deg2Rad;
+                Vector3 p = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * R * 0.58f;
+                Mushroom(p, degrees < 180 ? 1.5f : 0.55f, degrees < 180 ? 0.95f : 0.62f, 0.1f);
+                arena.AddObstacle(p, 0.55f);
+            }
+            Add(kit, "Mushrooms", _config.toon);
+            for (int i = 0; i < 10; i++)
+            {
+                float a = (i * 36 + 14) * Mathf.Deg2Rad;
+                var lantern = new MeshKit(chapter.seed + 60 + i);
+                lantern.Lathe(new[] { new Vector2(0.1f, -0.3f), new Vector2(0.24f, -0.1f), new Vector2(0.24f, 0.2f), new Vector2(0.08f, 0.36f) }, 6, new Color(1, 0.78f, 0.4f, 0.9f));
+                lantern.At(Vector3.up * 0.4f).Box(new Vector3(0.34f, 0.07f, 0.34f), dark, 0.6f);
+                GameObject go = Add(lantern, "Lantern", _config.toon, false);
+                go.transform.position = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (R + 1.4f + i % 3) + Vector3.up * (Mathf.Sin(a) > 0 ? lantern.Random(1.5f, 4.5f) : lantern.Random(-0.6f, 0.2f));
+                _floaters.Add(go.transform);
+            }
+            Add(Tree(chapter, new Vector3(-R * 0.75f, -0.1f, R * 0.8f), dark), "Tree", _config.grass);
+            Grass(chapter, arena, random, R, 74, 26);
         }
 
         private void FarIslands(ChapterDefinition chapter, Color stone)

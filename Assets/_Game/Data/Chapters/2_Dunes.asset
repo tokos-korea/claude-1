@@ -1,0 +1,105 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aabc9bd088396cf4e9a76613284474ad, type: 3}
+  m_Name: 2_Dunes
+  m_EditorClassIdentifier: Dawn.Runtime::Dawn.ChapterDefinition
+  title: "\uC720\uB9AC \uC0AC\uB9C9"
+  subtitle: "\uB450 \uBC88\uC9F8 \uBD88\uC528"
+  style: 3
+  seed: 29
+  arenaRadius: 14
+  threat: 1
+  maxAttackers: 5
+  attackRate: 1.15
+  enemyHealth: 1
+  palette:
+    top: {r: 0.05490196, g: 0.07450981, b: 0.1882353, a: 1}
+    horizon: {r: 0.65882355, g: 0.4392157, b: 0.24705882, a: 1}
+    cloud: {r: 0.36078432, g: 0.2509804, b: 0.21960784, a: 1}
+    cloudDeep: {r: 0.14117648, g: 0.101960786, b: 0.14117648, a: 1}
+    cloudCrest: {r: 0.84705883, g: 0.627451, b: 0.38431373, a: 1}
+    fog: {r: 0.3529412, g: 0.2509804, b: 0.21960784, a: 1}
+    light: {r: 1, g: 0.8784314, b: 0.6901961, a: 1}
+    lightIntensity: 1.2
+    lightAngles: {x: 46, y: 28}
+    ambientSky: {r: 0.36078432, g: 0.3529412, b: 0.47058824, a: 1}
+    ambientGround: {r: 0.17254902, g: 0.14117648, b: 0.1254902, a: 1}
+    orb: {r: 3.4, g: 2.7, b: 1.7, a: 1}
+    orbSize: 0.085
+    eclipse: 0
+    stars: 1
+    aurora: 0
+    accent: {r: 1.5, g: 1.25, b: 0.6, a: 1}
+    stone: {r: 0.56078434, g: 0.50980395, b: 0.44705883, a: 1}
+    foliage: {r: 0.6392157, g: 0.5411765, b: 0.36862746, a: 1}
+    saturation: 6
+    exposure: 0
+  waves:
+  - groups:
+    - kind: 0
+      count: 15
+    - kind: 5
+      count: 11
+    maxAlive: 9
+    interval: 0.4
+  - groups:
+    - kind: 6
+      count: 10
+    - kind: 2
+      count: 9
+    - kind: 0
+      count: 8
+    maxAlive: 9
+    interval: 0.4
+  - groups:
+    - kind: 5
+      count: 12
+    - kind: 1
+      count: 10
+    - kind: 4
+      count: 10
+    maxAlive: 10
+    interval: 0.35
+  - groups:
+    - kind: 3
+      count: 5
+    - kind: 5
+      count: 9
+    - kind: 2
+      count: 9
+    - kind: 0
+      count: 8
+    maxAlive: 10
+    interval: 0.35
+  - groups:
+    - kind: 5
+      count: 18
+    - kind: 6
+      count: 10
+    - kind: 4
+      count: 9
+    maxAlive: 11
+    interval: 0.35
+  - groups:
+    - kind: 6
+      count: 10
+    - kind: 3
+      count: 5
+    - kind: 1
+      count: 8
+    - kind: 0
+      count: 11
+    maxAlive: 12
+    interval: 0.35
+  checkpoint: 3
+  endsWithBoss: 1
+  boss: 11

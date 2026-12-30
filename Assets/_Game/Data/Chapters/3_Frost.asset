@@ -1,0 +1,107 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aabc9bd088396cf4e9a76613284474ad, type: 3}
+  m_Name: 3_Frost
+  m_EditorClassIdentifier: Dawn.Runtime::Dawn.ChapterDefinition
+  title: "\uC5BC\uC5B4\uBD99\uC740 \uD638\uC218"
+  subtitle: "\uC138 \uBC88\uC9F8 \uBD88\uC528"
+  style: 4
+  seed: 43
+  arenaRadius: 14
+  threat: 2
+  maxAttackers: 6
+  attackRate: 1.25
+  enemyHealth: 1.15
+  palette:
+    top: {r: 0.02745098, g: 0.08627451, b: 0.18039216, a: 1}
+    horizon: {r: 0.43529412, g: 0.6627451, b: 0.7882353, a: 1}
+    cloud: {r: 0.23137255, g: 0.39215687, b: 0.49803922, a: 1}
+    cloudDeep: {r: 0.078431375, g: 0.16470589, b: 0.25882354, a: 1}
+    cloudCrest: {r: 0.7490196, g: 0.8901961, b: 0.9490196, a: 1}
+    fog: {r: 0.22745098, g: 0.3764706, b: 0.4745098, a: 1}
+    light: {r: 0.8117647, g: 0.91764706, b: 1, a: 1}
+    lightIntensity: 1.15
+    lightAngles: {x: 50, y: -30}
+    ambientSky: {r: 0.33333334, g: 0.4392157, b: 0.54901963, a: 1}
+    ambientGround: {r: 0.13333334, g: 0.18039216, b: 0.24313726, a: 1}
+    orb: {r: 2.6, g: 3, b: 3.4, a: 1}
+    orbSize: 0.06
+    eclipse: 0
+    stars: 1
+    aurora: 1
+    accent: {r: 0.6, g: 1.35, b: 2, a: 1}
+    stone: {r: 0.4862745, g: 0.54901963, b: 0.6117647, a: 1}
+    foliage: {r: 0.2509804, g: 0.40392157, b: 0.47843137, a: 1}
+    saturation: 4
+    exposure: 0
+  waves:
+  - groups:
+    - kind: 8
+      count: 10
+    - kind: 0
+      count: 21
+    maxAlive: 10
+    interval: 0.38
+  - groups:
+    - kind: 8
+      count: 7
+    - kind: 2
+      count: 11
+    - kind: 5
+      count: 14
+    maxAlive: 11
+    interval: 0.38
+  - groups:
+    - kind: 9
+      count: 10
+    - kind: 0
+      count: 18
+    - kind: 4
+      count: 13
+    maxAlive: 12
+    interval: 0.35
+  - groups:
+    - kind: 1
+      count: 15
+    - kind: 5
+      count: 13
+    - kind: 9
+      count: 7
+    - kind: 3
+      count: 2
+    maxAlive: 12
+    interval: 0.35
+  - groups:
+    - kind: 2
+      count: 20
+    - kind: 8
+      count: 13
+    - kind: 4
+      count: 11
+    maxAlive: 12
+    interval: 0.35
+  - groups:
+    - kind: 8
+      count: 13
+    - kind: 9
+      count: 10
+    - kind: 1
+      count: 11
+    - kind: 6
+      count: 8
+    - kind: 0
+      count: 8
+    maxAlive: 13
+    interval: 0.35
+  checkpoint: 3
+  endsWithBoss: 0
+  boss: 13

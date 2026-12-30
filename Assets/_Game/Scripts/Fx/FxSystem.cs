@@ -20,7 +20,14 @@ namespace Dawn
             public MeshFilter[] Parts;
             public Transform[] Transforms;
             public Material Material;
-            public float Time;
+            public float Time, Life;
+            public Color Color;
+        }
+
+        private sealed class Streak
+        {
+            public LineRenderer Line;
+            public float Time, Life, Width;
             public Color Color;
         }
 
@@ -38,13 +45,16 @@ namespace Dawn
         private readonly ParticleSystem _dust;
         private readonly ParticleSystem _motes;
         private readonly Slash[] _slashes = new Slash[8];
-        private readonly Ghost[] _ghosts = new Ghost[10];
+        private readonly Ghost[] _ghosts = new Ghost[16];
+        private readonly Streak[] _streaks = new Streak[48];
+        private readonly Vector3[] _boltPoints = new Vector3[9];
         private readonly System.Collections.Generic.Dictionary<int, Mesh> _arcs = new System.Collections.Generic.Dictionary<int, Mesh>();
         private readonly Light _light;
         private readonly Transform _root;
         private float _lightPower;
         private int _nextSlash;
         private int _nextGhost;
+        private int _nextStreak;
 
         public FxSystem(GameConfig config, Transform parent)
         {
@@ -53,8 +63,8 @@ namespace Dawn
             _sparks = Create("Sparks", config.glowSpark, 1200, 6, 0, ParticleSystemRenderMode.Stretch);
             _glow = Create("Glow", config.glowDisc, 900, 2.5f, 0, ParticleSystemRenderMode.Billboard);
             _debris = Create("Debris", config.toon, 500, 0.6f, 2.6f, ParticleSystemRenderMode.Mesh);
-            _rings = Create("Rings", config.glowRing, 60, 0, 0, ParticleSystemRenderMode.HorizontalBillboard);
-            _pools = Create("Pools", config.glowDisc, 20, 0, 0, ParticleSystemRenderMode.HorizontalBillboard);
+            _rings = Create("Rings", config.glowRing, 200, 0, 0, ParticleSystemRenderMode.HorizontalBillboard);
+            _pools = Create("Pools", config.glowDisc, 80, 0, 0, ParticleSystemRenderMode.HorizontalBillboard);
             _flames = Create("Flames", config.glowDisc, 900, 0, -0.35f, ParticleSystemRenderMode.Billboard);
             _dust = Create("Dust", config.glowDisc, 400, 3.2f, -0.02f, ParticleSystemRenderMode.Billboard);
             _motes = Create("Motes", config.glowDisc, 260, 0, -0.012f, ParticleSystemRenderMode.Billboard);
@@ -102,6 +112,17 @@ namespace Dawn
                 }
                 ghost.Object.SetActive(false);
                 _ghosts[i] = ghost;
+            }
+            for (int i = 0; i < _streaks.Length; i++)
+            {
+                var line = new GameObject("Streak").AddComponent<LineRenderer>();
+                line.transform.SetParent(_root, false);
+                line.sharedMaterial = config.glowSpark;
+                line.useWorldSpace = true;
+                line.shadowCastingMode = ShadowCastingMode.Off;
+                line.numCornerVertices = 2;
+                line.enabled = false;
+                _streaks[i] = new Streak { Line = line };
             }
             _light = new GameObject("HitLight").AddComponent<Light>();
             _light.transform.SetParent(_root, false);
@@ -344,9 +365,121 @@ namespace Dawn
             Copy(model.Head, ghost, 1);
             Copy(model.Weapon, ghost, 2);
             ghost.Time = 0;
+            ghost.Life = GhostLife;
             ghost.Color = color;
             ghost.Material.SetColor(ColorId, color);
             ghost.Object.SetActive(true);
+        }
+
+        /// <summary>그 자리에 서 있는 잔상. life초 뒤에 사라진다.</summary>
+        public void Statue(Vector3 position, Quaternion rotation, Color color, float life)
+        {
+            Transform root = Game.Player.Model.Root;
+            int index = _nextGhost;
+            Afterimage(Game.Player.Model, color);
+            Ghost ghost = _ghosts[index];
+            ghost.Life = life;
+            foreach (Transform part in ghost.Transforms)
+            {
+                Vector3 local = root.InverseTransformPoint(part.position);
+                Quaternion turn = Quaternion.Inverse(root.rotation) * part.rotation;
+                part.SetPositionAndRotation(position + rotation * local, rotation * turn);
+            }
+        }
+
+        private Streak TakeStreak(Color color, float width, float life, int points)
+        {
+            Streak streak = _streaks[_nextStreak];
+            _nextStreak = (_nextStreak + 1) % _streaks.Length;
+            streak.Time = 0;
+            streak.Life = life;
+            streak.Width = width;
+            streak.Color = color;
+            streak.Line.positionCount = points;
+            streak.Line.widthMultiplier = width;
+            streak.Line.startColor = streak.Line.endColor = color;
+            streak.Line.enabled = true;
+            return streak;
+        }
+
+        /// <summary>꺾인 번개.</summary>
+        public void Bolt(Vector3 from, Vector3 to, Color color, float width)
+        {
+            Vector3 along = to - from;
+            float bend = Mathf.Min(1.1f, along.magnitude * 0.13f);
+            for (int pass = 0; pass < 2; pass++)
+            {
+                for (int i = 0; i < _boltPoints.Length; i++)
+                {
+                    float t = i / (_boltPoints.Length - 1f);
+                    // 빛은 끝에서 옅어지므로 조금 길게 긋는다.
+                    _boltPoints[i] = from + along * Mathf.Lerp(-0.12f, 1.12f, t);
+                    if (i > 1 && i < _boltPoints.Length - 2) _boltPoints[i] += Random.insideUnitSphere * bend;
+                }
+                Streak streak = TakeStreak(pass == 0 ? color : Color.white, pass == 0 ? width * 1.7f : width * 0.6f, pass == 0 ? 0.24f : 0.16f, _boltPoints.Length);
+                streak.Line.SetPositions(_boltPoints);
+            }
+        }
+
+        /// <summary>바닥을 가르는 곧은 빛줄기.</summary>
+        public void Beam(Vector3 origin, Vector3 direction, float length, float width, Color color)
+        {
+            Vector3 from = origin + Vector3.up * 0.5f - direction * (length * 0.12f), to = origin + direction * (length * 1.12f) + Vector3.up * 0.5f;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                Streak streak = TakeStreak(pass == 0 ? color : Color.white, width * (pass == 0 ? 1.9f : 0.7f), pass == 0 ? 0.36f : 0.22f, 2);
+                streak.Line.SetPosition(0, from);
+                streak.Line.SetPosition(1, to);
+            }
+            for (int i = 0; i < 16; i++)
+                Emit(_sparks, origin + direction * Random.Range(0, length) + Vector3.up * 0.4f, Vector3.up * Random.Range(2f, 8f) + Random.insideUnitSphere * 3, 0.14f, Random.Range(0.2f, 0.45f), color);
+        }
+
+        /// <summary>안쪽 반지름에서 바깥 반지름까지 퍼지는 물결.</summary>
+        public void Wave(Vector3 center, float inner, float outer, Color color)
+        {
+            Ring(center, outer * 2.1f, 0.4f, color);
+            float middle = (inner + outer) / 2;
+            int count = Mathf.Clamp(Mathf.RoundToInt(middle * 6), 12, 60);
+            for (int i = 0; i < count; i++)
+            {
+                float a = i / (float)count * Mathf.PI * 2;
+                var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
+                Vector3 p = center + d * Random.Range(Mathf.Max(0.3f, inner), outer);
+                Emit(_dust, p + Vector3.up * 0.2f, d * 3 + Vector3.up * Random.Range(1f, 2.6f), Random.Range(1f, 1.9f), Random.Range(0.3f, 0.6f), new Color(color.r, color.g, color.b, 0.18f));
+                Emit(_sparks, p + Vector3.up * 0.2f, d * 3 + Vector3.up * Random.Range(4f, 11f), 0.15f, Random.Range(0.25f, 0.5f), color);
+            }
+            Light(center + Vector3.up, color, 26);
+        }
+
+        /// <summary>플레이어 마법이 터질 때.</summary>
+        public void Blast(Vector3 center, float radius, Color color)
+        {
+            Ring(center, radius * 2.4f, 0.4f, color);
+            Ring(center, radius * 1.5f, 0.28f, Color.white * 0.8f);
+            Glow(center, radius * 2.6f, 0.32f, new Color(color.r, color.g, color.b, 0.5f));
+            Emit(_glow, center + Vector3.up * 0.8f, Vector3.zero, Mathf.Min(3, radius * 1.2f), 0.12f, new Color(color.r, color.g, color.b, 0.6f));
+            int count = Mathf.Clamp(Mathf.RoundToInt(radius * 11), 14, 48);
+            for (int i = 0; i < count; i++)
+            {
+                float a = Random.value * Mathf.PI * 2;
+                var d = new Vector3(Mathf.Cos(a), Random.Range(0.15f, 1.1f), Mathf.Sin(a));
+                Emit(_sparks, center + Vector3.up * 0.3f + d * 0.4f, d * Random.Range(5f, 9f + radius * 3), Random.Range(0.11f, 0.24f), Random.Range(0.25f, 0.6f), Color.Lerp(color, Color.white, Random.value * 0.4f));
+            }
+            Light(center + Vector3.up * 1.5f, color, 14 + radius * 4);
+        }
+
+        /// <summary>바닥에 눕힌 빛.</summary>
+        public void Glow(Vector3 center, float size, float life, Color color) => Emit(_pools, center + Vector3.up * 0.14f, Vector3.zero, size, life, color);
+
+        /// <summary>가운데로 휘말려 드는 빛.</summary>
+        public void Swirl(Vector3 center, float radius, Color color)
+        {
+            float a = Random.value * Mathf.PI * 2;
+            var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
+            float r = radius * Random.Range(0.6f, 1f);
+            Vector3 speed = (-d * 1.5f + Vector3.Cross(Vector3.up, d) * 1.2f).normalized * (r / 0.3f);
+            Emit(_sparks, center + d * r, speed, 0.16f, 0.3f, color);
         }
 
         private static void Copy(Transform source, Ghost ghost, int index)
@@ -379,9 +512,23 @@ namespace Dawn
             {
                 if (!ghost.Object.activeSelf) continue;
                 ghost.Time += dt;
-                float t = ghost.Time / GhostLife;
+                float t = ghost.Time / ghost.Life;
                 if (t >= 1) ghost.Object.SetActive(false);
                 else ghost.Material.SetColor(ColorId, ghost.Color * ((1 - t) * (1 - t)));
+            }
+            foreach (Streak streak in _streaks)
+            {
+                if (!streak.Line.enabled) continue;
+                streak.Time += dt;
+                float t = streak.Time / streak.Life;
+                if (t >= 1)
+                {
+                    streak.Line.enabled = false;
+                    continue;
+                }
+                streak.Line.widthMultiplier = streak.Width * (1 - t * 0.6f);
+                Color color = streak.Color * (1 - t);
+                streak.Line.startColor = streak.Line.endColor = color;
             }
             _lightPower = Mathf.Lerp(_lightPower, 0, 1 - Mathf.Exp(-14 * raw));
             _light.enabled = _lightPower > 0.2f;

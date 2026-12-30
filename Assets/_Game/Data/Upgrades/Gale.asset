@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3aaa340c2eaefad4a9eac6f7cb151d9a, type: 3}
+  m_Name: Gale
+  m_EditorClassIdentifier: Dawn.Runtime::Dawn.UpgradeDefinition
+  kind: 8
+  slot: 2
+  title: "\uCE7C\uBC14\uB78C"
+  description: "\uD68C\uD53C\uB85C \uC2A4\uCE5C \uC801\uC744 \uBCA0\uACE0\n\uD68C\uD53C \uD69F\uC218\uAC00 \uB298\uC5B4\uB09C\uB2E4"
+  color: {r: 0.49803922, g: 0.9372549, b: 0.76862746, a: 1}
+  levels:
+  - count: 1
+    damage: 30
+    radius: 1.3
+    seconds: 0
+    cooldown: 0
+  - count: 2
+    damage: 40
+    radius: 1.6
+    seconds: 0
+    cooldown: 0
+  - count: 3
+    damage: 55
+    radius: 2
+    seconds: 0
+    cooldown: 0
+  - count: 4
+    damage: 72
+    radius: 2.4
+    seconds: 0
+    cooldown: 0
+  countName: "\uCD94\uAC00 \uD68C\uD53C"
+  countUnit: "\uBC88"
+  damageName: "\uD53C\uD574"
+  radiusName: "\uBC94\uC704"
+  secondsName: 
+  cooldownName: "\uC7AC\uC0AC\uC6A9"
+  needsA: 0
+  needsB: 0
+  needsLevel: 0
