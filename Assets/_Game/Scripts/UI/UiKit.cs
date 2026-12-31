@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Dawn
 {
-    /// <summary>UI 부품. 그림은 거리 함수로 그려서 이미지 파일이 필요 없다.</summary>
+    /// <summary>UI 부품. 축복 그림과 공통 장식을 캐시한다.</summary>
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class UiKit
     {
@@ -14,6 +14,19 @@ namespace Dawn
         public static readonly Color Danger = new Color(1, 0.36f, 0.3f);
 
         private static Font _font;
+        private static Font _display;
+        private static Texture2D _sheet;
+        private static Texture2D _sheetTwo;
+        private static Sprite _portrait;
+        private static Sprite _star;
+        private static Sprite _facet;
+
+        public static Font Display => _display != null ? _display : _display = Font.CreateDynamicFontFromOSFont(new[] { "Batang", "바탕", "Malgun Gothic", "맑은 고딕" }, 64);
+        public static Sprite Star => _star != null ? _star : _star = Draw(80, p =>
+            Edge(1 - Mathf.Sqrt(Mathf.Abs(p.x)) - Mathf.Sqrt(Mathf.Abs(p.y)), 80));
+        public static Sprite Facet => _facet != null ? _facet : _facet = Draw(128, p =>
+            Edge(1 - Mathf.Abs(p.x) - 0.16f * Mathf.Abs(p.y), 128) * (p.y > 0.55f ? 1 : p.y > -0.55f ? 0.96f : 0.88f));
+        public static Sprite Portrait => _portrait != null ? _portrait : _portrait = Tile(15);
         private static Sprite _soft;
         private static Sprite _diamond;
         private static Sprite _fade;
@@ -42,73 +55,56 @@ namespace Dawn
 
         public static Sprite Icon(UpgradeKind kind)
         {
-            if (!_icons.TryGetValue(kind, out Sprite icon) || icon == null) _icons[kind] = icon = DrawIcon(kind);
+            if (!_icons.TryGetValue(kind, out Sprite icon) || icon == null) _icons[kind] = icon = kind < UpgradeKind.Ray ? Tile((int)kind) : SecondTile(kind);
             return icon;
         }
 
-        private static Sprite DrawIcon(UpgradeKind kind)
+        // Sigils2 holds the 16 kinds from Ray on, in UpgradeKind order. Until that picture exists, draw a stand-in.
+        private static Sprite SecondTile(UpgradeKind kind)
         {
-            const int size = 160;
-            float Segment(Vector2 p, float ax, float ay, float bx, float by)
+            if (_sheetTwo == null) _sheetTwo = Resources.Load<Texture2D>("DawnArt/Sigils2");
+            if (_sheetTwo == null) return SigilPainter.Paint(kind, Game.Config.Upgrade(kind).color);
+            int index = kind - UpgradeKind.Ray, side = _sheetTwo.width / 4;
+            return Sprite.Create(_sheetTwo, new Rect(index % 4 * side + 2, (3 - index / 4) * _sheetTwo.height / 4 + 2, side - 4, side - 4), Vector2.one / 2, 100, 0, SpriteMeshType.FullRect);
+        }
+
+        // Sigils is ordered by UpgradeKind, with the warden in the last cell.
+        private static Sprite Tile(int index)
+        {
+            if (_sheet == null) _sheet = Resources.Load<Texture2D>("DawnArt/Sigils");
+            int side = _sheet.width / 4;
+            int row = index / 4;
+            int y = Mathf.RoundToInt((3 - row) * _sheet.height / 4f + (row >= 2 ? 0.05f * side : 0));
+            var area = new Rect(Mathf.RoundToInt(index % 4 * _sheet.width / 4f) + 2, y + 2, side - 4, side - 4);
+            return Sprite.Create(_sheet, area, Vector2.one / 2, 100, 0, SpriteMeshType.FullRect);
+        }
+
+        public static void Painting(Transform parent, string asset, Vector2 anchor, Vector2 at, float width = 0)
+        {
+            var texture = Resources.Load<Texture2D>("DawnArt/" + asset);
+            float aspect = (float)texture.width / texture.height;
+            var mid = Vector2.one / 2;
+            var rect = Rect(asset, parent, anchor, mid, at, new Vector2(width, width / aspect));
+            var art = rect.gameObject.AddComponent<RawImage>();
+            art.raycastTarget = false;
+            art.texture = texture;
+            if (width > 0) return;
+            var fit = rect.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectRatio = aspect;
+            fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+        }
+
+        public static void Flourish(Transform parent, Vector2 anchor, Vector2 at, float width, Color color)
+        {
+            Vector2 mid = Vector2.one / 2;
+            Image("Star", parent, anchor, mid, at, new Vector2(23, 30), color, Star);
+            for (int sign = -1; sign <= 1; sign += 2)
             {
-                Vector2 pa = p - new Vector2(ax, ay), ba = new Vector2(bx - ax, by - ay);
-                return (pa - ba * Mathf.Clamp01(Vector2.Dot(pa, ba) / Vector2.Dot(ba, ba))).magnitude;
+                Image("Bead", parent, anchor, mid, at + Vector2.right * (sign * 17), new Vector2(7, 7), color, Diamond);
+                var line = Image("Filament", parent, anchor, mid, at + Vector2.right * (sign * (width / 4 + 13)),
+                    new Vector2(width / 2 - 26, 2), color, Fade);
+                line.rectTransform.localScale = new Vector3(sign, 1, 1);
             }
-            float Dot(Vector2 p, float x, float y, float r) => r - (p - new Vector2(x, y)).magnitude;
-            float Ring(Vector2 p, float r, float w) => w - Mathf.Abs(p.magnitude - r);
-            Vector2 Turn(Vector2 p, float degrees)
-            {
-                float c = Mathf.Cos(degrees * Mathf.Deg2Rad), s = Mathf.Sin(degrees * Mathf.Deg2Rad);
-                return new Vector2(p.x * c - p.y * s, p.x * s + p.y * c);
-            }
-            // 물방울을 뒤집은 불꽃 모양
-            float Flame(Vector2 p, float x, float y, float r)
-            {
-                p -= new Vector2(x, y);
-                return Mathf.Max(r - p.magnitude, p.y > 0 ? r * 0.98f * (1 - p.y / (r * 2.5f)) - Mathf.Abs(p.x) : -1);
-            }
-            float Bolt(Vector2 p, float x, float s) => 0.085f * s - Mathf.Min(Mathf.Min(Segment(p, x + 0.2f * s, 0.8f * s, x - 0.16f * s, 0.06f * s), Segment(p, x - 0.16f * s, 0.06f * s, x + 0.16f * s, 0.06f * s)), Segment(p, x + 0.16f * s, 0.06f * s, x - 0.2f * s, -0.8f * s));
-            float Moon(Vector2 p) => Mathf.Min(0.72f - p.magnitude, (p - new Vector2(-0.3f, 0.16f)).magnitude - 0.62f);
-            float Sword(Vector2 p, float x, float s)
-            {
-                p = new Vector2(p.x - x, p.y) / s;
-                return s * Mathf.Max(0.11f - Mathf.Abs(p.x) - Mathf.Max(0, p.y - 0.5f) * 0.36f - (p.y < -0.35f || p.y > 0.82f ? 1 : 0), 0.055f - Segment(p, -0.26f, -0.38f, 0.26f, -0.38f), 0.05f - Segment(p, 0, -0.38f, 0, -0.72f));
-            }
-            float Flake(Vector2 p)
-            {
-                float best = -1;
-                for (int i = 0; i < 3; i++)
-                {
-                    Vector2 q = Turn(p, i * 60);
-                    q = new Vector2(Mathf.Abs(q.x), Mathf.Abs(q.y));
-                    best = Mathf.Max(best, 0.06f - Segment(q, 0, 0, 0, 0.8f), 0.05f - Segment(q, 0, 0.45f, 0.2f, 0.66f));
-                }
-                return best;
-            }
-            float Shape(Vector2 p)
-            {
-                switch (kind)
-                {
-                    case UpgradeKind.Meteor: return Mathf.Max(Dot(p, -0.28f, -0.3f, 0.38f), 0.07f - Segment(p, 0.05f, 0.15f, 0.62f, 0.72f), 0.055f - Segment(p, -0.2f, 0.25f, 0.2f, 0.65f), 0.055f - Segment(p, 0.24f, -0.18f, 0.66f, 0.24f));
-                    case UpgradeKind.Frost: return Flake(p);
-                    case UpgradeKind.Storm: return Mathf.Max(Bolt(p, -0.28f, 0.95f), Bolt(p, 0.34f, 0.7f));
-                    case UpgradeKind.Vortex:
-                        float turn = Mathf.Repeat(Mathf.Atan2(p.y, p.x) / (Mathf.PI * 2) - p.magnitude * 1.15f, 0.5f) - 0.25f;
-                        return Mathf.Max(Dot(p, 0, 0, 0.17f), p.magnitude < 0.82f ? 0.07f - Mathf.Abs(turn) * p.magnitude * 1.9f : -1);
-                    case UpgradeKind.Crescent: return Moon(p);
-                    case UpgradeKind.Thunder: return Mathf.Max(Bolt(p, 0, 0.95f), Mathf.Min(0.05f - Segment(p, -0.55f, -0.82f, 0.45f, -0.82f), 1));
-                    case UpgradeKind.Ember: return Mathf.Min(Flame(p, 0, -0.22f, 0.46f), -Flame(p, 0.04f, -0.36f, 0.2f));
-                    case UpgradeKind.Afterimage: return Mathf.Max(Mathf.Max(Dot(p, 0.3f, 0.42f, 0.2f), 0.2f - Segment(p, 0.3f, -0.05f, 0.3f, -0.5f)), 0.045f - Mathf.Abs(Mathf.Max(Dot(p, -0.3f, 0.42f, 0.2f), 0.2f - Segment(p, -0.3f, -0.05f, -0.3f, -0.5f))));
-                    case UpgradeKind.Gale: return Mathf.Max(0.06f - Segment(p, -0.7f, 0.36f, 0.3f, 0.36f), 0.06f - Segment(p, -0.45f, 0, 0.7f, 0), 0.06f - Segment(p, -0.7f, -0.36f, 0.15f, -0.36f), 0.06f - Segment(p, 0.7f, 0, 0.42f, 0.24f), 0.06f - Segment(p, 0.7f, 0, 0.42f, -0.24f));
-                    case UpgradeKind.Orbit: return Mathf.Max(Ring(p, 0.6f, 0.03f), Dot(p, 0, 0, 0.17f), Mathf.Max(Dot(p, 0, 0.6f, 0.2f), Dot(p, -0.52f, -0.3f, 0.2f), Dot(p, 0.52f, -0.3f, 0.2f)));
-                    case UpgradeKind.Swords: return Mathf.Max(Sword(p, 0, 1), Sword(p + new Vector2(0, 0.1f), -0.52f, 0.72f), Sword(p + new Vector2(0, 0.1f), 0.52f, 0.72f));
-                    case UpgradeKind.Shield: return 0.06f - Mathf.Abs(Mathf.Min(0.62f - Mathf.Abs(p.x), 0.66f - p.y, p.y < 0 ? 0.62f * (1 + p.y / 0.8f) - Mathf.Abs(p.x) : 1));
-                    case UpgradeKind.Inferno: return Mathf.Max(Flame(p, 0, -0.1f, 0.3f), Flame(p, -0.48f, -0.24f, 0.2f), Flame(p, 0.48f, -0.24f, 0.2f), 0.055f - Segment(p, -0.76f, -0.64f, 0.76f, -0.64f));
-                    case UpgradeKind.Shatter: return Mathf.Max(Mathf.Min(Flake(p), Mathf.Abs(p.x - p.y) - 0.13f), 0.035f - Segment(p, -0.7f, -0.7f, 0.7f, 0.7f));
-                    default: return Mathf.Max(Sword(p, -0.2f, 1), Bolt(p, 0.42f, 0.62f));
-                }
-            }
-            return Draw(size, p => Edge(Shape(p), size));
         }
 
         public static RectTransform Rect(string name, Transform parent, Vector2 anchor, Vector2 pivot, Vector2 position, Vector2 size)
@@ -141,7 +137,7 @@ namespace Dawn
         public static Text Label(string name, Transform parent, Vector2 anchor, Vector2 pivot, Vector2 position, Vector2 size, int fontSize, Color color, TextAnchor align, bool bold = false, string value = "")
         {
             Text text = Rect(name, parent, anchor, pivot, position, size).gameObject.AddComponent<Text>();
-            text.font = Font;
+            text.font = fontSize >= 30 && (name == "Heading" || name == "Title" || name == "Label" || name == "Line2") ? Display : Font;
             text.fontSize = fontSize;
             text.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
             text.color = color;

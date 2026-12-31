@@ -9,7 +9,7 @@ namespace Dawn
         public UpgradeKind startingSpell = UpgradeKind.Meteor;
         [Min(1), Tooltip("커서 쪽으로 마법이 닿는 최대 거리")] public float castRange = 9;
         [Min(0.02f), Tooltip("시전 동작 (초)")] public float castTime = 0.2f;
-        [Min(0), Tooltip("마법 하나를 쓴 뒤 다음 마법까지 (초)")] public float spellGap = 0.35f;
+        [Range(1, 3), Tooltip("가질 수 있는 마법 수. 얻은 순서대로 Q, E, R")] public int maxSpells = 3;
 
         [Header("유성")]
         [Min(0.1f)] public float meteorFall = 0.5f;
@@ -26,6 +26,11 @@ namespace Dawn
         [Min(0), Tooltip("끌어당기는 속도 (m/s)")] public float vortexPull = 8;
         [Min(0)] public float vortexKnockback = 15;
 
+        [Header("새벽 광선")]
+        [Min(1)] public float rayLength = 15;
+        [Min(0.02f), Tooltip("피해가 들어가는 간격 (초)")] public float rayTick = 0.12f;
+        [Min(1), Tooltip("커서를 따라 도는 속도 (도/초)")] public float rayTurn = 150;
+
         [Header("초승달")]
         [Min(1)] public float crescentSpeed = 21;
         [Min(1)] public float crescentReach = 12;
@@ -40,6 +45,43 @@ namespace Dawn
         [Min(0.05f)] public float afterimageDelay = 0.3f;
         [Min(0)] public float afterimageGap = 0.14f;
         [Min(0)] public float afterimageKnockback = 9;
+
+        [Header("회오리 검")]
+        [Min(0.02f), Tooltip("한 바퀴 도는 간격 (초)")] public float whirlGap = 0.17f;
+        [Min(0)] public float whirlKnockback = 3;
+
+        [Header("별의 낙인")]
+        [Min(0)] public float markDelay = 0.12f;
+        [Min(0)] public float markKnockback = 6;
+
+        [Header("스스로 날아가는 빛")]
+        [Min(1)] public float boltSpeed = 24;
+        [Min(1), Tooltip("적 쪽으로 꺾는 속도 (도/초)")] public float boltTurn = 620;
+        [Min(1)] public float boltRange = 15;
+        [Min(0.1f)] public float boltLife = 1.5f;
+        [Min(0)] public float boltKnockback = 3;
+        [Min(1), Tooltip("한 번에 되받아치는 최대 수")] public int reflectLimit = 16;
+
+        [Header("두 번째 새벽")]
+        [Min(0.1f), Tooltip("새벽빛이 다시 터지기까지 (초)")] public float echoDelay = 0.6f;
+
+        [Header("한낮")]
+        [Min(0.1f), Tooltip("칼날 크기 (m)")] public float noonBlade = 1.2f;
+
+        [Header("땅에 뜬 해")]
+        [Min(0), Tooltip("끌어당기는 속도 (m/s)")] public float sunPull = 2.5f;
+
+        [Header("꺼지지 않는 불씨")]
+        [Min(0), Tooltip("되살아난 뒤 무적 (초)")] public float phoenixGuard = 2.4f;
+        [Min(0)] public float phoenixKnockback = 20;
+
+        [Header("겹친 주문")]
+        [Min(0.05f), Tooltip("한 번 더 나가기까지 (초)")] public float overcastDelay = 0.5f;
+
+        [Header("변덕쟁이 별")]
+        [Min(1)] public float whimRange = 12;
+        [Min(0), Tooltip("얼리는 시간 (초)")] public float whimFreeze = 1.6f;
+        [Min(0.1f)] public float whimBlast = 2.2f;
 
         [Header("맴도는 불꽃")]
         [Min(1), Tooltip("도/초")] public float orbitSpeed = 190;

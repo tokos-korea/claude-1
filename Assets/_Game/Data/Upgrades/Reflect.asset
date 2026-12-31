@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3aaa340c2eaefad4a9eac6f7cb151d9a, type: 3}
+  m_Name: Reflect
+  m_EditorClassIdentifier: Dawn.Runtime::Dawn.UpgradeDefinition
+  kind: 18
+  slot: 1
+  title: "\uB418\uBC1B\uC544\uCE58\uAE30"
+  description: "\uBCA4 \uD0C4\uC774 \uBE5B\uC774 \uB418\uC5B4\n\uC801\uC5D0\uAC8C \uB0A0\uC544\uAC04\uB2E4"
+  color: {r: 1, g: 0.84705883, b: 0.4509804, a: 1}
+  levels:
+  - count: 1
+    damage: 34
+    radius: 0
+    seconds: 0
+    cooldown: 0
+    percent: 0
+  - count: 2
+    damage: 38
+    radius: 0
+    seconds: 0
+    cooldown: 0
+    percent: 0
+  - count: 3
+    damage: 44
+    radius: 0
+    seconds: 0
+    cooldown: 0
+    percent: 0
+  - count: 4
+    damage: 54
+    radius: 0
+    seconds: 0
+    cooldown: 0
+    percent: 0
+  countName: "\uD0C4 \uD558\uB098\uB2F9 \uBE5B"
+  countUnit: "\uAC1C"
+  damageName: "\uD53C\uD574"
+  radiusName: 
+  secondsName: 
+  cooldownName: "\uC7AC\uC0AC\uC6A9"
+  percentName: 
+  needsA: 0
+  needsB: 0
+  needsLevel: 0

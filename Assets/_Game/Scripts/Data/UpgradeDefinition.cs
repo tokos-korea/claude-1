@@ -19,6 +19,7 @@ namespace Dawn
         public string radiusName = "범위";
         public string secondsName;
         public string cooldownName = "재사용";
+        public string percentName;
 
         [Header("합체 조건")]
         public UpgradeKind needsA;

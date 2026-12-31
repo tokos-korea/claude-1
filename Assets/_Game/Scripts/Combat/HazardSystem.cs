@@ -3,7 +3,8 @@ using UnityEngine;
 
 namespace Dawn
 {
-    public enum HazardStyle { Slam, Beam, Ring }
+    /// <summary>Sweep, Tile, Curtain, Flood는 한꺼번에 많이 터져서 소리와 흔들림을 줄인 것.</summary>
+    public enum HazardStyle { Slam, Beam, Ring, Sweep, Tile, Curtain, Flood }
 
     /// <summary>예고가 다 차면 터지는 공격. 때린 적이 다른 행동을 하는 동안에도 스스로 이어진다.</summary>
     public sealed class HazardSystem
@@ -52,6 +53,27 @@ namespace Dawn
                     Game.Fx.Wave(shape.Origin, shape.Inner, shape.Radius, item.Color);
                     Game.Audio.Play(Sfx.Slam, 0.6f, 0.15f);
                     Game.Camera.Shake(0.3f);
+                    break;
+                case HazardStyle.Sweep:
+                    Game.Fx.Beam(shape.Origin, shape.Direction, shape.Length, shape.Radius * 1.6f, item.Color);
+                    Game.Audio.Play(Sfx.Shoot, 0.25f, 0.12f);
+                    Game.Camera.Shake(0.06f);
+                    break;
+                case HazardStyle.Tile:
+                    Game.Fx.Ring(shape.Origin, shape.Radius * 2.4f, 0.36f, item.Color);
+                    Game.Fx.Sparkle(shape.Origin + Vector3.up * 0.3f, item.Color, 5);
+                    break;
+                case HazardStyle.Curtain:
+                    Vector3 side = Vector3.Cross(Vector3.up, shape.Direction);
+                    for (int i = -1; i <= 1; i++) Game.Fx.Beam(shape.Origin + side * (shape.Radius * 0.66f * i), shape.Direction, shape.Length, Mathf.Min(1.6f, shape.Radius * 0.6f), item.Color);
+                    Game.Audio.Play(Sfx.Shoot, 0.9f, 0.08f);
+                    Game.Camera.Shake(0.3f);
+                    break;
+                case HazardStyle.Flood:
+                    Game.Fx.Wave(shape.Origin, shape.Inner, Game.Arena.Radius, item.Color);
+                    Game.Screen.Pulse(0.6f);
+                    Game.Audio.Play(Sfx.Slam, 1, 0.05f);
+                    Game.Camera.Shake(0.45f);
                     break;
                 default:
                     Game.Fx.Slam(shape.Origin, shape.Radius, item.Color);

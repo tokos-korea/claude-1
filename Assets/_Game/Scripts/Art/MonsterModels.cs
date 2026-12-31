@@ -10,7 +10,7 @@ namespace Dawn
         internal static CharacterModel Bomber(EnemyDefinition definition, Transform parent, Material source)
         {
             var model = new CharacterModel("Bomber", parent, source, definition.rim) { Height = 1 };
-            Color shell = Rgb("#4A2B26"), dark = Rgb("#1E1212"), hot = Rgb("#FF9A45", 1.4f);
+            Color shell = Rgb("#702E25"), dark = Rgb("#1E1212"), hot = Rgb("#FF9A45", 1.4f);
             model.Body = model.Pivot("Body", model.Root, Vector3.up * 0.48f);
             var kit = new MeshKit(101);
             kit.Rock(new Vector3(0.38f, 0.38f, 0.38f), hot, 0.04f, 8);
@@ -24,6 +24,11 @@ namespace Dawn
             kit.At(new Vector3(0.15f, 0.08f, 0.44f)).Box(new Vector3(0.1f, 0.14f, 0.06f), Rgb("#FFF0C0", 1.6f));
             for (int side = -1; side <= 1; side += 2)
                 kit.At(new Vector3(side * 0.2f, -0.42f, 0.04f), new Vector3(20, 0, side * 14)).Crystal(0.09f, 0.1f, 0.24f, 4, dark);
+            kit.At(Vector3.up * 0.34f).Lathe(new[] { new Vector2(0.225f, -0.03f), new Vector2(0.19f, 0.09f),
+                new Vector2(0.13f, 0.15f) }, 8, dark, 0, Rgb("#DF9B58"));
+            for (int side = -1; side <= 1; side += 2)
+                kit.At(new Vector3(side * 0.34f, 0.1f, 0.06f), new Vector3(-32, 0, -side * 55))
+                    .Crystal(0.091f, 0.22f, 0.03f, 4, shell, hot);
             kit.Spawn("Shell", model.Body, model.Material);
             model.Head = model.Pivot("Fuse", model.Body, new Vector3(0, 0.42f, 0));
             kit = new MeshKit(102);
@@ -36,7 +41,7 @@ namespace Dawn
         internal static CharacterModel Raven(EnemyDefinition definition, Transform parent, Material source)
         {
             var model = new CharacterModel("Raven", parent, source, definition.rim) { Height = 1 };
-            Color feather = Rgb("#26304F"), dark = Rgb("#0F1424"), eye = Rgb("#FFD75A", 1.6f), edge = Rgb("#5D86D8", 0.35f);
+            Color feather = Rgb("#263866"), dark = Rgb("#0F1424"), eye = Rgb("#FFD75A", 1.6f), edge = Rgb("#5FB9EE", 0.35f);
             model.Body = model.Pivot("Body", model.Root, Vector3.up * 0.5f);
             var kit = new MeshKit(111);
             kit.At(Vector3.zero, new Vector3(90, 0, 0)).Crystal(0.24f, 0.62f, 0.72f, 6, feather, dark);
@@ -58,6 +63,10 @@ namespace Dawn
             kit.At(new Vector3(side * 0.36f, 0, 0.04f), new Vector3(0, side * 8, 0)).Box(new Vector3(0.75f, 0.07f, 0.2f), dark, 0.8f);
             for (int i = 0; i < 5; i++)
                 kit.At(new Vector3(side * (0.2f + i * 0.2f), 0, -0.05f), new Vector3(0, side * (-6 - i * 13) + 180, 0)).Blade(0.24f, 0.62f + i * 0.09f, 0.025f, feather, i > 2 ? edge : dark);
+            for (int i = 0; i < 4; i++)
+                kit.At(new Vector3(side * (0.14f + 0.18f * i), 0.052f, -0.04f),
+                    new Vector3(2, side * (-8 - i * 14) + 180, 0))
+                    .Blade(0.213f, 0.39f + 0.054f * i, 0.03f, Rgb("#394C83"), edge);
             kit.Spawn("Wing", wing, model.Material);
             return wing;
         }
@@ -66,7 +75,7 @@ namespace Dawn
         {
             bool small = definition.kind == EnemyKind.Splitling;
             var model = new CharacterModel(definition.kind.ToString(), parent, source, definition.rim) { Height = 1.35f };
-            Color jelly = Rgb("#2F6B4C", 0.1f), deep = Rgb("#12362B"), glow = Rgb("#9CFF7A", 1.3f);
+            Color jelly = Rgb("#299779", 0.1f), deep = Rgb("#0E3548"), glow = Rgb("#9CFF7A", 1.3f);
             model.Body = model.Pivot("Body", model.Root, Vector3.zero);
             var kit = new MeshKit(small ? 122 : 121);
             kit.Lathe(new[] { new Vector2(0.72f, 0.02f), new Vector2(0.8f, 0.22f), new Vector2(0.68f, 0.62f), new Vector2(0.42f, 0.98f), new Vector2(0.12f, 1.12f) }, 10, deep, 0.05f, jelly);
@@ -79,6 +88,12 @@ namespace Dawn
                 for (int i = 0; i < 4; i++) kit.At(new Vector3((i - 1.5f) * 0.24f, 0.98f - Mathf.Abs(i - 1.5f) * 0.12f, -0.14f), new Vector3(-24, 0, (1.5f - i) * 20)).Crystal(0.09f, 0.42f, 0.08f, 4, deep, glow);
             kit.At(new Vector3(-0.2f, 0.56f, 0.62f), new Vector3(-16, -14, 0)).Rock(new Vector3(0.1f, 0.14f, 0.06f), glow, 0, 7);
             kit.At(new Vector3(0.2f, 0.56f, 0.62f), new Vector3(-16, 14, 0)).Rock(new Vector3(0.1f, 0.14f, 0.06f), glow, 0, 7);
+            for (int i = 0; i < 5; i++)
+            {
+                float a = i * 72;
+                kit.At(Quaternion.Euler(0, a, 0) * new Vector3(0, 0.8f, 0.54f),
+                    new Vector3(38, a, 0)).Rock(new Vector3(0.105f, 0.05f, 0.06f), Rgb("#ACFFBF", 0.28f), 0, 5);
+            }
             kit.Spawn("Jelly", model.Body, model.Material);
             model.Head = model.Pivot("Core", model.Body, new Vector3(0, 0.55f, 0.1f));
             new MeshKit(123).Crystal(0.15f, 0.22f, 0.22f, 5, glow).Spawn("Core", model.Head, model.Material);
@@ -88,7 +103,7 @@ namespace Dawn
         internal static CharacterModel Guard(EnemyDefinition definition, Transform parent, Material source)
         {
             var model = new CharacterModel("Guard", parent, source, definition.rim) { Height = 1.9f };
-            Color plate = Rgb("#6B5A3C"), dark = Rgb("#241E1A"), glow = Rgb("#FFC75A", 1.1f);
+            Color plate = Rgb("#816039"), dark = Rgb("#241E1A"), glow = Rgb("#FFC75A", 1.1f);
             model.Body = model.Pivot("Body", model.Root, Vector3.up * 0.8f);
             var kit = new MeshKit(131);
             kit.Lathe(new[] { new Vector2(0.3f, -0.75f), new Vector2(0.4f, -0.4f), new Vector2(0.3f, -0.05f), new Vector2(0.5f, 0.36f), new Vector2(0.24f, 0.62f) }, 8, dark, 0.05f, plate);
@@ -100,6 +115,7 @@ namespace Dawn
             kit.At(new Vector3(0, 0.84f, 0.02f)).Rock(new Vector3(0.25f, 0.27f, 0.26f), plate, 0.05f, 7);
             kit.At(new Vector3(0, 0.84f, 0.25f)).Box(new Vector3(0.3f, 0.06f, 0.06f), glow);
             kit.At(new Vector3(0, 1.12f, -0.04f), new Vector3(-14, 0, 0)).Box(new Vector3(0.06f, 0.36f, 0.42f), dark, 0.5f);
+            kit.At(new Vector3(0, 1.11f, 0), new Vector3(0, 90, 0)).Torus(0.257f, 0.075f, 12, Rgb("#BA4B52"), 0, 180);
             kit.Spawn("Armor", model.Body, model.Material);
 
             // 방패는 멀리서도 알아보게 몸보다 크게 만든다.
@@ -111,6 +127,8 @@ namespace Dawn
             kit.At(new Vector3(0, 0.12f, 0.09f)).Box(new Vector3(1.1f, 0.12f, 0.05f), dark);
             kit.At(new Vector3(0, 0.12f, 0.12f), new Vector3(0, 0, 45)).Box(new Vector3(0.32f, 0.32f, 0.07f), glow, 0.8f);
             for (int side = -1; side <= 1; side += 2) kit.At(new Vector3(side * 0.6f, 0, 0.04f)).Box(new Vector3(0.05f, 1.3f, 0.1f), Rgb("#FFC75A", 0.5f));
+            kit.At(new Vector3(0, 0.12f, 0.15f)).Torus(0.329f, 0.034f, 12, Rgb("#F9C582", 0.08f));
+            kit.At(new Vector3(0, 0.673f, 0)).Box(new Vector3(1.32f, 0.084f, 0.23f), Rgb("#EEC278", 0.15f));
             kit.Spawn("Shield", model.LeftArm, model.Material);
             return model;
         }
@@ -118,7 +136,7 @@ namespace Dawn
         internal static CharacterModel Hexer(EnemyDefinition definition, Transform parent, Material source)
         {
             var model = new CharacterModel("Hexer", parent, source, definition.rim) { Height = 1.8f };
-            Color robe = Rgb("#4B2C63"), dark = Rgb("#1B0F28"), bone = Rgb("#D8CBB8"), glow = Rgb("#D07BFF", 1.4f);
+            Color robe = Rgb("#61358F"), dark = Rgb("#1B0F28"), bone = Rgb("#D8CBB8"), glow = Rgb("#D07BFF", 1.4f);
             model.Body = model.Pivot("Body", model.Root, Vector3.up * 0.62f);
             var kit = new MeshKit(141);
             kit.Lathe(new[] { new Vector2(0.1f, -0.55f), new Vector2(0.46f, -0.32f), new Vector2(0.3f, 0.12f), new Vector2(0.22f, 0.5f), new Vector2(0.34f, 0.66f), new Vector2(0.14f, 0.8f) }, 7, dark, 0.09f, robe);
@@ -128,6 +146,11 @@ namespace Dawn
             for (int side = -1; side <= 1; side += 2)
                 for (int i = 0; i < 3; i++)
                     kit.At(new Vector3(side * (0.18f + i * 0.13f), 1.1f + i * 0.13f, -0.04f), new Vector3(0, 0, side * (-48 + i * 22))).Crystal(0.05f, 0.26f, 0.06f, 4, bone, dark);
+            kit.At(new Vector3(0, 1.16f, 0), new Vector3(4, 0, -7))
+                .Lathe(new[] { new Vector2(0.48f, -0.04f), new Vector2(0.47f, 0), new Vector2(0.22f, 0.06f),
+                    new Vector2(0.09f, 0.33f), new Vector2(0.02f, 0.43f) }, 9, dark, 0, robe);
+            kit.At(new Vector3(0, 1.22f, 0), new Vector3(4, 0, -7))
+                .Lathe(new[] { new Vector2(0.25f, 0), new Vector2(0.214f, 0.05f) }, 9, Rgb("#EBB462"));
             kit.Spawn("Robe", model.Body, model.Material);
             model.LeftArm = Orb(model, -1, glow);
             model.RightArm = Orb(model, 1, glow);
@@ -149,7 +172,7 @@ namespace Dawn
         internal static CharacterModel Obelisk(EnemyDefinition definition, Transform parent, Material source)
         {
             var model = new CharacterModel("Obelisk", parent, source, definition.rim) { Height = 2.5f };
-            Color stone = Rgb("#3E3A4C"), dark = Rgb("#191622"), glow = Rgb("#FF6FB0", 1.3f);
+            Color stone = Rgb("#473861"), dark = Rgb("#191622"), glow = Rgb("#FF6FB0", 1.3f);
             model.Body = model.Pivot("Body", model.Root, Vector3.zero);
             var kit = new MeshKit(151);
             kit.At(new Vector3(0, 0.12f, 0)).Box(new Vector3(1.25f, 0.28f, 1.25f), dark, 0.85f);
@@ -159,6 +182,12 @@ namespace Dawn
                 Quaternion turn = Quaternion.Euler(0, i * 90, 0);
                 kit.At(turn * new Vector3(0, 0.95f, 0.34f), new Vector3(-4, i * 90, 0)).Box(new Vector3(0.09f, 1.15f, 0.05f), glow);
                 kit.At(turn * new Vector3(0.5f, 0.3f, 0.5f), new Vector3(10, i * 90 + 45, 0)).Crystal(0.13f, 0.62f, 0.1f, 4, dark, stone);
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                float angle = i * 90 + 45;
+                kit.At(Quaternion.Euler(0, angle, 0) * new Vector3(0, 1.55f, 0.42f), new Vector3(22, angle, 0))
+                    .Crystal(0.14f, 0.72f, 0.46f, 4, stone, Rgb("#A85C89"));
             }
             kit.Spawn("Stone", model.Body, model.Material);
             model.Head = model.Pivot("Eye", model.Root, new Vector3(0, 2.25f, 0));
@@ -187,6 +216,14 @@ namespace Dawn
             }
             kit.At(new Vector3(0, 1.32f, 0.74f), new Vector3(0, 45, 0)).Crystal(0.24f, 0.4f, 0.4f, 4, core);
             for (int i = 0; i < 4; i++) kit.At(new Vector3((i - 1.5f) * 0.36f, 1.36f + (i % 2) * 0.24f, 0.68f), new Vector3(0, 0, (i - 1.5f) * -34)).Box(new Vector3(0.05f, 0.42f, 0.08f), core);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var shoulder = new Vector3(side * 0.83f, 1.65f, 0);
+                kit.At(shoulder, new Vector3(0, 0, -18 * side))
+                    .Lathe(new[] { new Vector2(0.45f, -0.21f), new Vector2(0.52f, -0.05f), new Vector2(0.38f, 0.26f) }, 8, dark, 0, stone);
+                kit.At(shoulder + Vector3.up * 0.2f, new Vector3(-19, 0, side * -29))
+                    .Crystal(0.22f, 0.57f, 0.13f, 5, stone, glass);
+            }
             kit.Spawn("Torso", model.Body, model.Material);
 
             model.Head = model.Pivot("Head", model.Body, new Vector3(0, 2.1f, 0.3f));
@@ -248,6 +285,13 @@ namespace Dawn
             kit.At(new Vector3(-0.15f, 0.3f, 0.41f), new Vector3(-14, 0, -12)).Box(new Vector3(0.08f, 0.24f, 0.06f), glow);
             kit.At(new Vector3(0.15f, 0.3f, 0.41f), new Vector3(-14, 0, 12)).Box(new Vector3(0.08f, 0.24f, 0.06f), glow);
             kit.At(new Vector3(0, 0.98f, 0)).Torus(0.15f, 0.045f, 10, bronze);
+            kit.At(new Vector3(0, 0.34f, 0)).Torus(0.195f, 0.042f, 16, bronze);
+            for (int i = 0; i < 8; i++)
+            {
+                float a = i * 45;
+                kit.At(Quaternion.Euler(0, a, 0) * new Vector3(0, -0.18f, 0.415f), new Vector3(0, a, 0))
+                    .Crystal(0.058f, 0.18f, 0.16f, 4, bronze, glow);
+            }
             kit.Spawn("Bell", model.Head, model.Material);
 
             model.Halo = model.Pivot("Halo", model.Body, new Vector3(0, 2.2f, -0.45f));

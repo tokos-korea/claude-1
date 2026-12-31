@@ -17,6 +17,7 @@ namespace Dawn
             }
         }
 
+        private static readonly int FloorId = Shader.PropertyToID("_DawnFloorRadius");
         private readonly List<Obstacle> _obstacles = new List<Obstacle>();
 
         public float Radius { get; private set; } = 14;
@@ -25,6 +26,7 @@ namespace Dawn
         public void Reset(float radius)
         {
             Radius = radius;
+            Shader.SetGlobalFloat(FloorId, radius);
             _obstacles.Clear();
         }
 

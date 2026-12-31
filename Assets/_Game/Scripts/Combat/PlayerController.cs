@@ -25,6 +25,8 @@ namespace Dawn
         private float _attackBuffer;
         private float _dashBuffer;
         private float _magicBuffer;
+        private int _magicSlot;
+        private float _swingTime = 0.1f;
         private float _hurtGuard;
         private Vector3 _dashFrom;
         private float _dashEnergy;
@@ -48,8 +50,9 @@ namespace Dawn
         /// <summary>방금 맞아서 잠깐 무적인 상태.</summary>
         public bool HurtGuarded => _hurtGuard > 0;
         public bool Alive => !Health.Dead;
-        public float BurstRatio => _burst / _stats.burstMax;
-        public bool BurstReady => _burst >= _stats.burstMax;
+        private float BurstMax => _stats.burstMax * (1 + (Game.Run.Current(UpgradeKind.Echo)?.percent ?? 0) / 100);
+        public float BurstRatio => Mathf.Clamp01(_burst / BurstMax);
+        public bool BurstReady => _burst >= BurstMax;
         public int MaxDashes => _stats.dashCharges + (Game.Run.Current(UpgradeKind.Gale)?.count ?? 0);
         public float DashEnergy => _dashEnergy;
         /// <summary>연출 중에는 입력을 받지 않는다.</summary>
@@ -99,16 +102,13 @@ namespace Dawn
             Health.Refill();
         }
 
-        public void CollectOrb()
-        {
-            GainBurst(_stats.burstPerOrb);
-            Game.Audio.Play(Sfx.Orb, 0.5f, 0.12f);
-        }
+        /// <summary>적을 쓰러뜨리면 새벽빛 게이지가 바로 찬다.</summary>
+        public void GainLight(int light) => GainBurst(light * _stats.burstPerLight);
 
         private void GainBurst(float amount)
         {
             bool before = BurstReady;
-            _burst = Mathf.Min(_stats.burstMax, _burst + amount);
+            _burst = Mathf.Min(BurstMax, _burst + amount);
             if (before || !BurstReady) return;
             Game.Audio.Play(Sfx.Ready);
             Game.Fx.Ring(Position, 5, 0.5f, Gold);
@@ -134,10 +134,15 @@ namespace Dawn
                 move = new Vector3(input.Move.x, 0, input.Move.y);
                 if (input.AttackPressed) _attackBuffer = _stats.inputBuffer;
                 if (input.DashPressed) _dashBuffer = _stats.inputBuffer;
-                if (input.MagicPressed) _magicBuffer = _stats.inputBuffer;
+                if (input.MagicPressed >= 0)
+                {
+                    _magicBuffer = _stats.inputBuffer;
+                    _magicSlot = input.MagicPressed;
+                    if (Game.Magic.SpellAt(_magicSlot)?.Ready != true) Game.Ui.Hud.OnSpellDenied(_magicSlot);
+                }
                 attack = input.AttackHeld || _attackBuffer > 0;
                 bool busy = _action == Action.Dash || _action == Action.BurstCharge;
-                if (_dashBuffer > 0 && _dashEnergy >= 1 && !busy) StartDash(move);
+                if (_dashBuffer > 0 && (_dashEnergy >= 1 || Game.Magic.Noon.Active) && !busy) StartDash(move);
                 else if (input.BurstPressed && BurstReady && !busy) StartBurst();
                 else if (_magicBuffer > 0 && !busy && _action != Action.Swing) StartCast();
             }
@@ -156,11 +161,11 @@ namespace Dawn
                     break;
                 case Action.Swing:
                     control = 0;
-                    if (!_landed && _timer <= _stats.combo[_step].swing * (1 - _stats.combo[_step].hitAt)) Land();
+                    if (!_landed && _timer <= _swingTime * (1 - _stats.combo[_step].hitAt)) Land();
                     if (_timer <= 0)
                     {
                         _action = Action.Recover;
-                        _timer = _stats.combo[_step].recover;
+                        _timer = _stats.combo[_step].recover / Game.Magic.Noon.Speed;
                     }
                     break;
                 case Action.Recover:
@@ -217,7 +222,7 @@ namespace Dawn
             AttackStep step = _stats.combo[_step];
             Aim(move, step.range);
             _action = Action.Windup;
-            _timer = step.windup;
+            _timer = step.windup / Game.Magic.Noon.Speed;
         }
 
         private void Aim(Vector3 move, float range)
@@ -249,15 +254,15 @@ namespace Dawn
             AttackStep step = _stats.combo[_step];
             float range = step.range;
             _action = Action.Swing;
-            _timer = step.swing;
+            _timer = _swingTime = step.swing / Game.Magic.Noon.Speed;
             _velocity = Facing * step.lunge;
             _squash = step.heavy ? 0.3f : 0.16f;
 
-            Color color = step.heavy ? new Color(3.4f, 1.35f, 0.4f) : new Color(3, 1.35f, 0.45f);
+            Color color = Game.Magic.Noon.Active ? new Color(4.2f, 2.9f, 1.1f) : step.heavy ? new Color(3.4f, 1.35f, 0.4f) : new Color(3, 1.35f, 0.45f);
             Game.Fx.Swing(Position + Vector3.up * 0.85f, Facing, Mathf.Min(step.arc + 20, 359), range * 1.06f, _step % 2 == 1, step.heavy ? 0.36f : 0.27f, color, new Color(6, 4.4f, 2.4f), _step == 0 ? 7 : _step == 1 ? -9 : 0);
             Game.Audio.Play(step.heavy ? Sfx.SwingHeavy : Sfx.Swing, 0.8f, 0.09f);
             _landed = false;
-            if (step.heavy) Game.Magic.OnHeavySwing(Position, Facing);
+            Game.Magic.OnSwing(Position, Facing, step.heavy);
         }
 
         /// <summary>궤적이 적 위를 지나는 순간에 맞춰 판정한다. 그래야 타격 정지 화면에 칼이 닿아 보인다.</summary>
@@ -282,6 +287,7 @@ namespace Dawn
                 hits++;
             }
             int cut = Game.Projectiles.Cut(Position, Facing, range, step.arc);
+            if (cut > 0) Game.Magic.OnCut(cut);
             if (hits > 0) Game.Director.OnPlayerHit(step.heavy);
             if (hits + cut > 0)
             {
@@ -300,7 +306,7 @@ namespace Dawn
         private void StartDash(Vector3 move)
         {
             _dashBuffer = 0;
-            _dashEnergy -= 1;
+            if (!Game.Magic.Noon.Active) _dashEnergy -= 1;
             _dashFrom = Position;
             _dashDirection = move.sqrMagnitude > 0.05f ? move.normalized : Facing;
             Facing = _dashDirection;
@@ -342,7 +348,7 @@ namespace Dawn
                 Enemy near = MagicSystem.Nearest(aim, Game.Config.magic.castRange);
                 if (near != null) aim = near.Position;
             }
-            if (!Game.Magic.TryCast(aim)) return;
+            if (!Game.Magic.TryCast(_magicSlot, aim)) return;
             _magicBuffer = 0;
             Facing = CombatMath.FlatDirection(aim - Position, Facing);
             _action = Action.Cast;
@@ -385,6 +391,7 @@ namespace Dawn
                 if (!enemy.Targetable || to.magnitude > _stats.burstRadius + enemy.Radius) continue;
                 enemy.TakeHit(Hit.Spell(_stats.burstDamage, CombatMath.FlatDirection(to, Facing), _stats.burstKnockback, true));
             }
+            Game.Magic.OnBurst(Position);
         }
 
         /// <returns>공격이 닿아 사라져야 하면 true. 회피 중이면 false.</returns>
@@ -400,6 +407,13 @@ namespace Dawn
             if (Game.Magic.Shield.Absorb())
             {
                 _invulnerable = Game.Config.magic.shieldInvulnerable;
+                return true;
+            }
+
+            if (Health.Current <= 1 && Game.Magic.Phoenix.Rise())
+            {
+                Health.Heal(Game.Magic.Phoenix.Level.count - 1);
+                _hurtGuard = Game.Config.magic.phoenixGuard;
                 return true;
             }
 
@@ -437,6 +451,7 @@ namespace Dawn
             Game.Fx.Ring(Position, 6, 0.45f, new Color(0.6f, 0.9f, 1));
             Game.Audio.Play(Sfx.Perfect);
             Game.Ui.Numbers.Text(Position + Vector3.up * 2.2f, "완벽한 회피", new Color(0.7f, 0.93f, 1), 34);
+            Game.Magic.OnPerfectDodge();
         }
 
         public void ReviveAt(Vector3 position)
@@ -478,7 +493,7 @@ namespace Dawn
                 }
                 else
                 {
-                    float t = _action == Action.Swing ? CombatMath.EaseOut(1 - _timer / step.swing) : 1;
+                    float t = _action == Action.Swing ? CombatMath.EaseOut(1 - _timer / _swingTime) : 1;
                     _swingAngle = Mathf.Lerp(-side * half, side * half, t);
                     swingGoal = _swingAngle;
                     twistGoal = side * 30;

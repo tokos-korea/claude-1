@@ -20,7 +20,10 @@ namespace Dawn
         private readonly PropPool _pool;
 
         public SwordsAbility(GameConfig config, Transform root) : base(UpgradeKind.Swords) =>
-            _pool = new PropPool("LightSwords", new MeshKit(306) { Variation = 0 }.Blade(0.24f, 1.3f, 0.06f, new Color(1, 0.92f, 0.7f, 1), new Color(1, 0.8f, 0.45f, 1)).Build("LightSword"), config.toon, root);
+            _pool = new PropPool("LightSwords", new MeshKit(306) { Variation = 0 }
+                .Blade(0.24f, 1.3f, 0.06f, ModelFactory.Rgb("#FBE3AA", 0.25f), ModelFactory.Rgb("#FDA528", 0.55f))
+                .Box(new Vector3(0.42f, 0.075f, 0.074f), ModelFactory.Rgb("#C88532", 0.18f))
+                .At(Vector3.back * 0.11f).Box(new Vector3(0.061f, 0.061f, 0.22f), ModelFactory.Rgb("#B26232")).Build("LightSword"), config.toon, root);
 
         public override void Tick(float dt)
         {

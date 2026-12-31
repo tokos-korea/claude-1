@@ -91,5 +91,5 @@ MonoBehaviour:
     maxAlive: 10
     interval: 0.35
   checkpoint: 3
-  endsWithBoss: 0
-  boss: 13
+  endsWithBoss: 1
+  boss: 14

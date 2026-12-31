@@ -34,20 +34,28 @@ Shader "Dawn/Telegraph"
                 half _Aspect;
                 half _Inner;
             CBUFFER_END
+            // 섬보다 큰 예고가 허공에 뜨지 않게 자른다.
+            float _DawnFloorRadius;
 
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
-            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; };
+            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float2 floorXZ : TEXCOORD1; half2 size : TEXCOORD2; };
 
             Varyings Vert(Attributes v)
             {
                 Varyings o;
                 o.positionCS = TransformObjectToHClip(v.positionOS.xyz);
                 o.uv = v.uv;
+                o.floorXZ = TransformObjectToWorld(v.positionOS.xyz).xz;
+                float3 across = float3(UNITY_MATRIX_M._m00, UNITY_MATRIX_M._m10, UNITY_MATRIX_M._m20);
+                // 아주 큰 예고는 테두리가 두꺼워지지 않게 줄인다. x는 줄, y는 고리.
+                float halfWidth = length(across) * 0.5;
+                o.size = half2(min(1, 1.5 / max(halfWidth, 0.01)), min(1, 14 / max(halfWidth, 0.01)));
                 return o;
             }
 
             half4 Frag(Varyings i) : SV_Target
             {
+                clip(_DawnFloorRadius + 1 - length(i.floorXZ));
                 float2 p = i.uv * 2 - 1;
                 float a;
                 float rim;
@@ -65,7 +73,7 @@ Shader "Dawn/Telegraph"
                     float r = length(p);
                     float w = fwidth(r) * 1.5;
                     float inside = (1 - smoothstep(1 - w, 1, r)) * smoothstep(_Inner - w, _Inner, r);
-                    rim = max(smoothstep(0.95, 0.975, r), 1 - smoothstep(_Inner + 0.025, _Inner + 0.05, r)) * inside;
+                    rim = max(smoothstep(0.95, 0.975, r), 1 - smoothstep(_Inner + 0.025 * i.size.y, _Inner + 0.05 * i.size.y, r)) * inside;
                     float edge = lerp(_Inner, 1, _Fill);
                     float fill = 1 - smoothstep(edge - w, edge + w, r);
                     a = inside * 0.3 + fill * inside * 0.4 + rim;
@@ -74,7 +82,7 @@ Shader "Dawn/Telegraph"
                 {
                     float side = abs(p.x);
                     float edgeY = min(i.uv.y, 1 - i.uv.y) * _Aspect * 2;
-                    rim = max(smoothstep(0.86, 0.94, side), 1 - smoothstep(0.05, 0.13, edgeY));
+                    rim = max(smoothstep(1 - 0.14 * i.size.x, 1 - 0.06 * i.size.x, side), 1 - smoothstep(0.05, 0.13, edgeY));
                     float fill = step(i.uv.y, _Fill);
                     float chevron = step(0.72, frac(i.uv.y * _Aspect * 1.2 + side * 0.5 - _Time.y * 1.5));
                     a = 0.26 + fill * 0.4 + rim + chevron * 0.16;

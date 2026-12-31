@@ -31,7 +31,6 @@ namespace Dawn
                 case Sfx.HitHeavy: return new Synth(0.6f, seed: 3).Noise(0, 0.07, 11000, 2600, 1.3, 0.0005, 2).Tone(0, 0.5, 190, 34, 1.5, 0, 0.001, 2.2).Noise(0.005, 0.38, 1900, 170, 1).Tone(0, 0.13, 2500, 700, 0.25, 1).Finish(0.92f, 2.3).Data;
                 case Sfx.Dash: return new Synth(0.32f, seed: 4).Noise(0, 0.3, 3800, 500, 1, 0.012, 2.2, 220).Tone(0, 0.2, 440, 120, 0.12).Finish(0.42f).Data;
                 case Sfx.Hurt: return new Synth(0.5f, seed: 5).Noise(0, 0.12, 5000, 600, 1).Tone(0, 0.42, 260, 48, 1.2, 2, 0.001, 2).Tone(0, 0.3, 277, 50, 0.6, 2, 0.001, 2).Finish(0.8f, 1.8).Data;
-                case Sfx.Orb: return new Synth(0.22f).Tone(0, 0.2, 1175, 1180, 0.6).Tone(0.03, 0.18, 1760, 1765, 0.5).Finish(0.24f).Data;
                 case Sfx.Ready: return new Synth(1.1f).Bell(0, 1, 587, 0.7).Bell(0.09, 0.95, 880, 0.6).Bell(0.18, 0.9, 1175, 0.5).Finish(0.5f).Data;
                 case Sfx.Charge: return new Synth(0.6f, seed: 6).Tone(0, 0.58, 110, 880, 0.6, 2, 0.3, 0.3).Noise(0, 0.58, 300, 7000, 0.7, 0.4, 0.3).Finish(0.55f).Data;
                 case Sfx.Burst: return new Synth(1.8f, seed: 7).Noise(0, 0.1, 12000, 3000, 1.3, 0.0005, 2).Tone(0, 1.2, 150, 26, 1.8, 0, 0.001, 2).Noise(0.01, 1.4, 5200, 120, 1.2, 0.002, 2.4).Bell(0.02, 1.6, 294, 0.5).Finish(0.97f, 2).Data;

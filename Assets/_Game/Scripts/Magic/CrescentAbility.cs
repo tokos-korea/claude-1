@@ -11,7 +11,7 @@ namespace Dawn
             public readonly HashSet<Enemy> Hit = new HashSet<Enemy>();
             public Transform Item;
             public Vector3 Position, Direction;
-            public float Travel;
+            public float Travel, Radius, Damage;
         }
 
         private static readonly Color Gold = new Color(1, 0.8f, 0.42f);
@@ -35,13 +35,18 @@ namespace Dawn
         {
             int count = Level.count;
             for (int i = 0; i < count; i++)
-            {
-                Vector3 d = Quaternion.Euler(0, (i - (count - 1) * 0.5f) * Stats.crescentSpread, 0) * direction;
-                Transform item = _pool.Take();
-                item.localScale = Vector3.one * Level.radius;
-                _moons.Add(new Moon { Item = item, Position = origin + d * 0.8f, Direction = d });
-            }
+                Launch(origin, Quaternion.Euler(0, (i - (count - 1) * 0.5f) * Stats.crescentSpread, 0) * direction, Level.radius, Level.damage);
             Game.Audio.Play(Sfx.Crescent, 0.7f, 0.08f);
+        }
+
+        public override bool Running => _moons.Count > 0;
+
+        /// <summary>다른 능력이 같은 칼날을 날릴 때도 쓴다.</summary>
+        public void Launch(Vector3 origin, Vector3 direction, float radius, float damage)
+        {
+            Transform item = _pool.Take();
+            item.localScale = Vector3.one * radius;
+            _moons.Add(new Moon { Item = item, Position = origin + direction * 0.8f, Direction = direction, Radius = radius, Damage = damage });
         }
 
         public override void Tick(float dt)
@@ -53,7 +58,7 @@ namespace Dawn
                 moon.Position += moon.Direction * step;
                 moon.Travel += step;
                 moon.Item.SetPositionAndRotation(moon.Position + Vector3.up * 0.85f, Quaternion.LookRotation(moon.Direction));
-                Vector3 side = Vector3.Cross(Vector3.up, moon.Direction) * (Level.radius * 0.7f);
+                Vector3 side = Vector3.Cross(Vector3.up, moon.Direction) * (moon.Radius * 0.7f);
                 Game.Fx.Trail(moon.Position + side + Vector3.up * 0.85f, Gold * 0.6f, 0.5f, 0.16f);
                 Game.Fx.Trail(moon.Position - side + Vector3.up * 0.85f, Gold * 0.6f, 0.5f, 0.16f);
                 for (int k = Game.Enemies.Count - 1; k >= 0; k--)
@@ -61,9 +66,9 @@ namespace Dawn
                     if (k >= Game.Enemies.Count) continue;
                     Enemy enemy = Game.Enemies[k];
                     if (!enemy.Targetable || moon.Hit.Contains(enemy)) continue;
-                    if (CombatMath.Flat(enemy.Position - moon.Position).magnitude > Level.radius * 0.85f + enemy.Radius) continue;
+                    if (CombatMath.Flat(enemy.Position - moon.Position).magnitude > moon.Radius * 0.85f + enemy.Radius) continue;
                     moon.Hit.Add(enemy);
-                    enemy.TakeHit(Hit.Spell(Level.damage, moon.Direction, Stats.crescentKnockback));
+                    enemy.TakeHit(Hit.Spell(moon.Damage, moon.Direction, Stats.crescentKnockback));
                     Game.Audio.Play(Sfx.Hit, 0.5f, 0.15f);
                 }
                 if (moon.Travel < Stats.crescentReach) continue;

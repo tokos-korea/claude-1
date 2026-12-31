@@ -155,113 +155,163 @@ namespace Dawn
         {
             Enemy("Shade", EnemyKind.Shade, "그림자", e =>
             {
-                e.health = 58; e.moveSpeed = 4.8f; e.radius = 0.55f; e.modelScale = 1.18f; e.stagger = 0.28f; e.score = 100; e.orbs = 3;
+                e.health = 58; e.moveSpeed = 4.8f; e.radius = 0.55f; e.modelScale = 1.18f; e.stagger = 0.28f; e.score = 100; e.light = 3;
                 e.attackRange = 2.5f; e.windup = 0.52f; e.strike = 0.2f; e.recover = 0.5f; e.cooldown = 0.8f; e.attackRadius = 1.35f; e.dashSpeed = 13;
                 e.repeats = new[] { 1, 2, 3 }; e.repeatWindup = 0.48f; e.rim = new Color(1.5f, 0.5f, 1.25f);
             }),
             Enemy("Lancer", EnemyKind.Lancer, "창귀", e =>
             {
-                e.maxTogether = 4; e.health = 84; e.moveSpeed = 3.8f; e.radius = 0.55f; e.modelScale = 1.12f; e.stagger = 0.24f; e.knockbackResist = 0.2f; e.score = 180; e.orbs = 5;
+                e.maxTogether = 4; e.health = 84; e.moveSpeed = 3.8f; e.radius = 0.55f; e.modelScale = 1.12f; e.stagger = 0.24f; e.knockbackResist = 0.2f; e.score = 180; e.light = 5;
                 e.attackRange = 8; e.windup = 0.72f; e.strike = 0.34f; e.recover = 0.8f; e.cooldown = 1.3f; e.attackRadius = 0.85f; e.dashSpeed = 27;
                 e.repeats = new[] { 1, 2, 3 }; e.repeatWindup = 0.52f; e.rim = new Color(0.4f, 1.1f, 1.5f);
             }),
             Enemy("Watcher", EnemyKind.Watcher, "응시자", e =>
             {
-                e.maxTogether = 3; e.health = 62; e.moveSpeed = 3.2f; e.radius = 0.6f; e.modelScale = 1.15f; e.stagger = 0.35f; e.score = 160; e.orbs = 4;
+                e.maxTogether = 3; e.health = 62; e.moveSpeed = 3.2f; e.radius = 0.6f; e.modelScale = 1.15f; e.stagger = 0.35f; e.score = 160; e.light = 4;
                 e.attackRange = 10; e.windup = 0.7f; e.strike = 0.2f; e.recover = 0.6f; e.cooldown = 1.6f; e.attackRadius = 0.3f; e.projectileSpeed = 9;
                 e.repeats = new[] { 1, 1, 2 }; e.amounts = new[] { 3, 5, 5 }; e.repeatWindup = 0.5f; e.rim = new Color(1.4f, 0.55f, 1.2f);
             }),
             Enemy("Brute", EnemyKind.Brute, "바위거한", e =>
             {
-                e.maxTogether = 3; e.health = 270; e.moveSpeed = 2.7f; e.radius = 0.95f; e.modelScale = 1.05f; e.stagger = 0; e.knockbackResist = 0.82f; e.score = 450; e.orbs = 10;
+                e.maxTogether = 3; e.health = 270; e.moveSpeed = 2.7f; e.radius = 0.95f; e.modelScale = 1.05f; e.stagger = 0; e.knockbackResist = 0.82f; e.score = 450; e.light = 10;
                 e.attackRange = 4.1f; e.windup = 0.95f; e.strike = 0.2f; e.recover = 1; e.cooldown = 1.1f; e.attackRadius = 3;
                 e.amounts = new[] { 0, 3, 5 }; e.repeatWindup = 0.6f; e.rim = new Color(1.35f, 0.62f, 0.3f);
             }),
             Enemy("Bomber", EnemyKind.Bomber, "불씨벌레", e =>
             {
-                e.health = 34; e.moveSpeed = 6; e.radius = 0.42f; e.modelScale = 1.1f; e.stagger = 0.2f; e.score = 90; e.orbs = 2; e.spawnTime = 0.5f;
+                e.health = 34; e.moveSpeed = 6; e.radius = 0.42f; e.modelScale = 1.1f; e.stagger = 0.2f; e.score = 90; e.light = 2; e.spawnTime = 0.5f;
                 e.attackRange = 1.9f; e.windup = 0.85f; e.strike = 0.1f; e.recover = 0.1f; e.cooldown = 0.3f; e.attackRadius = 2.4f; e.blastDamage = 60; e.rim = new Color(1.7f, 0.8f, 0.3f);
             }),
             Enemy("Raven", EnemyKind.Raven, "밤까마귀", e =>
             {
-                e.maxTogether = 4; e.health = 40; e.moveSpeed = 6.4f; e.radius = 0.45f; e.modelScale = 1.15f; e.stagger = 0.3f; e.score = 140; e.orbs = 3; e.spawnTime = 0.5f;
+                e.maxTogether = 4; e.health = 40; e.moveSpeed = 6.4f; e.radius = 0.45f; e.modelScale = 1.15f; e.stagger = 0.3f; e.score = 140; e.light = 3; e.spawnTime = 0.5f;
                 e.attackRange = 9; e.windup = 0.58f; e.strike = 0.42f; e.recover = 0.55f; e.cooldown = 1.5f; e.attackRadius = 0.6f; e.dashSpeed = 26;
                 e.repeats = new[] { 1, 2, 3 }; e.repeatWindup = 0.46f; e.rim = new Color(0.5f, 0.85f, 1.8f);
             }),
             Enemy("Splitter", EnemyKind.Splitter, "덩어리", e =>
             {
-                e.health = 120; e.moveSpeed = 2.8f; e.radius = 0.8f; e.modelScale = 1.2f; e.stagger = 0.16f; e.knockbackResist = 0.35f; e.score = 200; e.orbs = 4;
+                e.health = 120; e.moveSpeed = 2.8f; e.radius = 0.8f; e.modelScale = 1.2f; e.stagger = 0.16f; e.knockbackResist = 0.35f; e.score = 200; e.light = 4;
                 e.attackRange = 6; e.windup = 0.55f; e.strike = 0.42f; e.recover = 0.7f; e.cooldown = 1.2f; e.attackRadius = 2;
                 e.repeats = new[] { 1, 1, 2 }; e.amounts = new[] { 2, 3, 3 }; e.repeatWindup = 0.4f; e.rim = new Color(0.7f, 1.6f, 0.6f);
             }),
             Enemy("Splitling", EnemyKind.Splitling, "작은 덩어리", e =>
             {
-                e.health = 26; e.moveSpeed = 4.6f; e.radius = 0.42f; e.modelScale = 0.62f; e.stagger = 0.25f; e.score = 50; e.orbs = 1; e.spawnTime = 0.3f;
+                e.health = 26; e.moveSpeed = 4.6f; e.radius = 0.42f; e.modelScale = 0.62f; e.stagger = 0.25f; e.score = 50; e.light = 1; e.spawnTime = 0.3f;
                 e.attackRange = 4; e.windup = 0.45f; e.strike = 0.32f; e.recover = 0.5f; e.cooldown = 1; e.attackRadius = 1.15f; e.rim = new Color(0.7f, 1.6f, 0.6f);
             }),
             Enemy("Guard", EnemyKind.Guard, "방패병", e =>
             {
-                e.health = 130; e.moveSpeed = 3; e.radius = 0.65f; e.modelScale = 1.12f; e.stagger = 0.22f; e.knockbackResist = 0.5f; e.score = 260; e.orbs = 6;
+                e.health = 130; e.moveSpeed = 3; e.radius = 0.65f; e.modelScale = 1.12f; e.stagger = 0.22f; e.knockbackResist = 0.5f; e.score = 260; e.light = 6;
                 e.attackRange = 3.6f; e.windup = 0.6f; e.strike = 0.2f; e.recover = 0.85f; e.cooldown = 1; e.attackRadius = 0.9f; e.dashSpeed = 17;
                 e.repeats = new[] { 1, 2, 2 }; e.repeatWindup = 0.5f; e.rim = new Color(1.5f, 1.05f, 0.45f);
             }),
             Enemy("Hexer", EnemyKind.Hexer, "저주술사", e =>
             {
-                e.maxTogether = 2; e.health = 78; e.moveSpeed = 3; e.radius = 0.5f; e.modelScale = 1.12f; e.stagger = 0.4f; e.score = 240; e.orbs = 5;
+                e.maxTogether = 2; e.health = 78; e.moveSpeed = 3; e.radius = 0.5f; e.modelScale = 1.12f; e.stagger = 0.4f; e.score = 240; e.light = 5;
                 e.attackRange = 11; e.windup = 0.95f; e.strike = 0.15f; e.recover = 0.8f; e.cooldown = 1.9f; e.attackRadius = 1.7f;
                 e.repeats = new[] { 1, 1, 2 }; e.amounts = new[] { 3, 5, 6 }; e.repeatWindup = 0.9f; e.rim = new Color(1.3f, 0.6f, 1.8f);
             }),
             Enemy("Obelisk", EnemyKind.Obelisk, "밤의 비석", e =>
             {
-                e.maxTogether = 2; e.health = 150; e.moveSpeed = 0; e.radius = 0.75f; e.modelScale = 1.05f; e.stagger = 0; e.knockbackResist = 1; e.score = 300; e.orbs = 7; e.spawnTime = 1;
+                e.maxTogether = 2; e.health = 150; e.moveSpeed = 0; e.radius = 0.75f; e.modelScale = 1.05f; e.stagger = 0; e.knockbackResist = 1; e.score = 300; e.light = 7; e.spawnTime = 1;
                 e.attackRange = 16; e.windup = 1; e.strike = 0.12f; e.recover = 0.6f; e.cooldown = 1.7f; e.attackRadius = 0.6f;
                 e.repeats = new[] { 1, 1, 2 }; e.amounts = new[] { 3, 4, 5 }; e.repeatWindup = 0.75f; e.rim = new Color(1.6f, 0.6f, 1.1f);
             }),
+            Enemy("Gardener", EnemyKind.Gardener, "가시 정원사", e =>
+            {
+                e.health = 3500; e.moveSpeed = 2.8f; e.radius = 1.1f; e.modelScale = 1.1f; e.stagger = 0; e.knockbackResist = 1; e.score = 2000; e.light = 18; e.spawnTime = 1.2f;
+                e.attackRange = 5; e.rim = new Color(0.35f, 1.05f, 0.75f);
+            }),
+            Enemy("FrostWitch", EnemyKind.FrostWitch, "호수의 마녀", e =>
+            {
+                e.health = 9500; e.moveSpeed = 3; e.radius = 1; e.modelScale = 1.1f; e.stagger = 0; e.knockbackResist = 1; e.score = 3000; e.light = 22; e.spawnTime = 1.2f;
+                e.attackRange = 5; e.rim = new Color(0.3f, 0.7f, 1.15f);
+            }),
+            Enemy("Lantern", EnemyKind.Lantern, "길 잃은 등불", e =>
+            {
+                e.health = 18500; e.moveSpeed = 3.1f; e.radius = 1.05f; e.modelScale = 1.1f; e.stagger = 0; e.knockbackResist = 1; e.score = 4200; e.light = 28; e.spawnTime = 1.2f;
+                e.attackRange = 5; e.rim = new Color(0.9f, 1.6f, 0.6f);
+            }),
             Enemy("Colossus", EnemyKind.Colossus, "유리거인", e =>
             {
-                e.health = 3400; e.moveSpeed = 2.8f; e.radius = 1.25f; e.modelScale = 1.15f; e.stagger = 0; e.knockbackResist = 1; e.score = 2500; e.orbs = 20; e.spawnTime = 1.2f;
+                e.health = 5500; e.moveSpeed = 2.8f; e.radius = 1.25f; e.modelScale = 1.15f; e.stagger = 0; e.knockbackResist = 1; e.score = 2500; e.light = 20; e.spawnTime = 1.2f;
                 e.attackRange = 5; e.rim = new Color(1.6f, 1.05f, 0.45f);
             }),
             Enemy("Bellkeeper", EnemyKind.Bellkeeper, "종지기", e =>
             {
-                e.health = 7000; e.moveSpeed = 3; e.radius = 1.1f; e.modelScale = 1.1f; e.stagger = 0; e.knockbackResist = 1; e.score = 3500; e.orbs = 25; e.spawnTime = 1.2f;
+                e.health = 11500; e.moveSpeed = 3; e.radius = 1.1f; e.modelScale = 1.1f; e.stagger = 0; e.knockbackResist = 1; e.score = 3500; e.light = 25; e.spawnTime = 1.2f;
                 e.attackRange = 5; e.rim = new Color(1.15f, 0.7f, 1.7f);
             }),
             Enemy("Eclipse", EnemyKind.Boss, "월식", e =>
             {
-                e.health = 15000; e.moveSpeed = 3.1f; e.radius = 1.15f; e.modelScale = 1.12f; e.stagger = 0; e.knockbackResist = 1; e.score = 5000; e.orbs = 30; e.spawnTime = 1.2f;
+                e.health = 24000; e.moveSpeed = 3.1f; e.radius = 1.15f; e.modelScale = 1.12f; e.stagger = 0; e.knockbackResist = 1; e.score = 5000; e.light = 30; e.spawnTime = 1.2f;
                 e.attackRange = 5; e.rim = new Color(1.6f, 0.5f, 0.35f);
             })
         };
 
         private static BossStats[] Bosses() => new[]
         {
+            Asset<BossStats>("Data/Bosses/Gardener", b =>
+            {
+                b.kind = EnemyKind.Gardener; b.subtitle = "잠든 정원에 가시를 심은 자"; b.phaseTwoText = "정원이 깨어난다";
+                b.phaseOne = new[] { BossPattern.Chase, BossPattern.Boomerang, BossPattern.Leap, BossPattern.Summon, BossPattern.Checker };
+                b.phaseTwo = new[] { BossPattern.Checker, BossPattern.Chase, BossPattern.Charges, BossPattern.Boomerang, BossPattern.Curtain, BossPattern.Leap, BossPattern.Summon };
+                b.phaseTwoSpeed = 1.15f; b.deathTime = 2.6f; b.restAfterPattern = 0.6f; b.pressureInterval = 4;
+                b.slamRadius = 3.8f; b.slamWindup = 0.9f; b.eruptions = 2; b.chargeCount = 2; b.chargeSpeed = 24; b.chargeLength = 12; b.chargeWindup = 0.72f;
+                b.chaseHeads = 1; b.chaseSteps = 15; b.boomerangLanes = 5; b.boomerangWaves = 2; b.checkerBeats = 3; b.curtainWaves = 2;
+                b.summonKind = EnemyKind.Shade; b.summonCount = 5;
+            }),
             Asset<BossStats>("Data/Bosses/Colossus", b =>
             {
-                b.kind = EnemyKind.Colossus; b.subtitle = "모래에 묻힌 첫 번째 파수꾼"; b.phaseTwoText = "유리가 달아오른다"; b.phaseTwoSpeed = 1.2f; b.deathTime = 2.6f;
-                b.phaseOne = new[] { BossPattern.Leap, BossPattern.Cracks, BossPattern.Charges, BossPattern.Summon };
-                b.phaseTwo = new[] { BossPattern.Cracks, BossPattern.Leap, BossPattern.Rain, BossPattern.Charges, BossPattern.Summon };
-                b.slamRadius = 4; b.slamWindup = 0.95f; b.eruptions = 2; b.chargeCount = 2; b.chargeWindup = 0.7f; b.chargeSpeed = 24; b.chargeLength = 12;
-                b.crackLanes = 3; b.crackSteps = 5; b.rainCount = 9; b.summonKind = EnemyKind.Bomber; b.summonCount = 4; b.restAfterPattern = 0.8f;
+                b.kind = EnemyKind.Colossus; b.subtitle = "모래에 묻힌 첫 번째 파수꾼"; b.phaseTwoText = "유리가 달아오른다";
+                b.phaseOne = new[] { BossPattern.Leap, BossPattern.Cracks, BossPattern.Charges, BossPattern.Curtain, BossPattern.Chase, BossPattern.Summon };
+                b.phaseTwo = new[] { BossPattern.Cracks, BossPattern.Leap, BossPattern.Checker, BossPattern.Charges, BossPattern.Rain, BossPattern.Curtain, BossPattern.Summon, BossPattern.Chase };
+                b.phaseTwoSpeed = 1.25f; b.deathTime = 2.6f; b.restAfterPattern = 0.45f; b.pressureInterval = 3.6f;
+                b.leaps = 2; b.slamRadius = 4; b.slamWindup = 0.95f; b.eruptions = 3; b.chargeCount = 3; b.chargeWindup = 0.75f; b.chargeSpeed = 26; b.chargeLength = 13;
+                b.crackLanes = 4; b.crackSteps = 6; b.rainCount = 14; b.chaseHeads = 1; b.chaseSteps = 16; b.curtainWaves = 2; b.checkerBeats = 3;
+                b.summonKind = EnemyKind.Bomber; b.summonCount = 5;
+            }),
+            Asset<BossStats>("Data/Bosses/FrostWitch", b =>
+            {
+                b.kind = EnemyKind.FrostWitch; b.subtitle = "호수를 얼린 마녀"; b.phaseTwoText = "눈보라가 몰아친다";
+                b.phaseOne = new[] { BossPattern.Spiral, BossPattern.Boomerang, BossPattern.Curtain, BossPattern.Blink, BossPattern.Summon };
+                b.phaseTwo = new[] { BossPattern.SafeLight, BossPattern.Spiral, BossPattern.Pinwheel, BossPattern.Boomerang, BossPattern.Rain, BossPattern.Curtain, BossPattern.Blink, BossPattern.Summon };
+                b.phaseTwoSpeed = 1.25f; b.deathTime = 2.6f; b.restAfterPattern = 0.45f; b.pressureInterval = 3.5f;
+                b.spiralArms = 3; b.spiralShots = 22; b.spiralInterval = 0.2f; b.boomerangLanes = 7; b.curtainWaves = 3; b.blinks = 2; b.blinkRays = 6; b.rainCount = 16; b.safeWaves = 3; b.pinArms = 3;
+                b.summonKind = EnemyKind.Watcher; b.summonCount = 4;
             }),
             Asset<BossStats>("Data/Bosses/Bellkeeper", b =>
             {
-                b.kind = EnemyKind.Bellkeeper; b.subtitle = "아침 종을 멈춘 자"; b.phaseTwoText = "종이 거꾸로 울린다"; b.phaseTwoSpeed = 1.25f; b.deathTime = 2.6f;
-                b.phaseOne = new[] { BossPattern.Rings, BossPattern.Volleys, BossPattern.Beams, BossPattern.Summon };
-                b.phaseTwo = new[] { BossPattern.Beams, BossPattern.Rings, BossPattern.Rain, BossPattern.Volleys, BossPattern.Summon };
-                b.volleys = 3; b.orbsPerVolley = 14; b.beamLines = 2; b.beamWaves = 3; b.rainCount = 12; b.summonKind = EnemyKind.Raven; b.summonCount = 4; b.restAfterPattern = 0.7f;
+                b.kind = EnemyKind.Bellkeeper; b.subtitle = "아침 종을 멈춘 자"; b.phaseTwoText = "종이 거꾸로 울린다";
+                b.phaseOne = new[] { BossPattern.Rings, BossPattern.Volleys, BossPattern.Checker, BossPattern.Beams, BossPattern.Pinwheel, BossPattern.Summon };
+                b.phaseTwo = new[] { BossPattern.Checker, BossPattern.Beams, BossPattern.Rings, BossPattern.Pinwheel, BossPattern.Rain, BossPattern.Volleys, BossPattern.Spiral, BossPattern.Summon };
+                b.phaseTwoSpeed = 1.3f; b.deathTime = 2.6f; b.restAfterPattern = 0.4f; b.pressureInterval = 3.3f;
+                b.volleys = 4; b.orbsPerVolley = 15; b.volleyWindup = 0.8f; b.volleyInterval = 0.1f; b.beamLines = 3; b.beamWaves = 5; b.beamInterval = 0.6f; b.rainCount = 18; b.checkerBeats = 4; b.pinArms = 3;
+                b.summonKind = EnemyKind.Raven; b.summonCount = 5;
+            }),
+            Asset<BossStats>("Data/Bosses/Lantern", b =>
+            {
+                b.kind = EnemyKind.Lantern; b.subtitle = "숲에서 돌아오지 못한 길잡이"; b.phaseTwoText = "모든 등불이 꺼진다";
+                b.phaseOne = new[] { BossPattern.Blink, BossPattern.SafeLight, BossPattern.Chase, BossPattern.Spiral, BossPattern.Cracks, BossPattern.Summon };
+                b.phaseTwo = new[] { BossPattern.SafeLight, BossPattern.Blink, BossPattern.Pinwheel, BossPattern.Chase, BossPattern.Boomerang, BossPattern.Rings, BossPattern.Spiral, BossPattern.Curtain, BossPattern.Summon };
+                b.phaseTwoSpeed = 1.3f; b.deathTime = 2.6f; b.restAfterPattern = 0.4f; b.pressureInterval = 3.2f;
+                b.blinks = 4; b.blinkRays = 6; b.safeWaves = 4; b.chaseHeads = 2; b.spiralArms = 3; b.spiralShots = 22; b.spiralInterval = 0.19f; b.crackLanes = 5; b.pinArms = 4; b.pinStep = 6; b.boomerangLanes = 9; b.curtainWaves = 3;
+                b.summonKind = EnemyKind.Hexer; b.summonCount = 4;
             }),
             Asset<BossStats>("Data/Bosses/Eclipse", b =>
             {
                 b.kind = EnemyKind.Boss; b.subtitle = "아침을 삼킨 자"; b.phaseTwoText = "월식이 깊어진다";
-                b.phaseOne = new[] { BossPattern.Leap, BossPattern.Charges, BossPattern.Volleys, BossPattern.Rain, BossPattern.Beams };
-                b.phaseTwo = new[] { BossPattern.Charges, BossPattern.Rings, BossPattern.Leap, BossPattern.Volleys, BossPattern.Cracks, BossPattern.Summon, BossPattern.Beams, BossPattern.Rain };
-                b.beamLines = 3; b.orbsPerVolley = 16; b.rainCount = 14; b.crackLanes = 5; b.summonKind = EnemyKind.Guard; b.summonCount = 3;
+                b.phaseOne = new[] { BossPattern.Leap, BossPattern.Spiral, BossPattern.Charges, BossPattern.Curtain, BossPattern.Blink, BossPattern.Volleys, BossPattern.Chase, BossPattern.Beams, BossPattern.Rain };
+                b.phaseTwo = new[] { BossPattern.SafeLight, BossPattern.Charges, BossPattern.Pinwheel, BossPattern.Leap, BossPattern.Checker, BossPattern.Volleys, BossPattern.Blink, BossPattern.Curtain, BossPattern.Cracks, BossPattern.Summon, BossPattern.Spiral, BossPattern.Rings, BossPattern.Boomerang, BossPattern.Beams, BossPattern.Chase, BossPattern.Rain };
+                b.phaseTwoSpeed = 1.3f; b.restAfterPattern = 0.35f; b.pressureInterval = 2.9f;
+                b.leaps = 2; b.chargeCount = 4; b.volleys = 5; b.volleyInterval = 0.12f; b.orbsPerVolley = 18; b.beamLines = 3; b.beamWaves = 5; b.beamInterval = 0.6f; b.rainCount = 22; b.crackLanes = 6;
+                b.spiralArms = 4; b.spiralStep = 11; b.spiralInterval = 0.19f; b.curtainWaves = 4; b.blinks = 4; b.blinkRays = 8; b.chaseHeads = 2; b.pinArms = 4; b.pinStep = 6; b.boomerangLanes = 9; b.safeWaves = 4;
+                b.summonKind = EnemyKind.Guard; b.summonCount = 4;
             })
         };
 
-        private static UpgradeLevel Lv(int count, float damage, float radius, float seconds = 0, float cooldown = 0) =>
-            new UpgradeLevel { count = count, damage = damage, radius = radius, seconds = seconds, cooldown = cooldown };
+        private static UpgradeLevel Lv(int count, float damage, float radius, float seconds = 0, float cooldown = 0, float percent = 0) =>
+            new UpgradeLevel { count = count, damage = damage, radius = radius, seconds = seconds, cooldown = cooldown, percent = percent };
 
         private static UpgradeDefinition[] Upgrades() => new[]
         {
@@ -294,7 +344,40 @@ namespace Dawn
             Fusion(UpgradeKind.Shatter, "산산조각", "언 적을 베면 얼음이 터져\n주위까지 다친다", "#A6ECFF", UpgradeKind.Frost, UpgradeKind.Crescent, u => { },
                 Lv(0, 60, 3), Lv(0, 100, 4.2f)),
             Fusion(UpgradeKind.StormBlade, "뇌검", "빛의 검이 맞은 자리에서\n번개가 퍼진다", "#D6C8FF", UpgradeKind.Storm, UpgradeKind.Swords, u => { u.countName = "퍼지는 적"; u.countUnit = "명"; u.radiusName = "튀는 거리"; },
-                Lv(2, 22, 5), Lv(4, 28, 6))
+                Lv(2, 22, 5), Lv(4, 28, 6)),
+
+            Upgrade(UpgradeKind.Ray, UpgradeSlot.Spell, "새벽 광선", "굵은 빛을 뿜는다.\n커서를 따라 돈다", "#FFDF8A", u => { u.damageName = "초당 피해"; u.radiusName = "굵기"; u.secondsName = "쏘는 시간"; },
+                Lv(0, 110, 0.6f, 1, 9), Lv(0, 130, 0.8f, 1.4f, 9), Lv(0, 155, 1.1f, 1.8f, 9), Lv(0, 190, 1.5f, 2.3f, 8)),
+            Upgrade(UpgradeKind.Whirl, UpgradeSlot.Attack, "회오리 검", "세 번째 베기 뒤에\n검이 몇 바퀴 더 돈다", "#FFB866", u => { u.countName = "도는 횟수"; u.countUnit = "번"; },
+                Lv(1, 14, 3), Lv(2, 15, 3.4f), Lv(4, 16, 3.9f), Lv(6, 18, 4.5f)),
+            Upgrade(UpgradeKind.Mark, UpgradeSlot.Attack, "별의 낙인", "벨 때마다 별을 새기고\n세 번째 베기에 모두 터진다", "#FFA6D6", u => { u.countName = "새기는 별"; u.damageName = "별 하나 피해"; },
+                Lv(1, 12, 1.4f), Lv(2, 12, 1.6f), Lv(2, 17, 1.9f), Lv(3, 18, 2.2f)),
+            Upgrade(UpgradeKind.Reflect, UpgradeSlot.Attack, "되받아치기", "벤 탄이 빛이 되어\n적에게 날아간다", "#FFD873", u => { u.countName = "탄 하나당 빛"; u.radiusName = ""; },
+                Lv(1, 34, 0), Lv(2, 38, 0), Lv(3, 44, 0), Lv(4, 54, 0)),
+            Upgrade(UpgradeKind.Counter, UpgradeSlot.Dash, "달빛 반격", "아슬아슬하게 피하면\n빛이 사방으로 튀어 나간다", "#A3D9FF", u => { u.countName = "빛"; u.radiusName = "폭발 범위"; },
+                Lv(4, 24, 2), Lv(7, 28, 2.5f), Lv(11, 32, 3), Lv(16, 36, 3.6f)),
+            Upgrade(UpgradeKind.Flamestep, UpgradeSlot.Dash, "불꽃 발자국", "회피한 길이\n불타오른다", "#FF8A3D", u => { u.damageName = "초당 피해"; u.radiusName = "폭"; u.secondsName = "타는 시간"; },
+                Lv(0, 24, 0.9f, 2), Lv(0, 34, 1.2f, 2.6f), Lv(0, 46, 1.5f, 3.3f), Lv(0, 62, 1.9f, 4)),
+            Upgrade(UpgradeKind.Echo, UpgradeSlot.Burst, "두 번째 새벽", "새벽빛이 다시 터진다.\n대신 게이지가 더 필요하다", "#9CC2FF", u => { u.countName = "더 터지는 횟수"; u.countUnit = "번"; u.percentName = "더 필요한 빛"; },
+                Lv(1, 70, 0, 0, 0, 60), Lv(2, 80, 0, 0, 0, 50), Lv(3, 95, 0, 0, 0, 40)),
+            Upgrade(UpgradeKind.Noon, UpgradeSlot.Burst, "한낮", "새벽빛 뒤 검이 빨라지고\n칼날이 나가며 회피가 무한", "#FFE07A", u => { u.countName = "칼날"; u.damageName = "칼날 피해"; u.secondsName = "이어지는 시간"; u.percentName = "빨라지는 검"; },
+                Lv(1, 20, 0, 4, 0, 30), Lv(1, 26, 0, 5, 0, 45), Lv(3, 26, 0, 6, 0, 60), Lv(3, 34, 0, 8, 0, 80)),
+            Upgrade(UpgradeKind.Sun, UpgradeSlot.Burst, "땅에 뜬 해", "새벽빛 자리에 해가 남아\n적을 끌어당기고 태운다", "#FFAE42", u => { u.damageName = "초당 피해"; u.secondsName = "떠 있는 시간"; },
+                Lv(0, 40, 3, 4), Lv(0, 52, 3.6f, 5), Lv(0, 68, 4.3f, 6.5f), Lv(0, 90, 5.2f, 8)),
+            Upgrade(UpgradeKind.Phoenix, UpgradeSlot.Passive, "꺼지지 않는 불씨", "쓰러질 공격을 맞으면\n불길과 함께 되살아난다", "#FF9A52", u => { u.countName = "되살아날 체력"; u.countUnit = "칸"; u.cooldownName = "다시 켜짐"; },
+                Lv(1, 120, 5, 0, 150), Lv(1, 180, 6.5f, 0, 110), Lv(2, 260, 8, 0, 80)),
+            Upgrade(UpgradeKind.Stardust, UpgradeSlot.Passive, "별 부스러기", "쓰러진 적이 별이 되어\n다른 적을 쫓는다", "#FFCF8F", u => { u.countName = "나오는 별"; },
+                Lv(1, 26, 0), Lv(2, 22, 0), Lv(3, 24, 0), Lv(4, 26, 0)),
+            Upgrade(UpgradeKind.Overcast, UpgradeSlot.Passive, "겹친 주문", "마법을 여러 번 쓰면\n한 번은 겹쳐 나간다", "#CDB8FF", u => { u.countName = "필요한 시전"; u.countUnit = "번"; u.percentName = "빨라지는 재사용"; },
+                Lv(4, 0, 0, 0, 0, 10), Lv(3, 0, 0, 0, 0, 15), Lv(2, 0, 0, 0, 0, 22), Lv(1, 0, 0, 0, 0, 30)),
+            Upgrade(UpgradeKind.Execute, UpgradeSlot.Passive, "마지막 숨", "약해진 적은 바로 터진다.\n보스에게는 통하지 않는다", "#FF86B8", u => { u.percentName = "끝나는 체력"; u.damageName = "폭발 피해"; },
+                Lv(0, 34, 1.9f, 0, 0, 10), Lv(0, 44, 2.3f, 0, 0, 15), Lv(0, 56, 2.7f, 0, 0, 20), Lv(0, 72, 3.2f, 0, 0, 27)),
+            Upgrade(UpgradeKind.Whim, UpgradeSlot.Passive, "변덕쟁이 별", "별이 제멋대로 고른다:\n별똥, 번개, 얼음, 빛", "#F4B0FF", u => { u.countName = "맞는 적"; u.countUnit = "명"; u.cooldownName = "부리는 간격"; },
+                Lv(2, 34, 0, 0, 7), Lv(3, 42, 0, 0, 6), Lv(4, 52, 0, 0, 5), Lv(6, 62, 0, 0, 4)),
+            Fusion(UpgradeKind.SwordStorm, "검의 폭풍", "회오리 검이 돌 때마다\n사방으로 칼날을 날린다", "#FFC24D", UpgradeKind.Whirl, UpgradeKind.Crescent, u => { u.countName = "칼날"; u.radiusName = "크기"; },
+                Lv(3, 20, 1.1f), Lv(6, 26, 1.4f)),
+            Fusion(UpgradeKind.Supernova, "초신성", "땅에 뜬 해가 질 때\n크게 터지며 별을 뿌린다", "#FFC46B", UpgradeKind.Echo, UpgradeKind.Sun, u => { u.countName = "별"; },
+                Lv(8, 160, 6), Lv(16, 260, 8))
         };
 
         private static UpgradeDefinition Upgrade(UpgradeKind kind, UpgradeSlot slot, string title, string description, string color, Action<UpgradeDefinition> names, params UpgradeLevel[] levels) =>
@@ -311,12 +394,11 @@ namespace Dawn
                 names(u);
             }, levels);
 
-        private static ChapterDefinition Chapter(string file, string title, string subtitle, IslandStyle style, int seed, float radius, int threat, int attackers, float attackRate, float enemyHealth, SkyPalette palette, EnemyKind? boss, params WaveDefinition[] waves) =>
+        private static ChapterDefinition Chapter(string file, string title, string subtitle, IslandStyle style, int seed, float radius, int threat, int attackers, float attackRate, float enemyHealth, SkyPalette palette, EnemyKind boss, params WaveDefinition[] waves) =>
             Asset<ChapterDefinition>("Data/Chapters/" + file, c =>
             {
                 c.title = title; c.subtitle = subtitle; c.style = style; c.seed = seed; c.arenaRadius = radius; c.threat = threat; c.maxAttackers = attackers; c.attackRate = attackRate; c.enemyHealth = enemyHealth;
-                c.palette = palette; c.waves = waves; c.endsWithBoss = boss.HasValue;
-                if (boss.HasValue) c.boss = boss.Value;
+                c.palette = palette; c.waves = waves; c.endsWithBoss = true; c.boss = boss;
             });
 
         private static ChapterDefinition[] Chapters() => new[]
@@ -326,7 +408,7 @@ namespace Dawn
                     top = Hex("#0A1230"), horizon = Hex("#2E6F8E"), cloud = Hex("#1C4560"), cloudDeep = Hex("#0B1D33"), cloudCrest = Hex("#5E9FB8"), fog = Hex("#1B4159"),
                     light = Hex("#9CC8FF"), lightIntensity = 1.15f, lightAngles = new Vector2(48, -38), ambientSky = Hex("#4A6488"), ambientGround = Hex("#1D2838"),
                     orb = new Color(2.3f, 2.8f, 3.4f), orbSize = 0.075f, stars = 1, aurora = 0.8f, accent = new Color(0.5f, 1.7f, 1.6f), stone = Hex("#7F8388"), foliage = Hex("#2B5C4E"), saturation = 8
-                }, null,
+                }, EnemyKind.Gardener,
                 Wave(7, 0.4f, (EnemyKind.Shade, 16)),
                 Wave(8, 0.4f, (EnemyKind.Shade, 14), (EnemyKind.Bomber, 9)),
                 Wave(8, 0.4f, (EnemyKind.Shade, 15), (EnemyKind.Lancer, 9)),
@@ -350,7 +432,7 @@ namespace Dawn
                     top = Hex("#07162E"), horizon = Hex("#6FA9C9"), cloud = Hex("#3B647F"), cloudDeep = Hex("#142A42"), cloudCrest = Hex("#BFE3F2"), fog = Hex("#3A6079"),
                     light = Hex("#CFEAFF"), lightIntensity = 1.15f, lightAngles = new Vector2(50, -30), ambientSky = Hex("#55708C"), ambientGround = Hex("#222E3E"),
                     orb = new Color(2.6f, 3, 3.4f), orbSize = 0.06f, stars = 1, aurora = 1, accent = new Color(0.6f, 1.35f, 2), stone = Hex("#7C8C9C"), foliage = Hex("#40677A"), saturation = 4
-                }, null,
+                }, EnemyKind.FrostWitch,
                 Wave(10, 0.38f, (EnemyKind.Guard, 10), (EnemyKind.Shade, 21)),
                 Wave(11, 0.38f, (EnemyKind.Guard, 7), (EnemyKind.Watcher, 11), (EnemyKind.Raven, 14)),
                 Wave(12, 0.35f, (EnemyKind.Hexer, 10), (EnemyKind.Shade, 18), (EnemyKind.Bomber, 13)),
@@ -374,7 +456,7 @@ namespace Dawn
                     top = Hex("#07181C"), horizon = Hex("#3E8F6A"), cloud = Hex("#1F4F48"), cloudDeep = Hex("#0A2326"), cloudCrest = Hex("#7CCB98"), fog = Hex("#1E4C44"),
                     light = Hex("#C8F2D0"), lightIntensity = 1.1f, lightAngles = new Vector2(52, 24), ambientSky = Hex("#44685F"), ambientGround = Hex("#1A2A26"),
                     orb = new Color(2.5f, 3.2f, 2.3f), orbSize = 0.07f, stars = 0.7f, aurora = 0.5f, accent = new Color(0.8f, 1.8f, 0.7f), stone = Hex("#75807A"), foliage = Hex("#2F6B4A"), saturation = 8
-                }, null,
+                }, EnemyKind.Lantern,
                 Wave(13, 0.32f, (EnemyKind.Raven, 21), (EnemyKind.Splitter, 15), (EnemyKind.Hexer, 9)),
                 Wave(13, 0.32f, (EnemyKind.Guard, 15), (EnemyKind.Lancer, 18), (EnemyKind.Watcher, 14)),
                 Wave(14, 0.3f, (EnemyKind.Bomber, 27), (EnemyKind.Brute, 10), (EnemyKind.Hexer, 12)),

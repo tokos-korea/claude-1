@@ -44,20 +44,25 @@ namespace Dawn
             card._home = rect.anchoredPosition;
             card._glow = UiKit.Image("Glow", rect, mid, mid, Vector2.zero, new Vector2(780, 980), Color.clear, UiKit.Soft);
             card._border = UiKit.Image("Border", rect, mid, mid, Vector2.zero, new Vector2(Width + 4, Height + 4), Color.white);
-            Image body = UiKit.Image("Body", rect, mid, mid, Vector2.zero, new Vector2(Width, Height), new Color(0.066f, 0.058f, 0.108f));
+            Image body = UiKit.Image("Body", rect, mid, mid, Vector2.zero, new Vector2(Width, Height), new Color(0.017f, 0.044f, 0.115f));
             body.raycastTarget = true;
-            card._slot = UiKit.Label("Slot", rect, top, top, new Vector2(0, -20), new Vector2(340, 30), 21, Color.white, TextAnchor.MiddleCenter, true);
-            UiKit.Image("IconGlow", rect, top, mid, new Vector2(0, -118), new Vector2(260, 260), new Color(1, 1, 1, 0.07f), UiKit.Soft);
-            card._icon = UiKit.Image("Icon", rect, top, mid, new Vector2(0, -118), new Vector2(112, 112), Color.white);
+            UiKit.Image("Wash", rect, top, top, Vector2.zero, new Vector2(Width, 52), new Color(0.065f, 0.11f, 0.195f));
+            for (int side = -1; side <= 1; side += 2)
+            {
+                UiKit.Image("Pin", rect, top, mid, new Vector2(side * 171, -26), new Vector2(16, 23), UiKit.Gold, UiKit.Star);
+                UiKit.Image("Flank", rect, bottom, mid, new Vector2(side * 99, 29), new Vector2(128, 1.5f), new Color(0.86f, 0.72f, 0.48f, 0.55f));
+            }
+            card._slot = UiKit.Label("Slot", rect, top, top, new Vector2(0, -11), new Vector2(340, 30), 21, Color.white, TextAnchor.MiddleCenter, true);
+            card._icon = UiKit.Image("Icon", rect, top, mid, new Vector2(0, -122), new Vector2(135, 135), Color.white);
             card._title = UiKit.Label("Title", rect, top, top, new Vector2(0, -184), new Vector2(360, 50), 36, UiKit.Ivory, TextAnchor.MiddleCenter, true);
             for (int i = 0; i < MaxPips; i++)
                 card._pips[i] = UiKit.Image("Pip", rect, top, mid, Vector2.zero, new Vector2(18, 18), Color.white, UiKit.Diamond);
-            card._description = UiKit.Label("Description", rect, top, top, new Vector2(0, -268), new Vector2(336, 70), 22, new Color(0.86f, 0.83f, 0.8f), TextAnchor.UpperCenter);
+            card._description = UiKit.Label("Description", rect, top, top, new Vector2(0, -268), new Vector2(336, 70), 22, new Color(0.86f, 0.89f, 0.96f), TextAnchor.UpperCenter);
             card._description.lineSpacing = 1.12f;
-            UiKit.Image("Line", rect, top, mid, new Vector2(0, -350), new Vector2(330, 2), new Color(1, 1, 1, 0.12f));
+            UiKit.Flourish(rect, top, new Vector2(0, -347), 336, new Color(0.96f, 0.79f, 0.52f, 0.77f));
             for (int i = 0; i < MaxRows; i++)
             {
-                card._names[i] = UiKit.Label("RowName", rect, top, top, new Vector2(-105, -362 - i * 34), new Vector2(130, 34), 21, new Color(0.72f, 0.7f, 0.72f), TextAnchor.MiddleLeft);
+                card._names[i] = UiKit.Label("RowName", rect, top, top, new Vector2(-105, -362 - i * 34), new Vector2(130, 34), 21, new Color(0.72f, 0.79f, 0.88f), TextAnchor.MiddleLeft);
                 card._values[i] = UiKit.Label("RowValue", rect, top, top, new Vector2(60, -362 - i * 34), new Vector2(220, 34), 23, UiKit.Ivory, TextAnchor.MiddleRight, true);
             }
             card._key = UiKit.Label("Key", rect, bottom, bottom, new Vector2(0, 12), new Vector2(310, 34), 24, Color.white, TextAnchor.MiddleCenter, true);
@@ -69,11 +74,11 @@ namespace Dawn
         {
             _color = upgrade.color;
             _icon.sprite = UiKit.Icon(upgrade.kind);
-            _icon.color = _color;
+            _icon.color = Color.white;
             _title.text = upgrade.title;
             _description.text = upgrade.description;
             string stage = level > 0 ? $"{level}단계 → {level + 1}단계" : "새 능력";
-            _slot.text = $"{UpgradeText.Slot(upgrade.slot)}  ·  {stage}";
+            _slot.text = $"{UpgradeText.Slot(upgrade.slot, Game.Run.SpellSlot(upgrade.kind))}  ·  {stage}";
             _slot.color = new Color(_color.r, _color.g, _color.b, 0.95f);
             _key.text = (index + 1).ToString();
             _key.color = new Color(_color.r, _color.g, _color.b, 0.9f);

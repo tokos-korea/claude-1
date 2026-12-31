@@ -32,6 +32,7 @@ namespace Dawn
             Add(rows, upgrade.radiusName, now?.radius, next.radius, "m");
             Add(rows, upgrade.secondsName, now?.seconds, next.seconds, "초");
             Add(rows, upgrade.cooldownName, now?.cooldown, next.cooldown, "초");
+            Add(rows, upgrade.percentName, now?.percent, next.percent, "%");
             return rows;
         }
 
@@ -43,12 +44,18 @@ namespace Dawn
 
         private static string Format(float value, string unit) => value <= 0 ? "없음" : value.ToString("0.#") + unit;
 
-        public static string Slot(UpgradeSlot slot) => slot switch
+        /// <summary>마법 칸의 키. PlayerInput과 같은 순서다.</summary>
+        public static readonly string[] SpellKeys = { "Q", "E", "R" };
+
+        /// <param name="spellSlot">마법이면 들어갈 칸.</param>
+        public static string Slot(UpgradeSlot slot, int spellSlot = 0) => slot switch
         {
-            UpgradeSlot.Spell => "E키 마법",
+            UpgradeSlot.Spell => SpellKeys[spellSlot] + "키 마법",
             UpgradeSlot.Attack => "공격",
             UpgradeSlot.Dash => "회피",
             UpgradeSlot.Aura => "자동",
+            UpgradeSlot.Burst => "새벽빛",
+            UpgradeSlot.Passive => "패시브",
             _ => "합체"
         };
     }

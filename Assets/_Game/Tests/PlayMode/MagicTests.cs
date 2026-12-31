@@ -11,6 +11,8 @@ namespace Dawn.Tests
     public sealed class MagicTests : GameFixture
     {
         private ScriptedInput _input;
+        /// <summary>피해의 합으로는 잴 수 없어서 아래에서 따로 확인하는 능력.</summary>
+        private static readonly UpgradeKind[] TestedAlone = { UpgradeKind.Shield, UpgradeKind.Phoenix, UpgradeKind.Overcast, UpgradeKind.Execute };
 
         private IEnumerator Arena()
         {
@@ -30,7 +32,7 @@ namespace Dawn.Tests
             Random.InitState(level * 31 + 5);
             Game.Horde.Clear();
             Game.Magic.Clear();
-            Game.Run = new RunState(Game.Config.feel);
+            Game.Run = new RunState(Game.Config.feel, Game.Config.magic.maxSpells);
             for (int i = 0; i < level; i++) Game.Run.Take(upgrade);
             if (upgrade.needsLevel > 0)
                 foreach (UpgradeKind part in new[] { upgrade.needsA, upgrade.needsB })
@@ -50,7 +52,9 @@ namespace Dawn.Tests
             yield return Pass(1.1f);
             bool dash = upgrade.slot == UpgradeSlot.Dash;
             // 진짜로 베면 검 피해가 섞이고 맞아서 끊기기도 한다. 같은 횟수의 베기만 알려 줘서 능력의 피해만 잰다.
-            bool sword = upgrade.slot == UpgradeSlot.Attack || upgrade.kind == UpgradeKind.Shatter;
+            bool sword = upgrade.slot == UpgradeSlot.Attack || upgrade.kind == UpgradeKind.Shatter || upgrade.kind == UpgradeKind.SwordStorm;
+            bool burst = upgrade.slot == UpgradeSlot.Burst || upgrade.kind == UpgradeKind.Supernova;
+            int kills = 0;
             int swings = 0;
             _input.Aim = Vector3.forward * 5;
             float dealt = 0;
@@ -61,7 +65,9 @@ namespace Dawn.Tests
             {
                 if (sword && t >= swings * 0.35f)
                 {
-                    if (++swings % 3 == 0) Game.Magic.OnHeavySwing(Vector3.zero, Vector3.forward);
+                    swings++;
+                    Game.Magic.OnSwing(Vector3.zero, Vector3.forward, swings % 3 == 0);
+                    if (upgrade.kind == UpgradeKind.Reflect) Game.Magic.OnCut(1);
                     for (int i = 0; i < 5; i++) Game.Magic.OnHit(Game.Enemies[i]);
                 }
                 if (dash && t >= nextDash)
@@ -69,9 +75,21 @@ namespace Dawn.Tests
                     nextDash = t + 0.7f;
                     up = !up;
                     _input.Dash = true;
+                    if (upgrade.kind == UpgradeKind.Counter) Game.Magic.OnPerfectDodge();
                     _input.Move = up ? Vector2.up : Vector2.down;
                 }
-                if (upgrade.slot == UpgradeSlot.Spell || upgrade.slot == UpgradeSlot.Fusion) _input.Magic = true;
+                if (upgrade.slot == UpgradeSlot.Spell || upgrade.slot == UpgradeSlot.Fusion) _input.Magic = 0;
+                if (upgrade.kind == UpgradeKind.Stardust && t >= kills * 0.5f)
+                {
+                    kills++;
+                    Game.Magic.OnKill(Game.Enemies[0]);
+                }
+                if (burst && t == 0)
+                {
+                    while (!Game.Player.BurstReady) Game.Player.GainLight(1);
+                    _input.Burst = true;
+                }
+                _input.AttackHeld = upgrade.kind == UpgradeKind.Noon;
                 Game.Player.Health.Refill();
                 yield return null;
                 foreach (Enemy enemy in Game.Enemies)
@@ -81,6 +99,7 @@ namespace Dawn.Tests
                 }
             }
             _input.Move = Vector2.zero;
+            _input.AttackHeld = false;
             Game.Horde.Clear();
             Object.Destroy(dummy);
             done(dealt);
@@ -92,7 +111,7 @@ namespace Dawn.Tests
             yield return Arena();
             var report = new StringBuilder("[Dawn] 8초 동안 준 피해\n");
             var weak = new StringBuilder();
-            foreach (UpgradeDefinition upgrade in Game.Config.upgrades.Where(u => u.slot == slot && u.kind != UpgradeKind.Shield))
+            foreach (UpgradeDefinition upgrade in Game.Config.upgrades.Where(u => u.slot == slot && !TestedAlone.Contains(u.kind)))
             {
                 float before = 0;
                 report.Append(upgrade.title);
@@ -124,21 +143,110 @@ namespace Dawn.Tests
         }
 
         [UnityTest]
-        public IEnumerator PressingMagicCastsOwnedSpellsInTurn()
+        public IEnumerator EachKeyCastsItsOwnSpellInTheOrderTheyWereTaken()
         {
             yield return Arena();
             Game.Run.Take(Game.Config.Upgrade(UpgradeKind.Frost));
-            Spell first = Game.Magic.Next;
-            _input.Magic = true;
-            yield return Pass(0.5f);
-            Assert.IsFalse(first.Ready);
-            Spell second = Game.Magic.Next;
-            Assert.IsNotNull(second);
-            Assert.AreNotSame(first, second);
-            _input.Magic = true;
-            yield return Pass(0.5f);
-            Assert.IsNull(Game.Magic.Next, "둘 다 썼으면 기다려야 한다");
+            Game.Run.Take(Game.Config.Upgrade(UpgradeKind.Storm));
+            Game.Run.Take(Game.Config.Upgrade(UpgradeKind.Vortex));
+            Assert.AreEqual(3, Game.Run.SpellCount, "네 번째 마법은 얻을 수 없다");
+            CollectionAssert.AreEqual(new[] { UpgradeKind.Meteor, UpgradeKind.Frost, UpgradeKind.Storm }, new[] { 0, 1, 2 }.Select(i => Game.Magic.SpellAt(i).Kind));
+            foreach (int slot in new[] { 2, 0, 1 })
+            {
+                _input.Magic = slot;
+                yield return Pass(0.3f);
+                Assert.IsFalse(Game.Magic.SpellAt(slot).Ready, $"{slot}번 칸");
+                if (slot == 2) Assert.IsTrue(Game.Magic.SpellAt(0).Ready && Game.Magic.SpellAt(1).Ready, "누른 마법만 나간다");
+            }
+            Spell first = Game.Magic.SpellAt(0);
             yield return Until(() => first.Ready, first.Level.cooldown + 1, "다시 쓸 수 있음");
+        }
+
+        [UnityTest]
+        public IEnumerator SecondDawnBurstsAgainButNeedsMoreLight()
+        {
+            yield return Arena();
+            Enemy enemy = Game.Horde.Spawn(EnemyKind.Obelisk, Game.Player.Position + Vector3.forward * 4);
+            yield return Pass(1.1f);
+            while (!Game.Player.BurstReady) Game.Player.GainLight(1);
+            Game.Run.Take(Game.Config.Upgrade(UpgradeKind.Echo));
+            Assert.IsFalse(Game.Player.BurstReady, "게이지가 더 필요하다");
+            while (!Game.Player.BurstReady) Game.Player.GainLight(1);
+            int hits = 0;
+            float before = enemy.Health.Current;
+            _input.Burst = true;
+            for (float t = 0; t < 3; t += Time.deltaTime)
+            {
+                yield return null;
+                if (enemy.Health.Current < before) hits++;
+                enemy.Health.Refill();
+                before = enemy.Health.Current;
+            }
+            Assert.AreEqual(2, hits);
+        }
+
+        [UnityTest]
+        public IEnumerator EmberRevivesOnceThenHasToRecharge()
+        {
+            yield return Arena();
+            Game.Run.Take(Game.Config.Upgrade(UpgradeKind.Phoenix));
+            for (int hit = 1; hit <= 3; hit++)
+            {
+                Assert.IsTrue(Game.Player.TryHurt(Vector3.forward));
+                yield return Until(() => !Game.Player.HurtGuarded, 6, "무적 끝");
+            }
+            Assert.AreEqual(1, Game.Player.Health.Current, "세 번째에는 되살아난다");
+            Assert.IsTrue(Game.Player.TryHurt(Vector3.forward));
+            Assert.IsFalse(Game.Player.Alive, "다시 켜지기 전에는 쓰러진다");
+        }
+
+        [UnityTest]
+        public IEnumerator EveryFourthCastGoesOffTwice()
+        {
+            yield return Arena();
+            Game.Run.Take(Game.Config.Upgrade(UpgradeKind.Overcast));
+            Enemy enemy = Game.Horde.Spawn(EnemyKind.Obelisk, Game.Player.Position + Vector3.forward * 5);
+            yield return Pass(1.1f);
+            _input.Aim = enemy.Position;
+            for (int cast = 1; cast <= 4; cast++)
+            {
+                Game.Magic.SpellAt(0).Refresh();
+                _input.Magic = 0;
+                int hits = 0;
+                for (float t = 0; t < 2; t += Time.deltaTime)
+                {
+                    yield return null;
+                    if (enemy.Health.Ratio < 1) hits++;
+                    enemy.Health.Refill();
+                }
+                Assert.AreEqual(cast == 4 ? 2 : 1, hits, $"{cast}번째 시전");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator WeakEnemiesAreFinishedButBossesAreNot()
+        {
+            yield return Arena();
+            UpgradeDefinition execute = Game.Config.Upgrade(UpgradeKind.Execute);
+            Game.Run.Take(execute);
+            foreach (EnemyKind kind in new[] { EnemyKind.Obelisk, EnemyKind.Colossus })
+            {
+                Enemy enemy = Game.Horde.Spawn(kind, Game.Player.Position + Vector3.forward * 6);
+                yield return Pass(1.5f);
+                (enemy as BossEnemy)?.Awaken();
+                yield return Until(() => enemy.Targetable, 5, "등장");
+                float line = execute.levels[0].percent / 100;
+                enemy.TakeHit(Hit.Touch(enemy.Health.Max * (1 - line * 1.5f), Vector3.zero));
+                Assert.IsFalse(enemy.Health.Dead);
+                // 보스는 큰 피해를 받으면 절반에서 한 번 멈춘다.
+                while (enemy.Health.Ratio > line && !enemy.Health.Dead)
+                {
+                    yield return null;
+                    if (enemy.Targetable) enemy.TakeHit(Hit.Touch(enemy.Health.Max * line * 0.3f, Vector3.zero));
+                }
+                Assert.AreEqual(kind == EnemyKind.Obelisk, enemy.Health.Dead, kind.ToString());
+                Game.Horde.Clear();
+            }
         }
 
         [UnityTest]

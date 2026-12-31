@@ -6,7 +6,7 @@ namespace Dawn
     /// <summary>
     /// 보스. 공격 순서와 수치는 BossStats에서 읽는다. 각 공격을 "기다릴 시간"을 돌려주는 순서로 적고, 매 프레임 이어서 실행한다.
     /// </summary>
-    public sealed class BossEnemy : Enemy
+    public sealed partial class BossEnemy : Enemy
     {
         private enum Pose { Rest, Raise, Slam, Aim, Thrust, Cast }
 
@@ -22,9 +22,14 @@ namespace Dawn
         private bool _phaseTwo;
         private bool _shielded = true;
         private float _dashTrail;
+        private float _pressure;
+        /// <summary>안전한 자리가 하나뿐인 공격 중에는 발밑 폭발을 멈춘다.</summary>
+        private bool _calm;
 
         public bool PhaseTwo => _phaseTwo;
         public BossStats Stats => _stats;
+        /// <summary>지금 쓰는 공격.</summary>
+        public BossPattern Pattern { get; private set; }
         public override bool Targetable => base.Targetable && !_shielded;
         public override bool UsesAttackTurn => false;
         protected override float DeathTime => _stats.deathTime;
@@ -44,6 +49,7 @@ namespace Dawn
             Vector3 to = CombatMath.Flat(Game.Player.Position - Position);
             if (_tracking) Turn(to, 7, dt);
             if (_dashing) DashTick(dt);
+            Press(dt);
 
             _wait -= dt * Pace;
             while (_wait <= 0)
@@ -58,8 +64,10 @@ namespace Dawn
             _pose = Pose.Rest;
             _tracking = true;
             _dashing = false;
+            _calm = false;
             BossPattern[] order = _phaseTwo ? _stats.phaseTwo : _stats.phaseOne;
-            return order[_pattern++ % order.Length] switch
+            Pattern = order[_pattern++ % order.Length];
+            return Pattern switch
             {
                 BossPattern.Leap => Leap(),
                 BossPattern.Charges => Charges(),
@@ -68,6 +76,14 @@ namespace Dawn
                 BossPattern.Beams => Beams(),
                 BossPattern.Rain => Rain(),
                 BossPattern.Cracks => Cracks(),
+                BossPattern.Spiral => Spiral(),
+                BossPattern.Boomerang => Boomerang(),
+                BossPattern.Curtain => Curtain(),
+                BossPattern.SafeLight => SafeLight(),
+                BossPattern.Blink => Blink(),
+                BossPattern.Chase => Chase(),
+                BossPattern.Pinwheel => Pinwheel(),
+                BossPattern.Checker => Checker(),
                 _ => Summon()
             };
         }
@@ -345,6 +361,7 @@ namespace Dawn
 
         private IEnumerator<float> PhaseChange()
         {
+            Model.SetDissolve(0);
             _pose = Pose.Cast;
             _tracking = false;
             Velocity = Vector3.zero;
@@ -385,6 +402,7 @@ namespace Dawn
         protected override void Die(Vector3 direction, bool quiet)
         {
             Lift = 0;
+            Model.SetDissolve(0);
             _pose = Pose.Cast;
             Game.Hazards.Clear();
             Game.Projectiles.Clear();

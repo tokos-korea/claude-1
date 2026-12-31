@@ -42,7 +42,7 @@ namespace Dawn
         }
 
         /// <summary>예고가 겹쳐 걸어서 피할 자리가 모자란지. 예고가 있어도 피할 곳이 없으면 억울하다.</summary>
-        private bool Crowded()
+        public bool Crowded()
         {
             if (_safeFrame == Time.frameCount) return _crowded;
             _safeFrame = Time.frameCount;

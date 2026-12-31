@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Dawn
 {
@@ -16,7 +17,7 @@ namespace Dawn
         [Range(0, 1), Tooltip("1이면 밀려나지 않음")] public float knockbackResist;
         [Min(0), Tooltip("맞았을 때 멈칫하는 시간 (초). 0이면 멈추지 않음")] public float stagger = 0.25f;
         [Min(0)] public int score = 100;
-        [Min(0)] public int orbs = 3;
+        [Min(0), FormerlySerializedAs("orbs"), Tooltip("쓰러뜨리면 차는 새벽빛. 실제 게이지는 여기에 burstPerLight를 곱한다")] public int light = 3;
         [Min(0.05f)] public float spawnTime = 0.7f;
 
         [Header("공격")]

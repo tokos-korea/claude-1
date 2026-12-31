@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Dawn
 {
-    /// <summary>E키로 쓰는 마법.</summary>
+    /// <summary>Q, E, R로 쓰는 마법. 얻은 순서대로 칸에 들어간다.</summary>
     public abstract class Spell : Ability
     {
         private float _left;
@@ -20,6 +20,8 @@ namespace Dawn
             Cast(aim);
         }
 
+        /// <summary>재사용 시간과 상관없이 한 번 더 쓴다.</summary>
+        public void Repeat(Vector3 aim) => Cast(aim);
         public void Recharge(float seconds) => _left -= seconds;
         public void Refresh() => _left = 0;
         protected abstract void Cast(Vector3 aim);

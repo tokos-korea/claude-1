@@ -68,7 +68,7 @@ namespace Dawn
             Game.Clear();
             Game.Config = config;
             Game.Director = this;
-            Game.Run = new RunState(config.feel);
+            Game.Run = new RunState(config.feel, config.magic.maxSpells);
             Game.Arena = new Arena();
             Game.Time = new TimeDirector();
             Game.Input = DevOptions.Autoplay ? new BotInput() : new PlayerInput();
@@ -82,7 +82,6 @@ namespace Dawn
             Game.Projectiles = new ProjectileSystem(config, root);
             Game.Hazards = new HazardSystem();
             Game.Magic = new MagicSystem(config, root);
-            Game.Orbs = new OrbSystem(config, root);
             Game.Horde = new EnemySystem(root);
             Game.Ui = new GameUi(root);
             _island = new IslandBuilder(config);
@@ -114,7 +113,6 @@ namespace Dawn
                 Game.Magic.Tick(dt);
                 Game.Telegraphs.Tick(dt);
                 Game.Projectiles.Tick(dt);
-                Game.Orbs.Tick(dt);
                 _island.Tick(dt);
                 Game.Sky.Tick(raw);
                 Game.Fx.Tick(dt, raw);
@@ -187,7 +185,7 @@ namespace Dawn
 
         private void BeginRun()
         {
-            Game.Run = new RunState(config.feel);
+            Game.Run = new RunState(config.feel, config.magic.maxSpells);
             Game.Player = Rebuild(Game.Player);
             Game.Player.ResetForNewRun();
             Game.Magic.Clear();
@@ -233,7 +231,6 @@ namespace Dawn
             Game.Projectiles.Clear();
             Game.Hazards.Clear();
             Game.Telegraphs.Clear();
-            Game.Orbs.Clear();
             Game.Magic.Clear();
             _island.Build(_chapter, Game.Arena);
             Game.Sky.Show(_chapter.palette, 0);

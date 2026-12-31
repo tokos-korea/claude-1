@@ -101,7 +101,7 @@ namespace Dawn.Tests
                 Assert.IsNotEmpty(upgrade.description);
                 Assert.That(upgrade.MaxLevel, Is.InRange(1, 4), upgrade.name);
                 Assert.AreEqual(upgrade.slot == UpgradeSlot.Fusion, upgrade.needsLevel > 0, upgrade.name);
-                Assert.AreEqual(upgrade.slot == UpgradeSlot.Spell, upgrade.levels[0].cooldown > 0 && upgrade.kind <= UpgradeKind.Vortex, upgrade.name);
+                if (upgrade.slot == UpgradeSlot.Spell) Assert.IsTrue(upgrade.levels.All(l => l.cooldown > 0), upgrade.name);
             }
         }
 
@@ -121,7 +121,17 @@ namespace Dawn.Tests
         public void ThereAreEnoughUpgradesForTheWholeRun()
         {
             int picks = Config.chapters.Sum(c => c.waves.Length + (c.endsWithBoss ? 1 : 0));
-            Assert.GreaterOrEqual(Config.upgrades.Where(u => u.needsLevel == 0).Sum(u => u.MaxLevel), picks + 3);
+            int others = Config.upgrades.Where(u => u.needsLevel == 0 && u.slot != UpgradeSlot.Spell).Sum(u => u.MaxLevel);
+            int spells = Config.upgrades.Where(u => u.slot == UpgradeSlot.Spell).OrderBy(u => u.MaxLevel).Take(Config.magic.maxSpells).Sum(u => u.MaxLevel);
+            Assert.GreaterOrEqual(others + spells, picks + 3);
+        }
+
+        [Test]
+        public void EverySpellSlotHasAKeyAndThereIsAChoiceOfSpells()
+        {
+            Assert.AreEqual(3, Config.magic.maxSpells);
+            Assert.AreEqual(Config.magic.maxSpells, UpgradeText.SpellKeys.Length);
+            Assert.Greater(Config.upgrades.Count(u => u.slot == UpgradeSlot.Spell), Config.magic.maxSpells);
         }
 
         [Test]
@@ -130,8 +140,10 @@ namespace Dawn.Tests
             ChapterDefinition[] chapters = Config.chapters;
             Assert.IsTrue(chapters[chapters.Length - 1].endsWithBoss);
             Assert.AreEqual(EnemyKind.Boss, chapters[chapters.Length - 1].boss);
+            CollectionAssert.AllItemsAreUnique(chapters.Select(c => c.boss));
             foreach (ChapterDefinition chapter in chapters)
             {
+                Assert.IsTrue(chapter.endsWithBoss, chapter.name);
                 Assert.IsNotEmpty(chapter.title);
                 Assert.Greater(chapter.waves.Length, 0);
                 if (chapter.endsWithBoss) Assert.IsNotEmpty(Config.Boss(chapter.boss).subtitle);
@@ -202,7 +214,34 @@ namespace Dawn.Tests
                 CanWalkOut(boss.crackRadius, boss.crackWindup / pace, boss.name + " 균열");
                 CanWalkOut(boss.ringWidth, boss.ringWindup / pace, boss.name + " 고리");
                 CanWalkOut(boss.chargeWidth, boss.chargeWindup / pace, boss.name + " 돌진");
+                CanWalkOut(boss.pressureRadius, boss.pressureWindup, boss.name + " 압박");
+                CanWalkOut(ProjectileSystem.LaneWidth, boss.boomerangWindup / pace, boss.name + " 칼날");
+                CanWalkOut(boss.curtainShift - boss.curtainGap, boss.curtainWindup / pace, boss.name + " 틈으로");
+                CanWalkOut(boss.safeStep - boss.safeRadius, boss.safeWindup / pace, boss.name + " 안전한 빛으로");
+                CanWalkOut(boss.blinkRadius, boss.blinkWindup / pace, boss.name + " 순간이동");
+                CanWalkOut(boss.chaseRadius, boss.chaseWindup / pace, boss.name + " 가시");
+                CanWalkOut(boss.pinWidth, boss.pinWindup / pace, boss.name + " 도는 빛");
+                CanWalkOut(boss.checkerRadius, boss.checkerWindup / pace, boss.name + " 바닥");
+                Assert.Greater(boss.checkerSpacing * Mathf.Sqrt(2) / 2, boss.checkerRadius + Config.player.hurtRadius, boss.name + " 바닥 사이에 설 자리");
             }
+        }
+
+        [Test]
+        public void BossesGetHarderAndPhaseTwoBringsSomethingNew()
+        {
+            var used = new HashSet<BossPattern>();
+            float before = 0;
+            foreach (ChapterDefinition chapter in Config.chapters)
+            {
+                BossStats boss = Config.Boss(chapter.boss);
+                Assert.Greater(Config.Enemy(chapter.boss).health, before, boss.name);
+                before = Config.Enemy(chapter.boss).health;
+                Assert.GreaterOrEqual(boss.phaseOne.Distinct().Count(), 5, boss.name);
+                Assert.Greater(boss.phaseTwo.Length, boss.phaseOne.Length, boss.name);
+                Assert.IsNotEmpty(boss.phaseTwo.Except(boss.phaseOne), boss.name);
+                used.UnionWith(boss.phaseOne.Concat(boss.phaseTwo));
+            }
+            CollectionAssert.AreEquivalent(Enum.GetValues(typeof(BossPattern)), used);
         }
 
         /// <summary>보스의 내려치기는 커서 회피를 한 번 써야 하지만, 회피로는 반드시 빠져나올 수 있다.</summary>

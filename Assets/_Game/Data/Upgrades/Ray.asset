@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3aaa340c2eaefad4a9eac6f7cb151d9a, type: 3}
+  m_Name: Ray
+  m_EditorClassIdentifier: Dawn.Runtime::Dawn.UpgradeDefinition
+  kind: 15
+  slot: 0
+  title: "\uC0C8\uBCBD \uAD11\uC120"
+  description: "\uAD75\uC740 \uBE5B\uC744 \uBFDC\uB294\uB2E4.\n\uCEE4\uC11C\uB97C \uB530\uB77C \uB3C8\uB2E4"
+  color: {r: 1, g: 0.8745098, b: 0.5411765, a: 1}
+  levels:
+  - count: 0
+    damage: 110
+    radius: 0.6
+    seconds: 1
+    cooldown: 9
+    percent: 0
+  - count: 0
+    damage: 130
+    radius: 0.8
+    seconds: 1.4
+    cooldown: 9
+    percent: 0
+  - count: 0
+    damage: 155
+    radius: 1.1
+    seconds: 1.8
+    cooldown: 9
+    percent: 0
+  - count: 0
+    damage: 190
+    radius: 1.5
+    seconds: 2.3
+    cooldown: 8
+    percent: 0
+  countName: 
+  countUnit: "\uAC1C"
+  damageName: "\uCD08\uB2F9 \uD53C\uD574"
+  radiusName: "\uAD75\uAE30"
+  secondsName: "\uC3D8\uB294 \uC2DC\uAC04"
+  cooldownName: "\uC7AC\uC0AC\uC6A9"
+  percentName: 
+  needsA: 0
+  needsB: 0
+  needsLevel: 0

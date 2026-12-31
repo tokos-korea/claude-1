@@ -15,7 +15,7 @@ MonoBehaviour:
   startingSpell: 0
   castRange: 9
   castTime: 0.2
-  spellGap: 0.35
+  maxSpells: 3
   meteorFall: 0.5
   meteorInterval: 0.13
   meteorSpread: 2.7
@@ -25,6 +25,9 @@ MonoBehaviour:
   stormFirstRange: 11
   vortexPull: 8
   vortexKnockback: 15
+  rayLength: 15
+  rayTick: 0.12
+  rayTurn: 150
   crescentSpeed: 21
   crescentReach: 12
   crescentSpread: 17
@@ -34,6 +37,25 @@ MonoBehaviour:
   afterimageDelay: 0.3
   afterimageGap: 0.14
   afterimageKnockback: 9
+  whirlGap: 0.17
+  whirlKnockback: 3
+  markDelay: 0.12
+  markKnockback: 6
+  boltSpeed: 24
+  boltTurn: 620
+  boltRange: 15
+  boltLife: 1.5
+  boltKnockback: 3
+  reflectLimit: 16
+  echoDelay: 0.6
+  noonBlade: 1.2
+  sunPull: 2.5
+  phoenixGuard: 2.4
+  phoenixKnockback: 20
+  overcastDelay: 0.5
+  whimRange: 12
+  whimFreeze: 1.6
+  whimBlast: 2.2
   orbitSpeed: 190
   orbitSize: 0.55
   orbitHitGap: 0.4

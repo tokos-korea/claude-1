@@ -256,6 +256,7 @@ namespace Dawn
             else Game.Fx.Hit(point, hit.Direction, Tint, hit.Heavy);
             Game.Ui.Numbers.Damage(Center + Vector3.up * 0.7f, dealt, hit.Heavy);
 
+            if (!Health.Dead && Game.Magic.Execute.Finish(this)) Health.Damage(Health.Current);
             if (Health.Dead)
             {
                 Die(hit.Direction, hit.Light);
@@ -328,7 +329,7 @@ namespace Dawn
             _knock *= 1.25f;
             _dissolve = 0;
             Game.Fx.Death(Center, direction, Tint, Data.modelScale);
-            Game.Orbs.Drop(Position, Data.orbs);
+            Game.Player.GainLight(Data.light);
             if (!quiet) Game.Time.HitStop(Game.Feel.killHitStop, Game.Feel.hitStopScale);
             Game.Camera.Shake(Game.Feel.killShake * (quiet ? 0.4f : 1));
             Game.Audio.Play(Sfx.Death, 0.9f, 0.14f);

@@ -19,6 +19,8 @@ namespace Dawn
 
         public StormSpell() : base(UpgradeKind.Storm) { }
 
+        public override bool Running => Owned || _chains.Count > 0;
+
         protected override void Cast(Vector3 aim)
         {
             Game.Audio.Play(Sfx.SpellBolt);

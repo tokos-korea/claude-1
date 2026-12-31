@@ -21,7 +21,7 @@ namespace Dawn
         public bool AttackPressed => AttackHeld;
         public bool DashPressed { get; private set; }
         public bool BurstPressed { get; private set; }
-        public bool MagicPressed { get; private set; }
+        public int MagicPressed { get; private set; } = -1;
         public bool PausePressed => false;
         public bool ConfirmPressed { get; private set; }
         public int ChoicePressed { get; private set; } = -1;
@@ -36,8 +36,8 @@ namespace Dawn
         {
             float raw = TimeDirector.RawDelta;
             Move = Vector2.zero;
-            AttackHeld = DashPressed = BurstPressed = MagicPressed = ConfirmPressed = false;
-            ChoicePressed = -1;
+            AttackHeld = DashPressed = BurstPressed = ConfirmPressed = false;
+            ChoicePressed = MagicPressed = -1;
             _dashWait -= dt;
             _castWait -= dt;
 
@@ -86,7 +86,8 @@ namespace Dawn
                 BurstPressed = Game.Player.BurstReady && distance < 6;
                 if (_castWait <= 0 && distance < Game.Config.magic.castRange)
                 {
-                    MagicPressed = true;
+                    for (int slot = 0; slot < Game.Config.magic.maxSpells && MagicPressed < 0; slot++)
+                        if (Game.Magic.SpellAt(slot)?.Ready == true) MagicPressed = slot;
                     _castWait = 0.6f;
                 }
             }

@@ -23,7 +23,14 @@ namespace Dawn
         public MeteorSpell(GameConfig config, Transform root) : base(UpgradeKind.Meteor)
         {
             var kit = new MeshKit(301);
-            kit.Rock(Vector3.one * 0.55f, new Color(1, 0.6f, 0.25f, 0.9f), 0.2f, 7);
+            kit.Rock(Vector3.one * 0.48f, ModelFactory.Rgb("#FF7517", 0.71f), 0.07f, 8);
+            for (int i = 0; i < 13; i++)
+            {
+                float y = i / 6.5f - 0.92f;
+                Vector3 axis = Quaternion.Euler(0, i * 137.5f, 0) * new Vector3(0, y, Mathf.Sqrt(1 - y * y));
+                kit.At(axis * 0.439f, Quaternion.LookRotation(axis).eulerAngles)
+                    .Rock(new Vector3(0.226f, 0.214f, 0.126f), ModelFactory.Rgb(i % 3 == 0 ? "#9A4231" : "#472B3F"), 0.12f, 5);
+            }
             _rocks = new PropPool("Meteors", kit.Build("Meteor"), config.toon, root);
         }
 

@@ -52,7 +52,9 @@ Shader "Dawn/Glow"
                 else if (_Shape > 2.5) mask = pow(saturate(1 - abs(p.y)), _Softness) * saturate(1 - p.x * p.x);
                 else if (_Shape > 1.5) mask = smoothstep(_RingWidth, 0, abs(r - (1 - _RingWidth))) * step(r, 1);
                 else if (_Shape > 0.5) mask = pow(saturate(1 - r), _Softness);
-                return half4(_Color.rgb * i.color.rgb * (mask * i.color.a * _Color.a), 1);
+                half3 light = _Color.rgb * i.color.rgb * (mask * i.color.a * _Color.a);
+                // Roll off overlapping additive highlights while retaining their hue.
+                return half4(light / (1 + 0.17h * max(light.r, max(light.g, light.b))), 1);
             }
             ENDHLSL
         }

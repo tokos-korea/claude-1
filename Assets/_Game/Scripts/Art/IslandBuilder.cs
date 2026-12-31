@@ -13,6 +13,7 @@ namespace Dawn
         private readonly List<Transform> _floaters = new List<Transform>();
         private GameObject _root;
         private Material _emblem;
+        private Material _floor;
         private float _fire;
         private float _fireGoal;
         private float _flameTimer;
@@ -37,18 +38,26 @@ namespace Dawn
             Color glow = new Color(accent.r / peak, accent.g / peak, accent.b / peak, 0.55f);
             _brazierLight = 5;
 
-            Add(Ground(chapter, stone, R), "Ground", _config.toon);
+            _floor = FloorMaterial(chapter.style, R);
+            Add(Ground(chapter, R), "Ground", _floor);
+            Add(Rim(chapter, R, dark), "Coping", _config.toon);
             Add(Underside(chapter, dark, R), "Underside", _config.toon);
 
             Color line = glow * 0.7f;
             line.a = glow.a;
             _emblem = new Material(_config.toon);
             var emblem = new MeshKit(chapter.seed) { Variation = 0 };
-            emblem.At(Vector3.up * 0.045f).FlatRing(2.5f, 2.6f, 48, line).FlatRing(3.05f, 3.09f, 48, line);
-            for (int i = 0; i < 12; i++)
-                emblem.At(Vector3.up * 0.045f, new Vector3(0, i * 30, 0)).FlatRing(i % 3 == 0 ? 1.15f : 2.1f, 2.5f, 1, line, 88.6f, 91.4f);
+            // The painted center stays open. The inlay follows the playable rim.
+            emblem.At(Vector3.up * 0.026f).FlatRing(R - 0.42f, R - 0.39f, 128, line * 0.78f);
             for (int i = 0; i < 48; i++)
-                emblem.At(Vector3.up * 0.045f, new Vector3(0, i * 7.5f, 0)).FlatRing(R - 0.34f, R - 0.28f, 1, line, 0, 4.6f);
+            {
+                float a = i * 7.5f;
+                emblem.At(Vector3.up * 0.03f, new Vector3(0, a, 0))
+                    .FlatRing(R - 0.28f, R - 0.21f, 3, line, 0.8f, 6.7f);
+                if (i % 3 == 0)
+                    emblem.At(Quaternion.Euler(0, a, 0) * Vector3.right * (R - 0.27f) + Vector3.up * 0.04f,
+                        new Vector3(0, a, 90), new Vector3(1, 1, 0.6f)).Crystal(0.12f, 0.38f, 0.26f, 4, line);
+            }
             Add(emblem, "Emblem", _emblem, false);
 
             for (int i = 0; i < 4; i++)
@@ -109,6 +118,7 @@ namespace Dawn
             _braziers.Clear();
             _lights.Clear();
             _floaters.Clear();
+            if (_floor != null) Object.Destroy(_floor);
             if (_emblem != null) Object.Destroy(_emblem);
             if (_root != null) Object.Destroy(_root);
             _root = null;
@@ -121,32 +131,68 @@ namespace Dawn
             return go;
         }
 
-        private static MeshKit Ground(ChapterDefinition chapter, Color stone, float R)
+        private Material FloorMaterial(IslandStyle style, float radius)
         {
-            var kit = new MeshKit(chapter.seed) { Variation = 0.05f };
-            const float size = 1.22f;
-            float dx = size * 1.5f;
-            float dz = size * Mathf.Sqrt(3);
-            int n = Mathf.CeilToInt(R / size) + 2;
-            Color moss = Color.Lerp(stone, chapter.palette.foliage, chapter.style == IslandStyle.Garden || chapter.style == IslandStyle.Grove ? 0.62f : 0.22f);
-            for (int x = -n; x <= n; x++)
-                for (int z = -n; z <= n; z++)
+            // The atlas is in story order, unlike the serialized IslandStyle values.
+            int tile = style switch
+            {
+                IslandStyle.Garden => 0,
+                IslandStyle.Dunes => 1,
+                IslandStyle.Frost => 2,
+                IslandStyle.BellTower => 3,
+                IslandStyle.Grove => 4,
+                _ => 5
+            };
+            var floor = new Material(_config.toon);
+            floor.EnableKeyword("_PAINTED_FLOOR");
+            floor.SetTexture("_Pavement", Resources.Load<Texture2D>("DawnArt/Pavements"));
+            float size = (radius + 2f) * 2;
+            floor.SetVector("_IslandUV", new Vector4(1 / (3 * size), 1 / (2 * size),
+                (tile % 3 + 0.5f) / 3, tile < 3 ? 0.77f : 0.27f));
+            floor.SetColor("_RimColor", Color.black);
+            floor.SetColor("_Tint", style switch
+            {
+                IslandStyle.Dunes => new Color(0.73f, 0.74f, 0.85f),
+                IslandStyle.Frost => new Color(0.72f, 0.77f, 0.85f),
+                IslandStyle.Grove => new Color(0.75f, 1, 0.96f),
+                IslandStyle.Throne => new Color(0.94f, 1, 1),
+                _ => Color.white
+            });
+            return floor;
+        }
+
+        private static MeshKit Ground(ChapterDefinition chapter, float R)
+        {
+            var kit = new MeshKit(chapter.seed) { Variation = 0 };
+            // One continuous disc allows the painting to span the arena without seams.
+            kit.Lathe(new[] { new Vector2(R + 0.1f, -1.1f), new Vector2(R + 0.48f, -0.3f),
+                new Vector2(R + 0.37f, 0) }, 128, ModelFactory.Rgb("#333550"), 0, new Color(1, 1, 1, 0));
+            return kit;
+        }
+
+        private static MeshKit Rim(ChapterDefinition chapter, float radius, Color dark)
+        {
+            var kit = new MeshKit(chapter.seed + 404);
+            Color stone = chapter.palette.stone;
+            stone.a = 0;
+            bool wild = chapter.style == IslandStyle.Garden || chapter.style == IslandStyle.Grove;
+            for (int i = 0; i < 96; i++)
+            {
+                float a = i * 3.75f;
+                Quaternion turn = Quaternion.Euler(0, a, 0);
+                Vector3 at = turn * Vector3.forward * (radius + 0.31f);
+                kit.At(at + Vector3.down * kit.Random(0.2f, 0.34f), new Vector3(kit.Random(-8, 8), a, 0))
+                   .Box(new Vector3(radius * 0.065f, 0.64f, kit.Random(0.55f, 0.94f)), Color.Lerp(dark, stone, kit.Random(0.3f, 0.87f)), 0.93f);
+                if (!wild || i % 5 >= 3) continue;
+                Color leaf = Color.Lerp(chapter.palette.foliage, new Color(0.11f, 0.65f, 0.51f), 0.35f);
+                leaf.a = 0;
+                for (int k = 0; k < 8; k++)
                 {
-                    var p = new Vector3(x * dx, 0, (z + (x & 1) * 0.5f) * dz);
-                    float distance = p.magnitude;
-                    if (distance > R + 0.9f + kit.Random(-0.5f, 0.6f)) continue;
-                    float edge = Mathf.InverseLerp(R - 0.4f, R + 1.2f, distance);
-                    float top = kit.Random(-0.035f, 0.02f) - edge * kit.Random(0.05f, 0.55f);
-                    float patch = Mathf.PerlinNoise(p.x * 0.17f + chapter.seed, p.z * 0.17f + 40);
-                    Color color = Color.Lerp(stone, moss, Mathf.SmoothStep(0, 1, (patch - 0.42f) * 5));
-                    color = Color.Lerp(color, color * 0.62f, kit.Random(0f, 1f) * 0.45f);
-                    color = Color.Lerp(color, color * 0.7f, Mathf.InverseLerp(R * 0.35f, R, distance));
-                    color.a = 0;
-                    kit.At(p).Lathe(new[]
-                    {
-                        new Vector2(size * 0.97f, -1.1f), new Vector2(size * 0.97f, top - 0.07f), new Vector2(size * 0.94f, top)
-                    }, 6, color);
+                    Vector3 p = at + turn * new Vector3(kit.Random(-0.57f, 0.57f), 0.1f, kit.Random(-0.74f, 0.32f));
+                    kit.At(p, new Vector3(kit.Random(28, 72), kit.Random(0, 360), 0), new Vector3(1, 1, 0.31f))
+                        .Crystal(0.16f, kit.Random(0.28f, 0.76f), 0.18f, 4, dark, leaf);
                 }
+            }
             return kit;
         }
 
@@ -176,6 +222,15 @@ namespace Dawn
             kit.At(position).Lathe(new[] { new Vector2(0.55f, 0), new Vector2(0.48f, 0.2f), new Vector2(0.22f, 0.3f), new Vector2(0.18f, 0.85f), new Vector2(0.3f, 0.95f) }, 8, stone);
             kit.At(position + Vector3.up * 0.92f).Lathe(new[] { new Vector2(0.24f, 0), new Vector2(0.56f, 0.25f), new Vector2(0.6f, 0.36f), new Vector2(0.46f, 0.32f) }, 8, metal);
             kit.At(position + Vector3.up * 1.2f).Lathe(new[] { new Vector2(0.44f, 0), new Vector2(0.3f, 0.1f) }, 7, new Color(1, 0.6f, 0.25f, 1));
+            Color brass = ModelFactory.Rgb("#DBA464", 0.08f);
+            kit.At(position).Lathe(new[] { new Vector2(0.5f, 0.17f), new Vector2(0.46f, 0.24f) }, 12, brass);
+            kit.At(position + Vector3.up * 1.23f).FlatRing(0.45f, 0.62f, 16, brass);
+            for (int i = 0; i < 8; i++)
+            {
+                var turn = Quaternion.Euler(0, i * 45, 0);
+                kit.At(position + turn * new Vector3(0, 1.2f, 0.54f), new Vector3(18, i * 45, 0))
+                    .Crystal(0.105f, i % 2 == 0 ? 0.39f : 0.2f, 0.2f, 4, metal, brass);
+            }
             Add(kit, "Brazier", _config.toon);
             _braziers.Add(position);
 
@@ -196,6 +251,9 @@ namespace Dawn
             {
                 new Vector2(radius * 1.12f, 0), new Vector2(radius, 0.18f), new Vector2(radius * 0.88f, height * 0.6f), new Vector2(radius * 0.92f, height)
             }, 8, stone, broken ? 0.04f : 0.01f);
+            Color band = ModelFactory.Rgb("#B89060", 0.04f);
+            kit.At(p).Lathe(new[] { new Vector2(radius * 1.09f, 0.26f), new Vector2(radius * 1.1f, 0.34f) }, 12, band);
+            kit.At(p + Vector3.up * (height - 0.1f)).Lathe(new[] { new Vector2(radius, 0), new Vector2(radius * 1.09f, 0.08f) }, 12, band);
             if (broken)
                 for (int i = 0; i < 4; i++)
                     kit.At(p + new Vector3(kit.Random(-0.4f, 0.4f) * radius, height + kit.Random(-0.05f, 0.25f), kit.Random(-0.4f, 0.4f) * radius), new Vector3(kit.Random(-20, 20), kit.Random(0, 90), kit.Random(-20, 20)), Vector3.one * radius)
@@ -274,7 +332,10 @@ namespace Dawn
                 }
                 if (i % 5 != 0) continue;
                 Vector3 f = p + new Vector3(0.1f, 0.5f, 0);
-                kit.At(f).Crystal(0.075f, 0.11f, 0.05f, 5, petal);
+                kit.At(f).Crystal(0.052f, 0.055f, 0.05f, 5, petal);
+                for (int k = 0; k < 5; k++)
+                    kit.At(f, new Vector3(64, k * 72, 0), new Vector3(1, 1, 0.34f))
+                       .Crystal(0.072f, 0.18f, 0.02f, 4, new Color(0.9f, 0.89f, 0.8f, 0.08f));
             }
             Add(kit, "Grass", _config.grass, false);
         }
@@ -329,8 +390,6 @@ namespace Dawn
                 Vector3 p = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (R + kit.Random(0.5f, 1.5f)) + Vector3.down * 0.4f;
                 kit.At(p, new Vector3(Mathf.Sin(a) * 16, 0, -Mathf.Cos(a) * 16)).Crystal(kit.Random(0.3f, 0.62f), height, 0.8f, 5, dark, stone);
             }
-            Color scar = glow * 0.45f;
-            scar.a = 0.12f;
             Vector3 throne = new Vector3(0, -0.2f, R + 1.6f);
             for (int i = 0; i < 4; i++) kit.At(throne + new Vector3(0, i * 0.35f, i * 0.5f)).Box(new Vector3(6.4f - i, 0.42f, 3.2f - i * 0.5f), i % 2 == 0 ? stone : dark, 0.97f);
             kit.At(throne + new Vector3(0, 3, 1.4f)).Box(new Vector3(1.9f, 4.2f, 0.5f), dark, 0.72f);
@@ -338,12 +397,6 @@ namespace Dawn
             kit.At(throne + new Vector3(0, 4.4f, 2.1f)).Torus(4.6f, 0.2f, 40, stone).Torus(4.2f, 0.06f, 40, glow);
             for (int i = 0; i < 16; i++)
                 kit.At(throne + new Vector3(0, 4.4f, 2.1f) + Quaternion.Euler(0, 0, i * 22.5f) * Vector3.up * 4.8f, new Vector3(0, 0, i * 22.5f)).Crystal(0.18f, i % 2 == 0 ? 1.5f : 0.8f, 0.2f, 4, stone, dark);
-            for (int i = 0; i < 6; i++)
-            {
-                float a = i * 60 + 30;
-                for (int k = 0; k < 3; k++)
-                    kit.At(new Vector3(0, 0.05f, 0), new Vector3(0, a + ((k & 1) == 0 ? 3 : -2.5f), 0)).FlatRing(3.4f + k * 2, 5.2f + k * 2, 1, scar, 0, 0.6f - k * 0.1f);
-            }
             Add(kit, "Ruins", _config.toon);
         }
 
@@ -361,8 +414,8 @@ namespace Dawn
                 float a = (15 + i * 19 + kit.Random(-5, 5)) * Mathf.Deg2Rad;
                 Vector3 p = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (R + kit.Random(0.6f, 2)) + Vector3.down * 0.5f;
                 float height = kit.Random(1.8f, 5.6f);
-                kit.At(p, new Vector3(kit.Random(-14, 14), i * 50, kit.Random(-18, 18))).Crystal(kit.Random(0.4f, 0.85f), height, 0.8f, 6, dark, glass);
-                kit.At(p + new Vector3(0.6f, 0, -0.4f), new Vector3(10, i * 70, 24)).Crystal(0.3f, height * 0.5f, 0.6f, 5, dark, glass);
+                kit.At(p, new Vector3(kit.Random(-14, 14), i * 50, kit.Random(-18, 18))).Prism(kit.Random(0.4f, 0.85f), height, dark, glass);
+                kit.At(p + new Vector3(0.6f, 0, -0.4f), new Vector3(10, i * 70, 24)).Prism(0.3f, height * 0.5f, dark, glass);
             }
             for (int i = 0; i < 14; i++)
             {
@@ -375,8 +428,8 @@ namespace Dawn
                 float a = degrees * Mathf.Deg2Rad;
                 Vector3 p = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * R * 0.56f;
                 bool tall = degrees < 180;
-                kit.At(p, new Vector3(5, degrees, -7)).Crystal(0.55f, tall ? 2.2f : 0.7f, 0.5f, 6, dark, glass);
-                kit.At(p + new Vector3(0.45f, 0, -0.25f), new Vector3(8, 0, -30)).Crystal(0.28f, tall ? 1.2f : 0.5f, 0.3f, 5, dark, glass);
+                kit.At(p, new Vector3(5, degrees, -7)).Prism(0.55f, tall ? 2.2f : 0.7f, dark, glass);
+                kit.At(p + new Vector3(0.45f, 0, -0.25f), new Vector3(8, 0, -30)).Prism(0.28f, tall ? 1.2f : 0.5f, dark, glass);
                 arena.AddObstacle(p, 0.72f);
             }
             // 모래에 묻힌 큰 문
@@ -384,6 +437,20 @@ namespace Dawn
             for (int side = -1; side <= 1; side += 2) kit.At(gate + new Vector3(side * 3.1f, 3.2f, 0), new Vector3(0, 0, side * -3)).Box(new Vector3(1.5f, 6.8f, 1.4f), stone, 0.82f);
             kit.At(gate + new Vector3(0.2f, 6.9f, 0), new Vector3(0, 0, -4)).Box(new Vector3(8.4f, 1.1f, 1.7f), dark, 0.94f);
             kit.At(gate + new Vector3(0.2f, 5.2f, 0.1f)).Torus(1.05f, 0.12f, 24, glow);
+            Color band = ModelFactory.Rgb("#E4AA59", 0.09f);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var basePoint = gate + new Vector3(side * 3.1f, 3.2f, 0);
+                var tilt = new Vector3(0, 0, side * -3);
+                for (int k = 0; k < 3; k++)
+                    kit.At(basePoint + Quaternion.Euler(tilt) * Vector3.up * (2.1f + k * 0.4f), tilt)
+                       .Box(new Vector3(1.5f, k == 1 ? 0.28f : 0.09f, 1.42f), k == 1 ? dark : band);
+                kit.At(basePoint + Vector3.back * 0.68f, tilt).Crystal(0.15f, 1.72f, 1.1f, 4, band);
+            }
+            kit.At(gate + new Vector3(0.2f, 5.2f, 0.1f)).Torus(1.36f, 0.045f, 32, band);
+            for (int n = 0; n < 12; n++)
+                kit.At(gate + new Vector3(0.2f, 5.2f, 0.1f) + Quaternion.Euler(0, 0, n * 30) * Vector3.up * 1.36f,
+                    new Vector3(0, 0, n * 30)).Crystal(0.096f, n % 3 == 0 ? 0.55f : 0.23f, 0.17f, 4, band);
             Add(kit, "Ruins", _config.toon);
         }
 
@@ -397,7 +464,7 @@ namespace Dawn
             {
                 float a = (8 + i * 11.8f + kit.Random(-3, 3)) * Mathf.Deg2Rad;
                 Vector3 p = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (R + kit.Random(0.5f, 1.8f)) + Vector3.down * 0.6f;
-                kit.At(p, new Vector3(kit.Random(-8, 8), i * 40, kit.Random(-10, 10))).Crystal(kit.Random(0.35f, 0.75f), kit.Random(1.6f, 4.8f), 0.8f, 6, Color.Lerp(dark, ice, 0.5f), ice);
+                kit.At(p, new Vector3(kit.Random(-8, 8), i * 40, kit.Random(-10, 10))).Prism(kit.Random(0.35f, 0.75f), kit.Random(1.6f, 4.8f), ModelFactory.Rgb("#225381"), ice);
             }
             for (int i = 0; i < 18; i++)
             {
@@ -410,8 +477,8 @@ namespace Dawn
                 float a = angles[i] * Mathf.Deg2Rad;
                 Vector3 p = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * R * 0.6f;
                 bool tall = angles[i] < 180;
-                kit.At(p, new Vector3(4, i * 30, 6)).Crystal(0.5f, tall ? 2.5f : 0.75f, 0.4f, 6, Color.Lerp(dark, ice, 0.6f), ice);
-                kit.At(p + new Vector3(-0.4f, 0, 0.2f), new Vector3(0, 0, 26)).Crystal(0.26f, tall ? 1.3f : 0.45f, 0.3f, 5, ice);
+                kit.At(p, new Vector3(4, i * 30, 6)).Prism(0.5f, tall ? 2.5f : 0.75f, ModelFactory.Rgb("#225381"), ice);
+                kit.At(p + new Vector3(-0.4f, 0, 0.2f), new Vector3(0, 0, 26)).Prism(0.26f, tall ? 1.3f : 0.45f, ModelFactory.Rgb("#225381"), ice);
                 arena.AddObstacle(p, 0.66f);
             }
             foreach (float x in new[] { -0.75f, -0.45f, 0.5f, 0.82f })
@@ -420,9 +487,6 @@ namespace Dawn
                 kit.At(p).Lathe(new[] { new Vector2(0.2f, 0), new Vector2(0.14f, 1.2f) }, 6, dark);
                 for (int k = 0; k < 4; k++) kit.At(p + Vector3.up * (0.9f + k * 0.75f), new Vector3(0, k * 30, 0)).Lathe(new[] { new Vector2(1.25f - k * 0.26f, 0), new Vector2(0.1f, 1.05f) }, 7, Color.Lerp(chapter.palette.foliage, dark, 0.3f), 0.06f, snow);
             }
-            Color crack = glow * 0.5f;
-            crack.a = 0.14f;
-            for (int i = 0; i < 9; i++) kit.At(new Vector3(0, 0.05f, 0), new Vector3(0, i * 40 + 11, 0)).FlatRing(3.5f + i % 3, 5.6f + i % 3 * 1.6f, 1, crack, 0, 0.7f);
             Add(kit, "Ruins", _config.toon);
         }
 

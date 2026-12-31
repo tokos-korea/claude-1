@@ -148,6 +148,27 @@ namespace Dawn
         }
 
         /// <summary>울퉁불퉁한 덩어리.</summary>
+        public MeshKit Prism(float radius, float height, Color baseColor, Color tip)
+        {
+            const int sides = 6;
+            var center = Vector3.up * (height * 0.36f);
+            var apex = Vector3.up * height;
+            for (int i = 0; i < sides; i++)
+            {
+                Vector3 a = Quaternion.Euler(0, i * 60, 0) * Vector3.forward * radius;
+                Vector3 b = Quaternion.Euler(0, (i + 1) * 60, 0) * Vector3.forward * radius;
+                Vector3 c = a * 0.72f + apex * (i % 2 == 0 ? 0.57f : 0.73f);
+                Vector3 d = b * 0.72f + apex * (i % 2 == 0 ? 0.73f : 0.57f);
+                a += Vector3.down * 0.28f;
+                b += Vector3.down * 0.28f;
+                float shade = 0.25f + (i % 3) * 0.15f;
+                Face(a, b, c, Color.Lerp(baseColor, tip, shade), center);
+                Face(b, d, c, Color.Lerp(baseColor, tip, shade + 0.21f), center);
+                Face(c, d, apex, Color.Lerp(tip, new Color(1, 1, 1, 0.12f), 0.08f * (i % 3)), center);
+            }
+            return this;
+        }
+
         public MeshKit Rock(Vector3 radius, Color color, float jitter = 0.18f, int sides = 7)
         {
             const int rows = 4;

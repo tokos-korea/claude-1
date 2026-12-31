@@ -11,7 +11,8 @@ namespace Dawn
         bool AttackPressed { get; }
         bool DashPressed { get; }
         bool BurstPressed { get; }
-        bool MagicPressed { get; }
+        /// <summary>쓰려는 마법 칸. 0~2 (Q, E, R), 누르지 않았으면 -1.</summary>
+        int MagicPressed { get; }
         bool PausePressed { get; }
         bool ConfirmPressed { get; }
         /// <summary>0~2, 선택하지 않았으면 -1.</summary>

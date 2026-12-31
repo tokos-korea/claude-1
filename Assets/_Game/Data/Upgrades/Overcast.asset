@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3aaa340c2eaefad4a9eac6f7cb151d9a, type: 3}
+  m_Name: Overcast
+  m_EditorClassIdentifier: Dawn.Runtime::Dawn.UpgradeDefinition
+  kind: 26
+  slot: 6
+  title: "\uACB9\uCE5C \uC8FC\uBB38"
+  description: "\uB9C8\uBC95\uC744 \uC5EC\uB7EC \uBC88 \uC4F0\uBA74\n\uD55C \uBC88\uC740 \uACB9\uCCD0 \uB098\uAC04\uB2E4"
+  color: {r: 0.8039216, g: 0.72156864, b: 1, a: 1}
+  levels:
+  - count: 4
+    damage: 0
+    radius: 0
+    seconds: 0
+    cooldown: 0
+    percent: 10
+  - count: 3
+    damage: 0
+    radius: 0
+    seconds: 0
+    cooldown: 0
+    percent: 15
+  - count: 2
+    damage: 0
+    radius: 0
+    seconds: 0
+    cooldown: 0
+    percent: 22
+  - count: 1
+    damage: 0
+    radius: 0
+    seconds: 0
+    cooldown: 0
+    percent: 30
+  countName: "\uD544\uC694\uD55C \uC2DC\uC804"
+  countUnit: "\uBC88"
+  damageName: "\uD53C\uD574"
+  radiusName: "\uBC94\uC704"
+  secondsName: 
+  cooldownName: "\uC7AC\uC0AC\uC6A9"
+  percentName: "\uBE68\uB77C\uC9C0\uB294 \uC7AC\uC0AC\uC6A9"
+  needsA: 0
+  needsB: 0
+  needsLevel: 0

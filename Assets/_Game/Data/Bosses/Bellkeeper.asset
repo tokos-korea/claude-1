@@ -15,14 +15,17 @@ MonoBehaviour:
   kind: 12
   subtitle: "\uC544\uCE68 \uC885\uC744 \uBA48\uCD98 \uC790"
   phaseTwoText: "\uC885\uC774 \uAC70\uAFB8\uB85C \uC6B8\uB9B0\uB2E4"
-  phaseOne: 03000000020000000400000007000000i
-  phaseTwo: 0400000003000000050000000200000007000000i
+  phaseOne: 03000000020000000f000000040000000e00000007000000i
+  phaseTwo: 0f00000004000000030000000e00000005000000020000000800000007000000i
   phaseTwoAt: 0.5
-  phaseTwoSpeed: 1.25
+  phaseTwoSpeed: 1.3
   introTime: 3.2
   phaseChangeTime: 1.8
   deathTime: 2.6
-  restAfterPattern: 0.7
+  restAfterPattern: 0.4
+  pressureInterval: 3.3
+  pressureRadius: 1.9
+  pressureWindup: 0.8
   leaps: 1
   slamRadius: 4.2
   slamRange: 5.5
@@ -37,22 +40,22 @@ MonoBehaviour:
   chargeLength: 15
   chargeWidth: 1.7
   chargeWindup: 0.75
-  volleys: 3
-  orbsPerVolley: 14
-  volleyWindup: 0.65
-  volleyInterval: 0.25
+  volleys: 4
+  orbsPerVolley: 15
+  volleyWindup: 0.8
+  volleyInterval: 0.1
   orbSpeed: 7.5
   rings: 4
   ringWidth: 3.4
   ringWindup: 1.05
   ringInterval: 0.5
   ringWaves: 2
-  beamLines: 2
-  beamWaves: 3
+  beamLines: 3
+  beamWaves: 5
   beamWidth: 0.9
   beamWindup: 0.85
-  beamInterval: 0.7
-  rainCount: 12
+  beamInterval: 0.6
+  rainCount: 18
   rainRadius: 2
   rainWindup: 0.95
   rainInterval: 0.13
@@ -63,5 +66,45 @@ MonoBehaviour:
   crackGap: 2.5
   crackWindup: 0.75
   crackInterval: 0.12
+  spiralArms: 3
+  spiralShots: 26
+  spiralStep: 13
+  spiralInterval: 0.17
+  boomerangWaves: 2
+  boomerangLanes: 7
+  boomerangAngle: 17
+  boomerangSpeed: 15
+  boomerangWindup: 0.6
+  curtainWaves: 3
+  curtainGap: 1.6
+  curtainShift: 3.6
+  curtainWindup: 1
+  curtainInterval: 1.15
+  safeWaves: 3
+  safeRadius: 2.3
+  safeStep: 5
+  safeWindup: 1.15
+  blinks: 3
+  blinkRadius: 2.7
+  blinkWindup: 0.85
+  blinkRays: 4
+  chaseHeads: 2
+  chaseSteps: 16
+  chaseRadius: 1.4
+  chaseGap: 1.9
+  chaseTurn: 38
+  chaseWindup: 0.7
+  chaseInterval: 0.2
+  pinArms: 3
+  pinSteps: 30
+  pinStep: 8
+  pinWidth: 0.75
+  pinWindup: 0.8
+  pinInterval: 0.18
+  checkerBeats: 4
+  checkerSpacing: 4
+  checkerRadius: 1.9
+  checkerWindup: 0.85
+  checkerInterval: 0.95
   summonKind: 5
-  summonCount: 4
+  summonCount: 5

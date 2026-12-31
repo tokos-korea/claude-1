@@ -11,6 +11,8 @@ Shader "Dawn/Toon"
         [HDR] _DissolveColor ("Dissolve Edge", Color) = (6,2,3,1)
         _Dissolve ("Dissolve", Range(0, 1.1)) = 0
         _Wind ("Wind", Range(0, 1)) = 0
+        [NoScaleOffset] _Pavement ("Island paintings", 2D) = "white" {}
+        _IslandUV ("Atlas scale and center", Vector) = (0,0,0,0)
     }
     SubShader
     {
@@ -30,7 +32,11 @@ Shader "Dawn/Toon"
             half _Flash;
             half _Dissolve;
             half _Wind;
+            float4 _IslandUV;
         CBUFFER_END
+
+        TEXTURE2D(_Pavement);
+        SAMPLER(sampler_Pavement);
 
         struct Attributes
         {
@@ -64,6 +70,7 @@ Shader "Dawn/Toon"
             #pragma target 3.5
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_local_fragment _ _PAINTED_FLOOR
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
             #pragma multi_compile_fragment _ _CLUSTER_LIGHT_LOOP
@@ -131,6 +138,12 @@ Shader "Dawn/Toon"
                 #endif
 
                 half3 color = albedo * light * lerp(0.75, 1, ao);
+                #if defined(_PAINTED_FLOOR)
+                    float2 uv = i.positionOS.xz * _IslandUV.xy + _IslandUV.zw;
+                    half3 paint = SAMPLE_TEXTURE2D(_Pavement, sampler_Pavement, uv).rgb;
+                    half3 stone = paint * _Tint.rgb * (0.46h + 0.54h * light) * lerp(0.65h, 1, ao);
+                    color = lerp(color, stone * i.color.r, saturate(n.y));
+                #endif
 
                 half fresnel = pow(1 - saturate(dot(n, view)), _RimPower);
                 color += _RimColor.rgb * fresnel * (0.35 + 0.65 * saturate(n.y * 0.5 + 0.5));

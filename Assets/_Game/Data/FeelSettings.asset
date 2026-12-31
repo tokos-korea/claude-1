@@ -19,8 +19,8 @@ MonoBehaviour:
   perfectDodgeScale: 0.3
   perfectDodgeTime: 0.55
   hurtHitStop: 0.1
-  cameraPitch: 51
-  cameraDistance: 21
+  cameraPitch: 56
+  cameraDistance: 24.5
   cameraFov: 34
   cameraFollow: 6
   cameraLookAhead: 1.6

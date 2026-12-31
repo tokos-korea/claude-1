@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -17,7 +18,7 @@ namespace Dawn.Tests
             _feel.hitsPerMultiplier = 10;
             _feel.maxMultiplier = 3;
             _feel.chainWindow = 2;
-            _run = new RunState(_feel);
+            _run = new RunState(_feel, 3);
         }
 
         [TearDown]
@@ -34,10 +35,11 @@ namespace Dawn.Tests
             return item;
         }
 
-        private UpgradeDefinition Upgrade(UpgradeKind kind, int levels)
+        private UpgradeDefinition Upgrade(UpgradeKind kind, int levels, UpgradeSlot slot = UpgradeSlot.Aura)
         {
             var upgrade = Make<UpgradeDefinition>();
             upgrade.kind = kind;
+            upgrade.slot = slot;
             upgrade.countName = "수";
             upgrade.levels = new UpgradeLevel[levels];
             for (int i = 0; i < levels; i++) upgrade.levels[i] = new UpgradeLevel { count = i + 1, damage = 10 * (i + 1), radius = 2 };
@@ -117,6 +119,34 @@ namespace Dawn.Tests
             for (int seed = 0; seed < 30; seed++) CollectionAssert.DoesNotContain(_run.Offer(pool, 3, new System.Random(seed)), inferno);
             _run.Take(ember);
             for (int seed = 0; seed < 30; seed++) CollectionAssert.Contains(_run.Offer(pool, 3, new System.Random(seed)), inferno);
+        }
+
+        [Test]
+        public void ThreeSpellsAtMostAndTheyKeepTheirSlots()
+        {
+            UpgradeDefinition[] spells = new[] { UpgradeKind.Frost, UpgradeKind.Meteor, UpgradeKind.Storm, UpgradeKind.Vortex }.Select(k => Upgrade(k, 3, UpgradeSlot.Spell)).ToArray();
+            UpgradeDefinition orbit = Upgrade(UpgradeKind.Orbit, 3, UpgradeSlot.Aura);
+            for (int i = 0; i < 3; i++)
+            {
+                Assert.AreEqual(i, _run.SpellSlot(spells[i].kind), "얻기 전에 들어갈 칸");
+                _run.Take(spells[i]);
+                if (i == 0) _run.Take(orbit);
+            }
+            _run.Take(spells[3]);
+            Assert.AreEqual(0, _run.Level(UpgradeKind.Vortex));
+            _run.Take(spells[1]);
+            for (int i = 0; i < 3; i++) Assert.AreSame(spells[i], _run.SpellAt(i));
+            Assert.IsTrue(_run.CanTake(spells[0]), "가진 마법은 단계를 올릴 수 있다");
+            for (int seed = 0; seed < 50; seed++) CollectionAssert.DoesNotContain(_run.Offer(spells.Append(orbit).ToArray(), 3, new System.Random(seed)), spells[3]);
+        }
+
+        [Test]
+        public void OfferAlwaysLetsYouLevelSomethingYouHave()
+        {
+            UpgradeDefinition orbit = Upgrade(UpgradeKind.Orbit, 3);
+            UpgradeDefinition[] pool = new[] { UpgradeKind.Ember, UpgradeKind.Thunder, UpgradeKind.Gale, UpgradeKind.Mark, UpgradeKind.Whirl, UpgradeKind.Sun, UpgradeKind.Noon }.Select(k => Upgrade(k, 3)).Append(orbit).ToArray();
+            _run.Take(orbit);
+            for (int seed = 0; seed < 50; seed++) CollectionAssert.Contains(_run.Offer(pool, 3, new System.Random(seed)), orbit);
         }
 
         [Test]

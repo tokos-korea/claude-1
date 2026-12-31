@@ -51,9 +51,12 @@ Shader "Dawn/CloudSea"
                 float2 warp = float2(DawnNoise(p * 0.8 + t), DawnNoise(p * 0.8 - t + 9.1));
                 float low = DawnNoise(p + warp * 1.6 + float2(t, t * 0.4));
                 float high = DawnNoise(p * 2.7 + warp * 2.2 - float2(t * 1.6, 0));
-                float cloud = low * 0.68 + high * 0.32;
+                float curls = DawnNoise(p * 6.5 + warp * 3.8 + t);
+                float cloud = low * 0.56 + high * 0.28 + curls * 0.16;
                 half3 color = lerp(_Deep.rgb, _Cloud.rgb, smoothstep(0.22, 0.62, cloud));
                 color = lerp(color, _Crest.rgb, smoothstep(0.6, 0.85, cloud) * 0.75);
+                half silver = smoothstep(0.52, 0.58, cloud) * (1.0 - smoothstep(0.58, 0.69, cloud));
+                color += _Crest.rgb * (0.13h * silver + 0.025h * curls);
                 float dist = length(i.positionWS.xz);
                 color = lerp(color, _Horizon.rgb, smoothstep(60, 230, dist) * 0.6);
                 return half4(color, 1 - smoothstep(70, 260, dist));

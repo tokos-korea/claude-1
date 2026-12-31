@@ -21,7 +21,7 @@ MonoBehaviour:
   knockbackResist: 0
   stagger: 0.3
   score: 140
-  orbs: 3
+  light: 3
   spawnTime: 0.5
   attackRange: 9
   windup: 0.58

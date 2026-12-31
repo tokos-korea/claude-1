@@ -12,5 +12,6 @@ namespace Dawn
         [Min(0), Tooltip("m")] public float radius;
         [Min(0), Tooltip("효과가 이어지는 시간 (초)")] public float seconds;
         [Min(0), Tooltip("다시 쓸 수 있을 때까지 (초)")] public float cooldown;
+        [Min(0), Tooltip("%")] public float percent;
     }
 }

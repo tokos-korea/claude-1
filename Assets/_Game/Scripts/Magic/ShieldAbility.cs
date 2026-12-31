@@ -16,7 +16,9 @@ namespace Dawn
         public float Charge => Owned ? 1 - Mathf.Clamp01(_left / Mathf.Max(0.01f, Level.cooldown)) : 0;
 
         public ShieldAbility(GameConfig config, Transform root) : base(UpgradeKind.Shield) =>
-            _pool = new PropPool("Shield", new MeshKit(307) { Variation = 0 }.Crystal(0.2f, 0.55f, 0.55f, 4, new Color(1, 0.9f, 0.65f, 0.9f)).Build("Plate"), config.toon, root);
+            _pool = new PropPool("Shield", new MeshKit(307) { Variation = 0 }
+                .Crystal(0.19f, 0.46f, 0.46f, 4, ModelFactory.Rgb("#DC9830", 0.24f))
+                .Crystal(0.22f, 0.28f, 0.28f, 4, ModelFactory.Rgb("#FFE6A3", 0.38f)).Build("Plate"), config.toon, root);
 
         public void Refresh() => _left = 0;
 

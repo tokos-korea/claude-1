@@ -84,9 +84,10 @@ namespace Dawn
             RectTransform choice = UiKit.Stretch("Choice", _canvas);
             _choice = UiKit.Group(choice.gameObject);
             Image veil = UiKit.Stretch("Veil", choice).gameObject.AddComponent<Image>();
-            veil.color = new Color(0.02f, 0.015f, 0.04f, 0.66f);
+            veil.color = new Color(0.012f, 0.035f, 0.095f, 0.8f);
             veil.raycastTarget = false;
             UiKit.Label("Heading", choice, mid, mid, new Vector2(0, 330), new Vector2(1200, 80), 50, UiKit.Ivory, TextAnchor.MiddleCenter, true, "축복을 하나 고르세요");
+            UiKit.Flourish(choice, mid, new Vector2(0, 279), 550, UiKit.Gold);
             for (int i = 0; i < _cards.Length; i++)
             {
                 int index = i;
@@ -97,29 +98,35 @@ namespace Dawn
 
             RectTransform title = UiKit.Stretch("Title", _canvas);
             _title = UiKit.Group(title.gameObject);
-            UiKit.Image("Shade", title, left, left, Vector2.zero, new Vector2(1150, 2400), new Color(0.01f, 0.015f, 0.04f, 0.72f), UiKit.Fade);
-            UiKit.Label("Name", title, left, left, new Vector2(130, 175), new Vector2(1100, 190), 148, UiKit.Ivory, TextAnchor.MiddleLeft, true, "새벽지기");
-            UiKit.Image("Line", title, left, left, new Vector2(140, 78), new Vector2(94, 4), UiKit.Gold);
-            UiKit.Label("Line2", title, left, left, new Vector2(138, 32), new Vector2(900, 50), 30, new Color(1, 0.957f, 0.863f, 0.88f), TextAnchor.MiddleLeft, false, "밤을 베어, 아침을 되찾아라");
-            UiButton.Create(title, left, new Vector2(122, -78), "시작하기", 40, () => StartRequested?.Invoke());
-            UiButton.Create(title, left, new Vector2(122, -158), "끝내기", 32, () => QuitRequested?.Invoke());
-            UiKit.Label("Keys", title, Vector2.zero, Vector2.zero, new Vector2(138, 72), new Vector2(1300, 40), 23, new Color(1, 0.957f, 0.863f, 0.72f), TextAnchor.LowerLeft, false,
-                "이동 WASD     공격 왼쪽 클릭     회피 Space     마법 E     새벽빛 오른쪽 클릭");
+            Vector2 menu = new Vector2(0.235f, 0.5f);
+            UiKit.Painting(title, "Daybreak", mid, Vector2.zero);
+            UiKit.Image("Shade", title, left, left, Vector2.zero, new Vector2(1180, 2400), new Color(0.008f, 0.026f, 0.085f, 0.44f), UiKit.Fade);
+            UiKit.Painting(title, "Wordmark", menu, new Vector2(0, 210), 755);
+            UiKit.Label("Line2", title, menu, mid, new Vector2(0, 12), new Vector2(680, 58), 31, UiKit.Ivory, TextAnchor.MiddleCenter, false, "밤을 베어, 아침을 되찾아라");
+            UiKit.Flourish(title, menu, new Vector2(0, -40), 430, UiKit.Gold);
+            UiButton.Create(title, menu, new Vector2(-190, -123), "시작하기", 40, () => StartRequested?.Invoke());
+            UiButton.Create(title, menu, new Vector2(-190, -210), "끝내기", 32, () => QuitRequested?.Invoke());
+            UiKit.Image("Foot", title, Vector2.zero, mid, new Vector2(380, -70), new Vector2(2850, 690), new Color(0.01f, 0.025f, 0.07f, 0.92f), UiKit.Soft);
+            UiKit.Label("Keys", title, Vector2.zero, Vector2.zero, new Vector2(65, 44), new Vector2(1300, 40), 23, new Color(0.83f, 0.89f, 1), TextAnchor.LowerLeft, false,
+                "이동  <b>WASD</b>     공격  <b>왼쪽 클릭</b>     회피  <b>Space</b>     마법  <b>Q E R</b>     새벽빛  <b>오른쪽 클릭</b>");
 
             RectTransform pause = UiKit.Stretch("Pause", _canvas);
             _pause = UiKit.Group(pause.gameObject);
             Image dim = UiKit.Stretch("Dim", pause).gameObject.AddComponent<Image>();
-            dim.color = new Color(0.02f, 0.015f, 0.04f, 0.72f);
-            UiKit.Label("Heading", pause, left, left, new Vector2(138, 130), new Vector2(900, 90), 68, UiKit.Ivory, TextAnchor.MiddleLeft, true, "잠시 멈춤");
+            dim.color = new Color(0.015f, 0.04f, 0.115f, 0.75f);
+            UiKit.Image("PortraitFrame", pause, left, mid, new Vector2(312, 270), new Vector2(148, 148), UiKit.Gold);
+            UiKit.Image("Warden", pause, left, mid, new Vector2(312, 270), new Vector2(144, 144), Color.white, UiKit.Portrait);
+            UiKit.Label("Heading", pause, left, mid, new Vector2(312, 134), new Vector2(540, 90), 68, UiKit.Ivory, TextAnchor.MiddleCenter, true, "잠시 멈춤");
+            UiKit.Flourish(pause, left, new Vector2(312, 76), 380, UiKit.Gold);
             UiButton.Create(pause, left, new Vector2(122, 14), "계속하기", 38, () => ResumeRequested?.Invoke());
             UiButton.Create(pause, left, new Vector2(122, -62), "타이틀로", 32, () => TitleRequested?.Invoke());
             UiButton.Create(pause, left, new Vector2(122, -132), "끝내기", 32, () => QuitRequested?.Invoke());
 
             RectTransform results = UiKit.Stretch("Results", _canvas);
             _results = UiKit.Group(results.gameObject);
-            UiKit.Image("Shade", results, left, left, Vector2.zero, new Vector2(1250, 2400), new Color(0.12f, 0.05f, 0.06f, 0.72f), UiKit.Fade);
+            UiKit.Image("Shade", results, left, left, Vector2.zero, new Vector2(1250, 2400), new Color(0.012f, 0.031f, 0.09f, 0.94f), UiKit.Fade);
             UiKit.Label("Heading", results, left, left, new Vector2(134, 270), new Vector2(1100, 130), 84, UiKit.Ivory, TextAnchor.MiddleLeft, true, "아침이 밝았다");
-            UiKit.Image("Line", results, left, left, new Vector2(140, 190), new Vector2(94, 4), UiKit.Gold);
+            UiKit.Flourish(results, left, new Vector2(340, 190), 470, UiKit.Gold);
             _resultNames = UiKit.Label("Names", results, left, left, new Vector2(138, 20), new Vector2(300, 280), 32, new Color(1, 0.957f, 0.863f, 0.82f), TextAnchor.MiddleLeft, false,
                 "점수<size=46>\u200A</size>\n시간\n쓰러뜨린 적\n최고 연타\n완벽한 회피\n쓰러진 횟수");
             _resultNames.lineSpacing = 1.35f;

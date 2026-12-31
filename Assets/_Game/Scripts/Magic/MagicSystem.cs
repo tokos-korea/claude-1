@@ -18,26 +18,24 @@ namespace Dawn
         private readonly List<Spell> _spells = new List<Spell>();
         private readonly List<PendingBlast> _blasts = new List<PendingBlast>();
         private readonly MagicStats _stats;
-        private float _gap;
-        private int _next;
-
         public ShieldAbility Shield { get; }
         public StormSpell Storm { get; }
         public InfernoAbility Inferno { get; }
-        public IReadOnlyList<Spell> Spells => _spells;
-        /// <summary>E키를 누르면 나갈 마법. 준비된 것이 없으면 null.</summary>
-        public Spell Next
+        public CrescentAbility Crescent { get; }
+        public NoonAbility Noon { get; }
+        public PhoenixAbility Phoenix { get; }
+        public ExecuteAbility Execute { get; }
+        /// <summary>적을 찾아 날아가는 빛. 여러 능력이 함께 쓴다.</summary>
+        public LightBolts Bolts { get; }
+
+        /// <summary>slot번째 칸의 마법. 비었으면 null.</summary>
+        public Spell SpellAt(int slot)
         {
-            get
-            {
-                if (_gap > 0) return null;
-                for (int i = 0; i < _spells.Count; i++)
-                {
-                    Spell spell = _spells[(_next + i) % _spells.Count];
-                    if (spell.Ready) return spell;
-                }
-                return null;
-            }
+            UpgradeDefinition upgrade = Game.Run.SpellAt(slot);
+            if (upgrade == null) return null;
+            foreach (Spell spell in _spells)
+                if (spell.Kind == upgrade.kind) return spell;
+            return null;
         }
 
         private readonly GameObject _root;
@@ -51,12 +49,21 @@ namespace Dawn
             Shield = new ShieldAbility(config, root);
             Storm = new StormSpell();
             Inferno = new InfernoAbility();
+            Crescent = new CrescentAbility(config, root);
+            Noon = new NoonAbility();
+            Phoenix = new PhoenixAbility();
+            Execute = new ExecuteAbility();
+            Bolts = new LightBolts(config, root);
             _abilities = new Ability[]
             {
-                new MeteorSpell(config, root), new FrostSpell(config, root), Storm, new VortexSpell(config, root),
-                new CrescentAbility(config, root), new ThunderAbility(), new EmberAbility(),
+                new MeteorSpell(config, root), new FrostSpell(config, root), Storm, new VortexSpell(config, root), new RaySpell(config, root),
+                Crescent, new ThunderAbility(), new EmberAbility(),
                 new AfterimageAbility(), new GaleAbility(),
                 new OrbitAbility(config, root), new SwordsAbility(config, root), Shield,
+                new WhirlAbility(), new MarkAbility(config, root), new ReflectAbility(),
+                new CounterAbility(), new FlamestepAbility(),
+                new EchoAbility(), Noon, new SunAbility(config, root),
+                Phoenix, new StardustAbility(), new OvercastAbility(), Execute, new WhimAbility(),
                 Inferno, new ShatterAbility()
             };
             foreach (Ability ability in _abilities)
@@ -68,10 +75,11 @@ namespace Dawn
 
         public void Tick(float dt)
         {
-            _gap -= dt;
-            foreach (Spell spell in _spells) spell.Recharge(dt);
+            float haste = 1 + (Game.Run.Current(UpgradeKind.Overcast)?.percent ?? 0) / 100;
+            foreach (Spell spell in _spells) spell.Recharge(dt * haste);
+            Bolts.Tick(dt);
             foreach (Ability ability in _abilities)
-                if (ability.Owned) ability.Tick(dt);
+                if (ability.Running) ability.Tick(dt);
 
             for (int i = _blasts.Count - 1; i >= 0; i--)
             {
@@ -85,14 +93,15 @@ namespace Dawn
         }
 
         /// <returns>마법이 나갔으면 true.</returns>
-        public bool TryCast(Vector3 aim)
+        public bool TryCast(int slot, Vector3 aim)
         {
-            Spell spell = Next;
-            if (spell == null) return false;
-            _next = _spells.IndexOf(spell) + 1;
-            _gap = _stats.spellGap;
+            Spell spell = SpellAt(slot);
+            if (spell == null || !spell.Ready) return false;
             Vector3 origin = Game.Player.Position;
-            spell.Use(origin + Vector3.ClampMagnitude(CombatMath.Flat(aim - origin), _stats.castRange));
+            aim = origin + Vector3.ClampMagnitude(CombatMath.Flat(aim - origin), _stats.castRange);
+            spell.Use(aim);
+            foreach (Ability ability in _abilities)
+                if (ability.Owned) ability.OnCast(spell, aim);
             return true;
         }
 
@@ -124,10 +133,33 @@ namespace Dawn
             if (hit && !blast.Quiet) Game.Time.HitStop(_stats.blastHitStop, Game.Feel.hitStopScale);
         }
 
-        public void OnHeavySwing(Vector3 origin, Vector3 direction)
+        /// <param name="heavy">세 번째 베기.</param>
+        public void OnSwing(Vector3 origin, Vector3 direction, bool heavy)
         {
             foreach (Ability ability in _abilities)
-                if (ability.Owned) ability.OnHeavySwing(origin, direction);
+            {
+                if (!ability.Owned) continue;
+                ability.OnSwing(origin, direction);
+                if (heavy) ability.OnHeavySwing(origin, direction);
+            }
+        }
+
+        public void OnCut(int shots)
+        {
+            foreach (Ability ability in _abilities)
+                if (ability.Owned) ability.OnCut(shots);
+        }
+
+        public void OnPerfectDodge()
+        {
+            foreach (Ability ability in _abilities)
+                if (ability.Owned) ability.OnPerfectDodge();
+        }
+
+        public void OnBurst(Vector3 center)
+        {
+            foreach (Ability ability in _abilities)
+                if (ability.Owned) ability.OnBurst(center);
         }
 
         public void OnHit(Enemy enemy)
@@ -166,12 +198,25 @@ namespace Dawn
         {
             foreach (Spell spell in _spells) spell.Refresh();
             Shield.Refresh();
+            Phoenix.Refresh();
         }
 
         public void Clear()
         {
             _blasts.Clear();
+            Bolts.Clear();
             foreach (Ability ability in _abilities) ability.Clear();
+        }
+
+        /// <summary>범위 안의 적에게 계속 닿는 약한 피해를 준다.</summary>
+        public static void Touch(Vector3 center, float radius, float damage)
+        {
+            for (int i = Game.Enemies.Count - 1; i >= 0; i--)
+            {
+                if (i >= Game.Enemies.Count) continue;
+                Enemy enemy = Game.Enemies[i];
+                if (enemy.Targetable && CombatMath.Flat(enemy.Position - center).magnitude <= radius + enemy.Radius) enemy.TakeHit(Hit.Touch(damage, Vector3.zero));
+            }
         }
 
         /// <summary>조건에 맞는 가장 가까운 적.</summary>

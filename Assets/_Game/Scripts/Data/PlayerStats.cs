@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Dawn
 {
@@ -36,16 +37,12 @@ namespace Dawn
         [Header("새벽빛")]
         [Min(1)] public float burstMax = 100;
         [Min(0)] public float burstPerHit = 1.2f;
-        [Min(0)] public float burstPerOrb = 0.8f;
+        [Min(0), FormerlySerializedAs("burstPerOrb"), Tooltip("쓰러뜨린 적의 light 하나마다 차는 게이지")] public float burstPerLight = 0.8f;
         [Min(0)] public float burstPerPerfectDodge = 14;
         [Min(1)] public float burstDamage = 110;
         [Min(1)] public float burstRadius = 9;
         [Min(0)] public float burstKnockback = 18;
         [Min(0.05f), Tooltip("모으는 시간 (초)")] public float burstCharge = 0.32f;
         [Min(0.05f)] public float burstRecover = 0.3f;
-
-        [Header("빛 조각")]
-        [Min(0)] public float orbPickupRadius = 0.7f;
-        [Min(1)] public float orbSpeed = 20;
     }
 }

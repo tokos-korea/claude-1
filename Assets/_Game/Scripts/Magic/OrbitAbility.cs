@@ -14,7 +14,10 @@ namespace Dawn
         private float _clock;
 
         public OrbitAbility(GameConfig config, Transform root) : base(UpgradeKind.Orbit) =>
-            _pool = new PropPool("Orbit", new MeshKit(305).Crystal(0.24f, 0.5f, 0.3f, 6, new Color(1, 0.6f, 0.25f, 1), new Color(1, 0.85f, 0.5f, 1)).Build("Flame"), config.toon, root);
+            _pool = new PropPool("Orbit", new MeshKit(305)
+                .Crystal(0.21f, 0.39f, 0.23f, 6, ModelFactory.Rgb("#FF841B", 0.46f), ModelFactory.Rgb("#FFE387", 0.42f))
+                .At(new Vector3(0.11f, 0.18f, 0), new Vector3(0, 0, -19))
+                .Crystal(0.088f, 0.29f, 0.13f, 4, ModelFactory.Rgb("#FF6214", 0.36f)).Build("Flame"), config.toon, root);
 
         public override void Tick(float dt)
         {

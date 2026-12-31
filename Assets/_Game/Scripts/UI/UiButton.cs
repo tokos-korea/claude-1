@@ -11,6 +11,7 @@ namespace Dawn
         private Text _label;
         private Image _mark;
         private Image _back;
+        private bool _primary;
         private float _hover;
         private bool _over;
 
@@ -20,10 +21,15 @@ namespace Dawn
         {
             RectTransform rect = UiKit.Rect("Button " + text, parent, anchor, new Vector2(0, 0.5f), position, new Vector2(380, size * 1.9f));
             var button = rect.gameObject.AddComponent<UiButton>();
-            button._back = UiKit.Image("Back", rect, new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero, rect.sizeDelta, new Color(1, 0.72f, 0.36f, 0), UiKit.Fade);
+            button._primary = size >= 38;
+            Vector2 mid = Vector2.one / 2;
+            if (button._primary)
+                UiKit.Image("Gilt", rect, mid, mid, Vector2.zero, rect.sizeDelta + new Vector2(9, 5), UiKit.Gold, UiKit.Facet);
+            button._back = UiKit.Image("Back", rect, new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero, rect.sizeDelta, new Color(1, 0.72f, 0.36f, 0), UiKit.Facet);
             button._back.raycastTarget = true;
-            button._mark = UiKit.Image("Mark", rect, new Vector2(0, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(18, 0), new Vector2(14, 14), UiKit.Gold, UiKit.Diamond);
-            button._label = UiKit.Label("Label", rect, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(42, 0), rect.sizeDelta, size, UiKit.Ivory, TextAnchor.MiddleLeft, true, text);
+            button._mark = UiKit.Image("Mark", rect, new Vector2(0, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(55, 0), new Vector2(28, 36), UiKit.Gold, UiKit.Star);
+            UiKit.Image("Star", rect, new Vector2(1, 0.5f), mid, new Vector2(-55, 0), new Vector2(20, 25), UiKit.Gold, UiKit.Star);
+            button._label = UiKit.Label("Label", rect, new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero, rect.sizeDelta, size, UiKit.Ivory, TextAnchor.MiddleCenter, true, text);
             button.Clicked = clicked;
             return button;
         }
@@ -48,10 +54,11 @@ namespace Dawn
         {
             _hover = Mathf.MoveTowards(_hover, _over ? 1 : 0, TimeDirector.RawDelta * 7);
             float t = Mathf.SmoothStep(0, 1, _hover);
-            _back.color = new Color(1, 0.72f, 0.36f, 0.26f * t);
-            _mark.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.55f, 1.1f, t);
-            _label.rectTransform.anchoredPosition = new Vector2(42 + 10 * t, 0);
-            _label.color = Color.Lerp(new Color(1, 0.957f, 0.863f, 0.8f), Color.white, t);
+            _back.color = _primary ? Color.Lerp(new Color(0.05f, 0.115f, 0.22f), new Color(0.26f, 0.19f, 0.15f), t)
+                : new Color(0.08f, 0.19f, 0.31f, 0.2f + 0.65f * t);
+            _mark.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.7f, 1.15f, t);
+            _label.rectTransform.anchoredPosition = new Vector2(5 * t, 0);
+            _label.color = Color.Lerp(_primary ? UiKit.Ivory : new Color(0.83f, 0.88f, 1), UiKit.Gold, t);
         }
     }
 }
