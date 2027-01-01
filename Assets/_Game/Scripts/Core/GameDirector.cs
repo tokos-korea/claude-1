@@ -13,6 +13,7 @@ namespace Dawn
         [SerializeField] private Light sun;
 
         private IslandBuilder _island;
+        private bool _trapsArmed;
         private System.Random _random;
         private Coroutine _flow;
         private ChapterDefinition _chapter;
@@ -54,6 +55,12 @@ namespace Dawn
         private void Awake()
         {
             DevOptions.ReadCommandLine();
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            // Respect explicit window flags used by capture and automated runs.
+            if (!DevOptions.Autoplay && !System.Array.Exists(System.Environment.GetCommandLineArgs(),
+                arg => arg.StartsWith("-screen-", System.StringComparison.OrdinalIgnoreCase) || arg == "-popupwindow"))
+                GameUi.SetFullscreen(true);
+#endif
             if (DevOptions.Fast)
             {
                 Time.captureDeltaTime = 1f / 30;
@@ -110,6 +117,7 @@ namespace Dawn
                 Game.Player.Tick(dt);
                 Game.Horde.Tick(dt);
                 Game.Hazards.Tick(dt);
+                if (_trapsArmed && Game.Player.Alive) _island.Traps.Tick(dt);
                 Game.Magic.Tick(dt);
                 Game.Telegraphs.Tick(dt);
                 Game.Projectiles.Tick(dt);
@@ -226,6 +234,7 @@ namespace Dawn
 
         private void BuildChapter(int index)
         {
+            _trapsArmed = false;
             _chapter = config.chapters[index];
             Game.Horde.Clear();
             Game.Projectiles.Clear();
@@ -331,6 +340,8 @@ namespace Dawn
             State = GameState.Fighting;
             _waveEnding = false;
             Game.Audio.SetMusic(Music.Battle);
+            _trapsArmed = true;
+            _island.Seals.SetActive(true);
             yield return GameWait(0.7f);
             float hint = 9;
             while (true)
@@ -343,6 +354,9 @@ namespace Dawn
                 if (_playerDown || runner.IsCleared(Game.Horde.Alive)) break;
                 yield return null;
             }
+            _trapsArmed = false;
+            _island.Traps.Reset();
+            _island.Seals.SetActive(false);
             if (_playerDown) yield break;
 
             Game.Ui.Hud.HintVisible = false;
@@ -403,7 +417,7 @@ namespace Dawn
             Game.Audio.Play(Sfx.Roar);
             Game.Camera.Shake(0.8f);
             Game.Screen.Pulse(1);
-            Game.Ui.Banner(boss.Name, stats.subtitle, 2, new Color(1, 0.55f, 0.45f), -270);
+            Game.Ui.Banner(boss.Name, stats.subtitle, Mathf.Min(2, stats.introTime - 1.7f), UiKit.Ivory, -270, boss.Kind);
             Game.Audio.SetMusic(Music.Boss);
             yield return Wait(Mathf.Max(0.5f, stats.introTime - 1.7f));
 

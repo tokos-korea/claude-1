@@ -59,13 +59,36 @@ namespace Dawn
             return icon;
         }
 
+        private static readonly Sprite[] _sovereigns = new Sprite[6];
+
+        public static Sprite BossArt(EnemyKind kind)
+        {
+            int i = kind switch
+            {
+                EnemyKind.Gardener => 0, EnemyKind.Colossus => 1, EnemyKind.FrostWitch => 2,
+                EnemyKind.Bellkeeper => 3, EnemyKind.Lantern => 4, _ => 5
+            };
+            if (_sovereigns[i] != null) return _sovereigns[i];
+            Texture2D sheet = Resources.Load<Texture2D>("DawnArt/Sovereigns");
+            if (sheet == null) return null;
+            float w = sheet.width / 3f, h = sheet.height / 2f;
+            var area = new Rect(i % 3 * w + 3, (1 - i / 3) * h + 3, w - 6, h - 6);
+            return _sovereigns[i] = Sprite.Create(sheet, area, Vector2.one / 2, 100, 0, SpriteMeshType.FullRect);
+        }
+
         // Sigils2 holds the 16 kinds from Ray on, in UpgradeKind order. Until that picture exists, draw a stand-in.
         private static Sprite SecondTile(UpgradeKind kind)
         {
             if (_sheetTwo == null) _sheetTwo = Resources.Load<Texture2D>("DawnArt/Sigils2");
             if (_sheetTwo == null) return SigilPainter.Paint(kind, Game.Config.Upgrade(kind).color);
-            int index = kind - UpgradeKind.Ray, side = _sheetTwo.width / 4;
-            return Sprite.Create(_sheetTwo, new Rect(index % 4 * side + 2, (3 - index / 4) * _sheetTwo.height / 4 + 2, side - 4, side - 4), Vector2.one / 2, 100, 0, SpriteMeshType.FullRect);
+            int index = kind - UpgradeKind.Ray;
+            // The painted sheet has a little more negative space below the last row.
+            int side = Mathf.FloorToInt(Mathf.Min(_sheetTwo.width, _sheetTwo.height) * 0.24f);
+            float row = (index / 4) switch { 0 => 0.125f, 1 => 0.371f, 2 => 0.61f, _ => 0.852f };
+            int x = Mathf.RoundToInt((index % 4 + 0.5f) * _sheetTwo.width / 4 - side * 0.5f);
+            int y = Mathf.RoundToInt(_sheetTwo.height * (1 - row) - side * 0.5f);
+            var area = new Rect(x, y, side, side);
+            return Sprite.Create(_sheetTwo, area, Vector2.one / 2, 100, 0, SpriteMeshType.FullRect);
         }
 
         // Sigils is ordered by UpgradeKind, with the warden in the last cell.

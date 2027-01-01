@@ -17,6 +17,29 @@ namespace Dawn.Tests
 
         private static GameConfig Config => AssetDatabase.LoadAssetAtPath<GameConfig>(Folder + "/GameConfig.asset");
 
+        [Test]
+        public void AllNewIconsAndBossPortraitsHaveDistinctCells()
+        {
+            var sheet = Resources.Load<Texture2D>("DawnArt/Sigils2");
+            Assert.NotNull(sheet);
+            var cells = new HashSet<Rect>();
+            for (var kind = UpgradeKind.Ray; kind <= UpgradeKind.Supernova; kind++)
+            {
+                var sprite = UiKit.Icon(kind);
+                Assert.AreSame(sheet, sprite.texture);
+                Assert.IsTrue(cells.Add(sprite.rect), kind.ToString());
+            }
+            Assert.AreEqual(16, cells.Count);
+            cells.Clear();
+            foreach (var chapter in Config.chapters)
+            {
+                Assert.GreaterOrEqual(chapter.trapWarning, 1);
+                Assert.Greater(chapter.trapRecovery, chapter.trapWarning);
+                Assert.IsTrue(cells.Add(UiKit.BossArt(chapter.boss).rect));
+            }
+            Assert.AreEqual(6, cells.Count);
+        }
+
         private static IEnumerable<ScriptableObject> Assets =>
             AssetDatabase.FindAssets("t:ScriptableObject", new[] { Folder }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<ScriptableObject>);
 

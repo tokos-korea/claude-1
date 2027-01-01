@@ -12,6 +12,9 @@ namespace Dawn
         public IslandStyle style;
         public int seed = 1;
         [Range(8, 24)] public float arenaRadius = 14;
+        [Min(1), Tooltip("바닥 함정 예고 시간(초)")] public float trapWarning = 1.55f;
+        [Min(3), Tooltip("바닥 함정이 다시 충전되는 시간(초)")] public float trapRecovery = 7;
+        [Range(1, 2.5f), Tooltip("기본 함정 반경")] public float trapRadius = 1.65f;
         [Range(1, 3), Tooltip("적의 공격 패턴 단계")] public int threat = 1;
         [Min(1), Tooltip("동시에 공격할 수 있는 적 수")] public int maxAttackers = 4;
         [Min(0.5f), Tooltip("공격 빈도. 2면 쉬는 시간이 절반이 된다")] public float attackRate = 1;

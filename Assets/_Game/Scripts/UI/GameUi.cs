@@ -13,12 +13,34 @@ namespace Dawn
     public sealed class GameUi
     {
         private readonly RectTransform _canvas;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        private readonly UiButton _titleDisplay, _pauseDisplay;
+        private bool? _lastFull;
+
+        internal static void SetFullscreen(bool full)
+        {
+            var monitor = Screen.mainWindowDisplayInfo;
+            int width = monitor.width > 0 ? monitor.width : Screen.currentResolution.width;
+            int height = monitor.height > 0 ? monitor.height : Screen.currentResolution.height;
+            if (full)
+                Screen.SetResolution(width, height, FullScreenMode.FullScreenWindow);
+            else
+            {
+                int unit = Mathf.Max(1, Mathf.Min(100, width / 20, height / 12));
+                Screen.SetResolution(16 * unit, 9 * unit, FullScreenMode.Windowed);
+            }
+        }
+
+        private static void SwitchDisplay() => SetFullscreen(!Screen.fullScreen);
+#endif
         private readonly Image _black;
         private readonly Image _barTop;
         private readonly Image _barBottom;
         private readonly Image _reticle;
         private readonly CanvasGroup _banner;
         private readonly Text _bannerTitle;
+        private readonly RectTransform _bossPlate;
+        private readonly Image _bossArt;
         private readonly Text _bannerSubtitle;
         private readonly Image _bannerLine;
         private readonly CanvasGroup _title;
@@ -76,6 +98,13 @@ namespace Dawn
 
             RectTransform banner = UiKit.Rect("Banner", _canvas, mid, mid, new Vector2(0, 110), new Vector2(1400, 260));
             _banner = UiKit.Group(banner.gameObject);
+            _bossPlate = UiKit.Rect("BossPortrait", banner, mid, mid, Vector2.zero, Vector2.one * 420);
+            UiKit.Image("Ink", _bossPlate, mid, mid, Vector2.zero, Vector2.one * 750, new Color(0.02f,0.01f,0.06f,0.93f), UiKit.Soft);
+            UiKit.Image("Border", _bossPlate, mid, mid, Vector2.zero, Vector2.one * 426, UiKit.Gold);
+            _bossArt = UiKit.Image("Face", _bossPlate, mid, mid, Vector2.zero, Vector2.one * 420, Color.white);
+            foreach (int side in new[] {-1, 1})
+                UiKit.Flourish(_bossPlate, mid, new Vector2(0, side * 214), 465, UiKit.Gold);
+            _bossPlate.gameObject.SetActive(false);
             UiKit.Image("Shade", banner, mid, mid, new Vector2(0, 0), new Vector2(1800, 520), new Color(0, 0, 0, 0.62f), UiKit.Soft);
             _bannerTitle = UiKit.Label("Title", banner, mid, mid, new Vector2(0, 34), new Vector2(1500, 110), 84, UiKit.Ivory, TextAnchor.MiddleCenter, true);
             _bannerLine = UiKit.Image("Line", banner, mid, mid, new Vector2(0, -34), new Vector2(0, 3), UiKit.Gold);
@@ -121,6 +150,10 @@ namespace Dawn
             UiButton.Create(pause, left, new Vector2(122, 14), "계속하기", 38, () => ResumeRequested?.Invoke());
             UiButton.Create(pause, left, new Vector2(122, -62), "타이틀로", 32, () => TitleRequested?.Invoke());
             UiButton.Create(pause, left, new Vector2(122, -132), "끝내기", 32, () => QuitRequested?.Invoke());
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            _titleDisplay = UiButton.Create(title, menu, new Vector2(-190, -285), "화면 전환", 28, SwitchDisplay);
+            _pauseDisplay = UiButton.Create(pause, left, new Vector2(122, -202), "화면 전환", 28, SwitchDisplay);
+#endif
 
             RectTransform results = UiKit.Stretch("Results", _canvas);
             _results = UiKit.Group(results.gameObject);
@@ -148,9 +181,13 @@ namespace Dawn
             _blackSpeed = 1 / Mathf.Max(0.01f, seconds);
         }
 
-        public void Banner(string title, string subtitle, float seconds, Color color, float height = 110)
+        public void Banner(string title, string subtitle, float seconds, Color color, float height = 110, EnemyKind? portrait = null)
         {
-            _banner.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, height);
+            _bossPlate.gameObject.SetActive(portrait.HasValue);
+            if (portrait.HasValue) _bossArt.sprite = UiKit.BossArt(portrait.Value);
+            float x = portrait.HasValue ? -Mathf.Min(615, _canvas.rect.width * 0.29f) : 0;
+            _banner.GetComponent<RectTransform>().anchoredPosition = new Vector2(x, height);
+            _bannerTitle.fontSize = portrait.HasValue ? 66 : 84;
             _bannerTitle.text = title;
             _bannerTitle.color = color;
             _bannerSubtitle.text = subtitle;
@@ -190,6 +227,17 @@ namespace Dawn
 
         public void Tick(float raw)
         {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if (Keyboard.current?.f11Key.wasPressedThisFrame == true) SwitchDisplay();
+            if (_lastFull != Screen.fullScreen)
+            {
+                _lastFull = Screen.fullScreen;
+                Debug.Log($"[Dawn] {Screen.fullScreenMode} {Screen.width}x{Screen.height}");
+                string caption = Screen.fullScreen ? "창 모드  F11" : "전체 화면  F11";
+                _titleDisplay.Caption = caption;
+                _pauseDisplay.Caption = caption;
+            }
+#endif
             Color black = _black.color;
             black.a = Mathf.MoveTowards(black.a, _blackGoal, raw * _blackSpeed);
             _black.color = black;
@@ -205,6 +253,8 @@ namespace Dawn
             _banner.alpha = show;
             float open = CombatMath.EaseOut(_bannerTime / 0.9f);
             _bannerLine.rectTransform.sizeDelta = new Vector2(420 * open, 3);
+            if (_bossPlate.gameObject.activeSelf)
+                _bossPlate.anchoredPosition = new Vector2(0, Mathf.Lerp(394, 342, open));
             _banner.transform.localScale = Vector3.one * Mathf.Lerp(1.07f, 1, open);
 
             _choice.alpha = Mathf.MoveTowards(_choice.alpha, _choiceGoal, raw * 4);

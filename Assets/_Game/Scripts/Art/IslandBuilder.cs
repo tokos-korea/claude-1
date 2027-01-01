@@ -20,6 +20,8 @@ namespace Dawn
         private float _brazierLight;
 
         public IReadOnlyList<Vector3> Braziers => _braziers;
+        public IslandTraps Traps { get; private set; }
+        public GameObject Seals { get; private set; }
 
         public IslandBuilder(GameConfig config) => _config = config;
 
@@ -77,6 +79,16 @@ namespace Dawn
                 case IslandStyle.Grove: Grove(chapter, arena, random, stone, dark, glow, R); break;
                 default: Throne(chapter, stone, dark, glow, R); break;
             }
+            var plates = new MeshKit(chapter.seed + 301) { Variation = 0.02f };
+            var burst = new MeshKit(chapter.seed + 302);
+            Transform eruption = new GameObject("Eruption").transform;
+            eruption.SetParent(_root.transform, false);
+            Traps = new IslandTraps(chapter, arena, plates, burst, eruption);
+            Seals = Add(plates, "Pressure seals", _config.toon, false);
+            Seals.SetActive(false);
+            Add(Ornaments(chapter, arena), "Island ornaments", _config.toon);
+            if (chapter.style == IslandStyle.Garden || chapter.style == IslandStyle.Frost || chapter.style == IslandStyle.Grove)
+                Add(burst, "Spines", _config.toon, false).transform.SetParent(eruption, false);
             FarIslands(chapter, stone);
             SetFire(0, true);
         }
@@ -145,10 +157,11 @@ namespace Dawn
             };
             var floor = new Material(_config.toon);
             floor.EnableKeyword("_PAINTED_FLOOR");
-            floor.SetTexture("_Pavement", Resources.Load<Texture2D>("DawnArt/Pavements"));
-            float size = (radius + 2f) * 2;
-            floor.SetVector("_IslandUV", new Vector4(1 / (3 * size), 1 / (2 * size),
-                (tile % 3 + 0.5f) / 3, tile < 3 ? 0.77f : 0.27f));
+            floor.SetTexture("_Pavement", Resources.Load<Texture2D>("DawnArt/Sanctuaries"));
+            float size = (radius + 0.72f) * 2;
+            // The painted row boundary is at y=478 on the 1024px sheet.
+            floor.SetVector("_IslandUV", new Vector4(1 / (3 * size), (tile < 3 ? 0.463f : 0.527f) / size,
+                (tile % 3 + 0.5f) / 3, tile < 3 ? 0.766f : 0.267f));
             floor.SetColor("_RimColor", Color.black);
             floor.SetColor("_Tint", style switch
             {
@@ -191,6 +204,89 @@ namespace Dawn
                     Vector3 p = at + turn * new Vector3(kit.Random(-0.57f, 0.57f), 0.1f, kit.Random(-0.74f, 0.32f));
                     kit.At(p, new Vector3(kit.Random(28, 72), kit.Random(0, 360), 0), new Vector3(1, 1, 0.31f))
                         .Crystal(0.16f, kit.Random(0.28f, 0.76f), 0.18f, 4, dark, leaf);
+                }
+            }
+            return kit;
+        }
+
+
+        // Decorative silhouettes stay close to collision footprints or outside the arena.
+        private static MeshKit Ornaments(ChapterDefinition chapter, Arena arena)
+        {
+            var kit = new MeshKit(chapter.seed + 415) { Variation = 0.045f };
+            var gold = ModelFactory.Rgb("#DAA863", 0.12f);
+            var ink = ModelFactory.Rgb("#192137");
+            var jade = ModelFactory.Rgb("#147463");
+            var glow = ModelFactory.Rgb("#FFBE64", 0.55f);
+            void Lotus(Vector3 p, float size)
+            {
+                for (int i = 0; i < 16; i++)
+                {
+                    float a = 137.5f * i;
+                    bool inner = i >= 9;
+                    var turn = Quaternion.Euler(0, a, 0);
+                    var petal = ModelFactory.Rgb(inner ? "#FFE1BC" : "#ED90A5", 0.12f);
+                    kit.At(p + turn * new Vector3(0, 0.08f, inner ? 0.14f : 0.31f) * size,
+                        new Vector3(inner ? 25 : 58, a, 0), new Vector3(1, 1, 0.33f) * size)
+                        .Crystal(0.17f, inner ? 0.36f : 0.46f, 0.28f, 5, jade, petal);
+                }
+                kit.At(p + Vector3.up * 0.31f * size).Rock(Vector3.one * 0.105f * size, glow, 0.05f);
+            }
+            for (int i = 0; i < 12; i++)
+            {
+                float a = 30 * i + 12;
+                var turn = Quaternion.Euler(0, a, 0);
+                Vector3 p = turn * new Vector3(0, 0.14f, arena.Radius + 0.29f);
+                switch (chapter.style)
+                {
+                    case IslandStyle.Garden:
+                        Lotus(p, 1.14f);
+                        Lotus(p + turn * Vector3.left * 1.03f, 0.53f);
+                        break;
+                    case IslandStyle.Dunes:
+                        kit.At(p, new Vector3(0, a, 0)).Box(new Vector3(2.3f, 0.25f, 0.76f), ink, 0.91f);
+                        for (int k = -2; k <= 2; k++)
+                            kit.At(p + turn * new Vector3(k * 0.38f, 0.14f, 0),new Vector3(0,a+45,0))
+                                .Crystal(0.23f, k==0 ? 0.63f : 0.16f, 0.13f, 4, gold, k==0 ? jade : gold);
+                        break;
+                    case IslandStyle.Frost:
+                        for (int k = -2; k <= 2; k++)
+                            kit.At(p + turn * Vector3.right * (k * 0.23f), new Vector3(16, a, -k * 24))
+                                .Crystal(0.15f, 1.18f - Mathf.Abs(k) * 0.34f, 0.28f, 5, ink, ModelFactory.Rgb("#79BBD9", 0.17f));
+                        break;
+                    case IslandStyle.BellTower:
+                        kit.At(p).FlatRing(0.52f, 0.76f, 24, gold);
+                        for (int k = 0; k < 12; k++)
+                            kit.At(p + Quaternion.Euler(0,k*30,0) * Vector3.forward * 0.76f,new Vector3(0,k*30,0))
+                                .Box(new Vector3(0.19f,0.08f,0.25f),gold);
+                        kit.At(p).Crystal(0.23f,0.46f,0.3f,6,ink,ModelFactory.Rgb("#AC81DF",0.37f));
+                        break;
+                    case IslandStyle.Grove:
+                        float h = p.z > 0 ? 1.9f : 0.69f;
+                        kit.At(p).Lathe(new[] {new Vector2(0.16f,-0.19f), new Vector2(0.06f,h)},7,ink);
+                        kit.At(p+Vector3.up*h).Rock(new Vector3(0.23f,0.39f,0.23f),ModelFactory.Rgb("#D9FF7C",0.75f));
+                        for (int k=-1;k<=1;k+=2)
+                            kit.At(p + Vector3.up * (h + k * 0.34f)).Crystal(0.34f,0.15f,0.12f,6,gold,ink);
+                        break;
+                    default:
+                        float length = p.z > 1 ? 2.7f : 0.67f;
+                        kit.At(p,new Vector3(15,a,0)).Crystal(0.33f,length,0.35f,5,ink,ModelFactory.Rgb("#691837"));
+                        kit.At(p+turn*new Vector3(0,length*0.49f,-0.045f),new Vector3(15,a,0))
+                            .Crystal(0.12f,length*0.51f,length*0.42f,4,gold,ModelFactory.Rgb("#EB6047",0.43f));
+                        break;
+                }
+            }
+            foreach (var obstacle in arena.Obstacles)
+            {
+                if (obstacle.Position.magnitude > arena.Radius * 0.8f) continue;
+                var at = obstacle.Position + Vector3.up * 0.022f;
+                kit.At(at).FlatRing(0.8f, 0.835f, 32, gold);
+                if (chapter.style == IslandStyle.Garden)
+                {
+                    Lotus(at + Vector3.back * 0.59f + Vector3.up * 0.17f, 0.72f);
+                    for (int n=0;n<9;n++)
+                        kit.At(at + Quaternion.Euler(0,n*40,0) * new Vector3(0,0.26f,0.56f),
+                            new Vector3(52,n*40,0)).Crystal(0.13f,0.28f,0.16f,5,ink,jade);
                 }
             }
             return kit;
@@ -322,7 +418,7 @@ namespace Dawn
                 float a = (float)random.NextDouble() * Mathf.PI * 2;
                 float r = R * Mathf.Pow((float)random.NextDouble(), 0.26f) * 1.02f;
                 var p = new Vector3(Mathf.Cos(a) * r, -0.03f, Mathf.Sin(a) * r);
-                if (r < 3.6f || arena.Hits(p, 0)) continue;
+            if (r < R * 0.76f || arena.Hits(p, 0)) continue;
                 for (int b = 0; b < blades; b++)
                 {
                     float qa = kit.Random(0, 6.28f), qr = kit.Random(0f, 1f) * 0.75f;

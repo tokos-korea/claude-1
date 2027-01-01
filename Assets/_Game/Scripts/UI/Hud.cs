@@ -50,7 +50,17 @@ namespace Dawn
         private int _scoreShown = -1;
         private bool _readyShown;
 
-        public Enemy Boss { get; set; }
+        private readonly Image _bossArt;
+        private Enemy _boss;
+        public Enemy Boss
+        {
+            get => _boss;
+            set
+            {
+                _boss = value;
+                if (value != null) _bossArt.sprite = UiKit.BossArt(value.Kind);
+            }
+        }
         public bool Visible { get; set; }
         public bool HintVisible { get; set; }
 
@@ -141,6 +151,8 @@ namespace Dawn
             foreach (int side in new[] { -1, 1 })
                 UiKit.Image("Seal", boss, mid, mid, new Vector2(448 * side, -22), new Vector2(27, 37), UiKit.Gold, UiKit.Star);
             _bossName = UiKit.Label("Name", boss, top, top, Vector2.zero, new Vector2(860, 42), 30, UiKit.Ivory, TextAnchor.UpperCenter, true);
+            UiKit.Image("Bezel", boss, mid, mid, new Vector2(-507, -8), Vector2.one * 90, UiKit.Gold);
+            _bossArt = UiKit.Image("BossFace", boss, mid, mid, new Vector2(-507, -8), Vector2.one * 86, Color.white);
             UiKit.Image("Back", boss, new Vector2(0, 0), left, new Vector2(-3, 18), new Vector2(866, 20), new Color(0.03f, 0.03f, 0.06f, 0.8f));
             _bossLag = UiKit.Image("Lag", boss, new Vector2(0, 0), left, new Vector2(0, 18), new Vector2(860, 14), new Color(1, 0.9f, 0.7f, 0.8f));
             _bossBar = UiKit.Image("Bar", boss, new Vector2(0, 0), left, new Vector2(0, 18), new Vector2(860, 14), new Color(0.89f, 0.22f, 0.32f));

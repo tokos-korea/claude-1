@@ -31,20 +31,6 @@ namespace Dawn
                 kit.At(new Vector3((i % 2 - 0.5f) * 0.22f, 0.5f + i * 0.24f, 0.46f + (i == 4 ? 0.1f : 0)), new Vector3(0, 0, i % 2 * 60 - 30)).Box(new Vector3(0.06f, 0.3f, 0.08f), glow);
             kit.Spawn("Trunk", model.Body, model.Material);
 
-            model.Head = model.Pivot("Head", model.Body, new Vector3(0, 2.06f, 0.14f));
-            kit = new MeshKit(202);
-            kit.Rock(new Vector3(0.32f, 0.36f, 0.32f), bark, 0.09f, 7);
-            kit.At(new Vector3(0, 0.02f, 0.27f), new Vector3(8, 0, 0)).Crystal(0.24f, 0.24f, 0.42f, 5, thorn, bark);
-            for (int side = -1; side <= 1; side += 2)
-            {
-                kit.At(new Vector3(side * 0.12f, 0.06f, 0.44f), new Vector3(0, 0, side * 24)).Box(new Vector3(0.12f, 0.06f, 0.08f), glow);
-                kit.At(new Vector3(side * 0.18f, 0.24f, -0.02f), new Vector3(-12, 0, -side * 34)).Crystal(0.09f, 0.95f, 0.1f, 5, bark, thorn);
-                kit.At(new Vector3(side * 0.42f, 0.6f, -0.08f), new Vector3(10, 0, side * 12)).Crystal(0.055f, 0.56f, 0.06f, 4, bark, thorn);
-                kit.At(new Vector3(side * 0.52f, 0.74f, -0.1f), new Vector3(-24, 0, -side * 74)).Crystal(0.05f, 0.46f, 0.06f, 4, bark, thorn);
-                kit.At(new Vector3(side * 0.62f, 1, -0.16f)).Rock(new Vector3(0.12f, 0.1f, 0.12f), leaf, 0.2f, 6);
-            }
-            kit.Spawn("Head", model.Head, model.Material);
-
             model.Halo = model.Pivot("Halo", model.Body, new Vector3(0, 1.8f, -0.58f));
             kit = new MeshKit(203);
             kit.Torus(1.08f, 0.055f, 36, bark);
@@ -84,17 +70,6 @@ namespace Dawn
             kit.At(new Vector3(0, 1.46f, 0.38f), new Vector3(0, 45, 0)).Crystal(0.12f, 0.26f, 0.32f, 4, glow);
             for (int i = 0; i < 4; i++) kit.At(new Vector3(0, 1.08f - i * 0.2f, 0.34f + i * 0.08f), new Vector3(0, 0, 45)).Box(new Vector3(0.1f, 0.1f, 0.05f), glow);
             kit.Spawn("Gown", model.Body, model.Material);
-
-            model.Head = model.Pivot("Head", model.Body, new Vector3(0, 2.14f, 0.05f));
-            kit = new MeshKit(212);
-            kit.Rock(new Vector3(0.25f, 0.32f, 0.26f), pale, 0.03f, 8);
-            for (int i = 0; i < 7; i++)
-                kit.At(Around(180 + (i - 3) * 30, 0.12f, 0.2f), new Vector3(162, 180 + (i - 3) * 30, 0)).Crystal(0.1f, 0.8f - Mathf.Abs(i - 3) * 0.1f, 0.12f, 4, robe, ice);
-            for (int side = -1; side <= 1; side += 2)
-                kit.At(new Vector3(side * 0.1f, 0.02f, 0.23f), new Vector3(0, 0, side * 16)).Box(new Vector3(0.12f, 0.055f, 0.06f), glow);
-            for (int i = 0; i < 7; i++)
-                kit.At(new Vector3((i - 3) * 0.095f, 0.24f, 0.06f - Mathf.Abs(i - 3) * 0.03f), new Vector3(-8, 0, (3 - i) * 13)).Crystal(0.055f, 0.7f - Mathf.Abs(i - 3) * 0.13f, 0.06f, 5, ice, glow);
-            kit.Spawn("Crown", model.Head, model.Material);
 
             model.Halo = model.Pivot("Halo", model.Body, new Vector3(0, 1.95f, -0.52f));
             kit = new MeshKit(213) { Variation = 0.03f };
@@ -139,15 +114,6 @@ namespace Dawn
             for (int side = -1; side <= 1; side += 2)
                 kit.At(new Vector3(side * 0.13f, 1.38f, 0.5f), new Vector3(0, 0, side * 14)).Box(new Vector3(0.05f, 0.5f, 0.05f), trim);
             kit.Spawn("Cloak", model.Body, model.Material);
-
-            model.Head = model.Pivot("Head", model.Body, new Vector3(0, 2.1f, 0.08f));
-            kit = new MeshKit(222);
-            kit.At(new Vector3(0, 0, -0.06f)).Lathe(new[] { new Vector2(0.4f, -0.22f), new Vector2(0.44f, 0.08f), new Vector2(0.28f, 0.42f), new Vector2(0.06f, 0.86f) }, 8, cloak, 0.05f, trim);
-            kit.At(new Vector3(0, 0.02f, 0.25f)).Rock(new Vector3(0.27f, 0.29f, 0.16f), dark, 0.02f, 7);
-            for (int side = -1; side <= 1; side += 2)
-                kit.At(new Vector3(side * 0.11f, 0.05f, 0.41f), new Vector3(0, 0, side * 30)).Crystal(0.055f, 0.1f, 0.07f, 4, flame);
-            kit.At(new Vector3(0, 0.82f, -0.16f), new Vector3(-58, 0, 0)).Crystal(0.09f, 0.52f, 0.1f, 5, cloak, dark);
-            kit.Spawn("Hood", model.Head, model.Material);
 
             model.Halo = model.Pivot("Halo", model.Body, new Vector3(0, 1.75f, -0.5f));
             kit = new MeshKit(223);

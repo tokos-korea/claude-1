@@ -5,9 +5,9 @@
 ## 적용 방식
 
 - 원화와 한글 로고는 `GameUi`가 각각 화면과 메뉴에 맞춰 배치한다. 한글 제목에는 Windows 파일명으로 사용할 수 있는 둥근따옴표를 쓴다.
-- `Pavements`는 위에서 아래로, 왼쪽에서 오른쪽으로 읽는다. 정원·사막·호수, 종탑·숲·왕좌 순이다. `IslandBuilder.FloorMaterial`에서 챕터와 영역을 연결하고 `DawnToon.shader`가 바닥에 투영한다.
+- `Sanctuaries`는 위에서 아래로, 왼쪽에서 오른쪽으로 읽는다. 정원·사막·호수, 종탑·숲·왕좌 순이다. `IslandBuilder.FloorMaterial`에서 챕터와 영역을 연결하고 `DawnToon.shader`가 바닥에 투영한다. 이전 그림 `Pavements`는 원본으로 보관한다.
 - `Sigils`의 앞 15칸은 `UpgradeKind` 순서다. 마지막 칸은 일시 정지 화면의 주인공이다. `UiKit.Tile`이 원본 비율을 기준으로 자른다.
-- 네 파일 모두 Unity에서 원본 가로세로 비율을 유지한다. 로고에는 투명도 처리를 적용했다.
+- 모든 그림은 Unity에서 원본 가로세로 비율을 유지한다. 로고에는 투명도 처리를 적용했다.
 
 ## 최종 이미지 경로와 생성 프롬프트
 
@@ -40,11 +40,21 @@ Premium Korean fantasy video game logo, custom hand-painted Korean calligraphy i
 Every Hangul letter must be clear and spelled accurately. First line is small graceful champagne gold lettering, centered, flanked by two thin ornate gold filigree lines with tiny four-pointed stars. Second line is the hero, very large and boldly legible, dynamic warm ivory brush strokes with tapered ink accents, clear spaces between words, one single line including opening and closing quotation marks. Third line is centered, medium sized warm ivory calligraphy, same style. Horizontal wide overall 2:1 composition. Strong legible ivory-white Korean strokes with soft delicate gilding on the stroke ends. Must stand out over a dark midnight blue sky background in the game. Absolutely no dark background, no red stamp, no other words, no frames or Latin or Chinese, no mockup. Only the precise three lines of Korean type and fine gold flourishes floating on transparent canvas. All strokes contained comfortably in frame.
 ```
 
-## 아직 없는 그림
+## 2027년 1월 1일 추가 원화
+
+내장 OpenAI ImageGen으로 제작한 게임 전용 그림이다.
+
+### `Assets/_Game/Resources/DawnArt/Sanctuaries.png`
+
+정사영 바닥 6종을 3열 2행으로 배치했다. 연꽃 정원, 금빛 풍뎅이 문양의 사막, 빙하 호수, 황동 시계탑, 고목의 나선과 버섯 숲, 월식의 검 순이다. 중앙은 차분하게 두고 바깥에 세부 묘사를 모았다.
+
+### `Assets/_Game/Resources/DawnArt/Sovereigns.png`
+
+같은 순서로 그린 보스 등장 화면과 체력 막대용 초상화다. 사슴뿔 해골, 양뿔 파라오, 얼음 왕관, 청동 종 투구, 등불 망령, 월식의 마왕을 그렸다. `SovereignArmor`가 대응하는 투구와 갑옷을 3D 메시로 만든다.
 
 ### `Assets/_Game/Resources/DawnArt/Sigils2.png` (새 능력 아이콘 16개)
 
-이 파일을 넣으면 다음 실행부터 바로 쓰인다. 없으면 `SigilPainter`가 그린 임시 아이콘이 나온다.
+새 능력은 `UiKit.SecondTile`이 이 도판에서 자른다. `SigilPainter`는 파일이 누락될 때만 쓰인다.
 정사각형(1254×1254 이상), 4×4칸, 칸 사이 선 없음. 칸 순서는 `UpgradeKind`의 `Ray`부터와 같다.
 
 | | 1열 | 2열 | 3열 | 4열 |

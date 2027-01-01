@@ -21,6 +21,27 @@ namespace Dawn.Tests
         }
 
         [UnityTest]
+        public IEnumerator GardenTrapWarnsBeforeStrikingAndPauses()
+        {
+            DevOptions.EmptyWaves = true;
+            yield return StartFight();
+            var chapter = Game.Config.chapters[0];
+            var socket = Quaternion.Euler(0, 45, 0) * Vector3.forward * (chapter.arenaRadius * 0.36f);
+            Game.Player.Place(socket, Vector3.forward);
+            var foe = Game.Horde.Spawn(EnemyKind.Brute, -socket);
+            foe.Freeze(20);
+            yield return Until(() => Game.Telegraphs.Danger(socket, 0) > 0, chapter.trapRecovery, "바닥 예고");
+            Assert.AreEqual(1, Game.Player.Health.Ratio);
+            _input.Pause = true;
+            yield return Pass(chapter.trapWarning + 0.5f);
+            Assert.AreEqual(1, Game.Player.Health.Ratio);
+            Assert.Greater(Game.Telegraphs.Danger(socket, 0), 0);
+            _input.Pause = true;
+            yield return Until(() => Game.Player.Health.Ratio < 1, chapter.trapWarning + 1, "가시 발동");
+            Assert.AreEqual(0, Game.Telegraphs.Danger(socket, 0));
+        }
+
+        [UnityTest]
         public IEnumerator FallingRestartsTheChapterAndKeepsUpgrades()
         {
             yield return StartFight(2);

@@ -226,13 +226,6 @@ namespace Dawn
             }
             kit.Spawn("Torso", model.Body, model.Material);
 
-            model.Head = model.Pivot("Head", model.Body, new Vector3(0, 2.1f, 0.3f));
-            kit = new MeshKit(162);
-            kit.Rock(new Vector3(0.36f, 0.3f, 0.36f), stone, 0.08f, 7);
-            kit.At(new Vector3(0, 0.02f, 0.32f)).Box(new Vector3(0.42f, 0.09f, 0.09f), core);
-            kit.At(new Vector3(0, 0.26f, -0.04f), new Vector3(-22, 0, 0)).Crystal(0.14f, 0.55f, 0.1f, 5, glass);
-            kit.Spawn("Head", model.Head, model.Material);
-
             model.Halo = model.Pivot("Halo", model.Body, new Vector3(0, 1.5f, -0.75f));
             kit = new MeshKit(163);
             for (int i = 0; i < 7; i++) kit.At(Quaternion.Euler(0, 0, i * 360f / 7) * Vector3.up * 1.05f, new Vector3(0, 0, i * 360f / 7)).Crystal(0.12f, 0.6f, 0.2f, 5, stone, glass);
@@ -276,23 +269,6 @@ namespace Dawn
             }
             for (int i = 0; i < 5; i++) kit.At(new Vector3(0, 0.55f + i * 0.24f, 0.5f - i * 0.05f)).Box(new Vector3(0.1f, 0.1f, 0.06f), glow);
             kit.Spawn("Robe", model.Body, model.Material);
-
-            model.Head = model.Pivot("Bell", model.Body, new Vector3(0, 2.02f, 0.04f));
-            kit = new MeshKit(172) { Variation = 0.04f };
-            kit.Lathe(new[] { new Vector2(0.62f, -0.12f), new Vector2(0.5f, 0.05f), new Vector2(0.38f, 0.45f), new Vector2(0.3f, 0.74f), new Vector2(0.08f, 0.9f) }, 12, bronze);
-            kit.Lathe(new[] { new Vector2(0.53f, 0), new Vector2(0.52f, 0.05f) }, 12, glow);
-            kit.At(new Vector3(0, -0.16f, 0)).Rock(Vector3.one * 0.17f, glow, 0, 7);
-            kit.At(new Vector3(-0.15f, 0.3f, 0.41f), new Vector3(-14, 0, -12)).Box(new Vector3(0.08f, 0.24f, 0.06f), glow);
-            kit.At(new Vector3(0.15f, 0.3f, 0.41f), new Vector3(-14, 0, 12)).Box(new Vector3(0.08f, 0.24f, 0.06f), glow);
-            kit.At(new Vector3(0, 0.98f, 0)).Torus(0.15f, 0.045f, 10, bronze);
-            kit.At(new Vector3(0, 0.34f, 0)).Torus(0.195f, 0.042f, 16, bronze);
-            for (int i = 0; i < 8; i++)
-            {
-                float a = i * 45;
-                kit.At(Quaternion.Euler(0, a, 0) * new Vector3(0, -0.18f, 0.415f), new Vector3(0, a, 0))
-                    .Crystal(0.058f, 0.18f, 0.16f, 4, bronze, glow);
-            }
-            kit.Spawn("Bell", model.Head, model.Material);
 
             model.Halo = model.Pivot("Halo", model.Body, new Vector3(0, 2.2f, -0.45f));
             kit = new MeshKit(173);

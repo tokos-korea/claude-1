@@ -417,7 +417,7 @@ namespace Dawn
             float lean = _pose switch { Pose.Raise => -20, Pose.Slam => 38, Pose.Aim => -12, Pose.Thrust => 44, Pose.Cast => -14, _ => 5 };
             Model.Body.localPosition = new Vector3(0, 0.38f + hover, 0);
             Model.Body.localRotation = Quaternion.Slerp(Model.Body.localRotation, Quaternion.Euler(lean, 0, Mathf.Sin(Clock * 1.1f) * 2), k);
-            Model.Head.localRotation = Quaternion.Slerp(Model.Head.localRotation, Quaternion.Euler(-lean * 0.7f, 0, 0), k);
+            Model.Head.localRotation = Quaternion.Slerp(Model.Head.localRotation, Quaternion.Euler(-lean * 0.7f - 9, 0, 0), k);
             Model.Halo.localRotation = Quaternion.Euler(0, 0, _spin);
             Model.Halo.localScale = Vector3.one * (_phaseTwo ? 1.24f : 1) * (1 + 0.03f * Mathf.Sin(Clock * 5));
 
@@ -425,7 +425,7 @@ namespace Dawn
             {
                 Pose.Raise => new Vector3(0.6f, 2.5f, -0.1f), Pose.Slam => new Vector3(0.35f, 0.7f, 1.1f),
                 Pose.Aim => new Vector3(0.9f, 1.4f, -0.7f), Pose.Thrust => new Vector3(0.35f, 1.1f, 1.3f),
-                Pose.Cast => new Vector3(1.35f, 2.15f, 0.1f), _ => new Vector3(0.98f, 1.3f, 0.32f)
+                Pose.Cast => new Vector3(1.35f, 2.15f, 0.1f), _ => new Vector3(1.16f, 1.19f, 0.53f)
             };
             Vector3 left = _pose switch
             {

@@ -16,6 +16,7 @@ namespace Dawn
         private bool _over;
 
         public Action Clicked;
+        public string Caption { set => _label.text = value; }
 
         public static UiButton Create(Transform parent, Vector2 anchor, Vector2 position, string text, int size, Action clicked)
         {

@@ -119,6 +119,9 @@ namespace Dawn
                 EnemyKind.Lantern => BossModels.Lantern(definition, parent, source),
                 _ => Boss(definition, parent, source)
             };
+            if (definition.kind is EnemyKind.Gardener or EnemyKind.Colossus or EnemyKind.FrostWitch
+                or EnemyKind.Bellkeeper or EnemyKind.Lantern or EnemyKind.Boss)
+                SovereignArmor.Dress(model, definition.kind);
             model.Root.localScale = Vector3.one * definition.modelScale;
             model.Height *= definition.modelScale;
             return model;
@@ -301,16 +304,6 @@ namespace Dawn
                         new Vector3(-18, 0, -side * (138 - i * 9)))
                         .Crystal(0.152f, 1.39f - 0.17f * i, 0.29f, 5, dark, i % 2 == 0 ? Rgb("#B53450", 0.14f) : robe);
             kit.Spawn("Robe", model.Body, model.Material);
-
-            model.Head = model.Pivot("Head", model.Body, new Vector3(0, 2.16f, 0.06f));
-            kit = new MeshKit(72);
-            kit.Rock(new Vector3(0.26f, 0.34f, 0.28f), bone, 0.03f, 7);
-            kit.At(new Vector3(0, -0.2f, 0.12f), new Vector3(16, 0, 0)).Crystal(0.15f, 0.08f, 0.38f, 5, bone);
-            kit.At(new Vector3(-0.1f, 0.02f, 0.25f), new Vector3(0, 0, -20)).Box(new Vector3(0.13f, 0.06f, 0.06f), ember);
-            kit.At(new Vector3(0.1f, 0.02f, 0.25f), new Vector3(0, 0, 20)).Box(new Vector3(0.13f, 0.06f, 0.06f), ember);
-            for (int i = 0; i < 5; i++)
-                kit.At(new Vector3((i - 2) * 0.12f, 0.27f, 0), new Vector3(-8, 0, (2 - i) * 15)).Crystal(0.05f, 0.44f - Mathf.Abs(i - 2) * 0.07f, 0.05f, 4, bone, corona);
-            kit.Spawn("Mask", model.Head, model.Material);
 
             model.Halo = model.Pivot("Halo", model.Body, new Vector3(0, 2.1f, -0.42f));
             kit = new MeshKit(73);
