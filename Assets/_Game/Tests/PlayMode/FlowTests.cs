@@ -241,7 +241,37 @@ namespace Dawn.Tests
             Assert.AreEqual(3, Game.Player.Health.Current, "회피로 지나가면 맞지 않는다");
             Assert.AreEqual(dodges, Game.Run.PerfectDodges, "몸을 지나간 것은 완벽한 회피가 아니다");
 
+            // 보스가 그사이 뛰어오를 수 있으므로, 몸 안에 충분히 머문 경우가 나올 때까지 되풀이한다.
+            int inside = 0;
+            for (int n = 0; n < 12 && inside < 8; n++)
+            {
+                yield return Pass(1);
+                yield return NextTo(boss, 4.4f);
+                into = CombatMath.FlatDirection(boss.Position - Game.Player.Position, Vector3.forward);
+                _input.Move = new Vector2(into.x, into.z);
+                _input.Dash = true;
+                yield return null;
+                _input.Move = Vector2.zero;
+                inside = 0;
+                bool was = false;
+                for (float t = 0; t < 1; t += Time.deltaTime)
+                {
+                    Game.Hazards.Clear();
+                    Game.Projectiles.Clear();
+                    yield return null;
+                    bool now = boss.TouchHurts && boss.Touches(Game.Player.Position, Game.Player.HurtRadius);
+                    if (was && !now) break;
+                    was = now;
+                    if (!now) continue;
+                    if (!Game.Player.Dodging) inside++;
+                    Assert.AreEqual(3, Game.Player.Health.Current, "회피로 들어간 몸 안에서는 맞지 않는다");
+                }
+            }
+            Assert.GreaterOrEqual(inside, 8, "회피가 끝난 뒤에도 몸 안에 있었다");
+
             yield return Pass(1);
+            yield return NextTo(boss, 5);
+            yield return null;
             yield return NextTo(boss, 0.3f);
             yield return null;
             yield return null;

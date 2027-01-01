@@ -22,6 +22,7 @@ namespace Dawn
         private Vector3 _dashDirection;
         private float _invulnerable;
         private float _dodgeWindow;
+        private float _dodgeLeft;
         private float _attackBuffer;
         private float _dashBuffer;
         private float _magicBuffer;
@@ -50,6 +51,8 @@ namespace Dawn
         public float HurtRadius => _stats.hurtRadius;
         /// <summary>방금 맞아서 잠깐 무적인 상태.</summary>
         public bool HurtGuarded => _hurtGuard > 0;
+        /// <summary>회피로 무적인 동안.</summary>
+        public bool Dodging => _dodgeLeft > 0;
         public bool Alive => !Health.Dead;
         private float BurstMax => _stats.burstMax * (1 + (Game.Run.Current(UpgradeKind.Echo)?.percent ?? 0) / 100);
         public float BurstRatio => Mathf.Clamp01(_burst / BurstMax);
@@ -87,7 +90,7 @@ namespace Dawn
             _velocity = _knock = Vector3.zero;
             _action = Action.Free;
             _dashEnergy = MaxDashes;
-            _invulnerable = _dodgeWindow = 0;
+            _invulnerable = _dodgeWindow = _dodgeLeft = 0;
             _hurtGuard = 0;
             _freeBurst = false;
             _attackBuffer = _dashBuffer = _magicBuffer = 0;
@@ -120,6 +123,7 @@ namespace Dawn
         {
             _invulnerable -= dt;
             _dodgeWindow -= dt;
+            _dodgeLeft -= dt;
             _attackBuffer -= dt;
             _dashBuffer -= dt;
             _magicBuffer -= dt;
@@ -336,6 +340,7 @@ namespace Dawn
             _timer = _stats.dashDuration;
             _invulnerable = Mathf.Max(_invulnerable, _stats.dashInvulnerable);
             _dodgeWindow = _stats.perfectWindow;
+            _dodgeLeft = _stats.dashInvulnerable;
             _ghostTimer = 0;
             _perfectUsed = false;
             _squash = -0.28f;

@@ -59,7 +59,8 @@ namespace Dawn
             {
                 new ChatSecret { word = "523", image = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Resources/DawnArt/Chat523.png") },
                 new ChatSecret { word = "hammol", image = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Resources/DawnArt/ChatHammol.jpg"), background = new Color32(172, 136, 105, 255) },
-                new ChatSecret { word = "bong", image = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Resources/DawnArt/ChatBong.jpg"), background = new Color32(24, 20, 20, 255) }
+                new ChatSecret { word = "bong", image = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Resources/DawnArt/ChatBong.jpg"), background = new Color32(24, 20, 20, 255) },
+                new ChatSecret { word = "kingbong", image = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Resources/DawnArt/ChatKingbong.jpg"), background = new Color32(24, 6, 16, 255) }
             });
             config.enemies = Enemies();
             config.upgrades = Upgrades();

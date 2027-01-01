@@ -28,6 +28,8 @@ namespace Dawn
         /// <summary>점프, 순간이동, 가운데로 날아가는 중. 피할 틈이 없으므로 몸에 닿아도 괜찮다.</summary>
         private bool _passing;
         private float _touchWait;
+        /// <summary>플레이어가 회피로 몸에 들어왔다. 빠져나갈 때까지 닿아도 괜찮다.</summary>
+        private bool _slipped;
 
         public bool PhaseTwo => _phaseTwo;
         public BossStats Stats => _stats;
@@ -54,14 +56,16 @@ namespace Dawn
 
         private void Touch(float dt)
         {
+            PlayerController player = Game.Player;
+            bool touching = Touches(player.Position, player.HurtRadius);
+            _slipped = touching && (_slipped || player.Dodging);
             if (_shielded || _dashing || _passing)
             {
                 _touchWait = _stats.touchGrace;
                 return;
             }
             _touchWait -= dt;
-            PlayerController player = Game.Player;
-            if (TouchHurts && Touches(player.Position, player.HurtRadius))
+            if (TouchHurts && touching && !_slipped)
                 player.TryHurt(CombatMath.FlatDirection(player.Position - Position, Facing), true);
         }
 
