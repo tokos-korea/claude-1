@@ -27,4 +27,10 @@ MonoBehaviour:
   - word: kingbong
     image: {fileID: 2800000, guid: ce9cdbd8416fbe842b57edbbf537148f, type: 3}
     background: {r: 0.09411765, g: 0.023529412, b: 0.0627451, a: 1}
+  - word: panza
+    image: {fileID: 2800000, guid: ec422b46418538e4ea180d836a83f54c, type: 3}
+    background: {r: 0.08627451, g: 0.11764706, b: 0.07058824, a: 1}
+  - word: pigddak
+    image: {fileID: 2800000, guid: 97e5da8bd9f97d84eb3ad739ab0a3a56, type: 3}
+    background: {r: 0.105882354, g: 0.10980392, b: 0.14901961, a: 1}
   secretTime: 10
