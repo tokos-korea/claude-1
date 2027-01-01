@@ -11,7 +11,9 @@ namespace Dawn
         Ray, Whirl, Mark, Reflect,
         Counter, Flamestep, Echo, Noon,
         Sun, Phoenix, Stardust, Overcast,
-        Execute, Whim, SwordStorm, Supernova
+        Execute, Whim, SwordStorm, Supernova,
+        // 여기부터는 그림 파일에 칸이 없어 SigilPainter가 그린다.
+        Reach, Edge
     }
 
     /// <summary>능력이 언제 나가는지. 카드에 적어 준다.</summary>

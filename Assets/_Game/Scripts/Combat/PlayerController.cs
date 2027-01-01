@@ -220,7 +220,7 @@ namespace Dawn
             _attackBuffer = 0;
             _step = _combo.Begin();
             AttackStep step = _stats.combo[_step];
-            Aim(move, step.range);
+            Aim(move, Game.Run.SwordRange(step));
             _action = Action.Windup;
             _timer = step.windup / Game.Magic.Noon.Speed;
         }
@@ -252,14 +252,14 @@ namespace Dawn
         private void Strike()
         {
             AttackStep step = _stats.combo[_step];
-            float range = step.range;
+            float range = Game.Run.SwordRange(step);
             _action = Action.Swing;
             _timer = _swingTime = step.swing / Game.Magic.Noon.Speed;
             _velocity = Facing * step.lunge;
             _squash = step.heavy ? 0.3f : 0.16f;
 
             Color color = Game.Magic.Noon.Active ? new Color(4.2f, 2.9f, 1.1f) : step.heavy ? new Color(3.4f, 1.35f, 0.4f) : new Color(3, 1.35f, 0.45f);
-            Game.Fx.Swing(Position + Vector3.up * 0.85f, Facing, Mathf.Min(step.arc + 20, 359), range * 1.06f, _step % 2 == 1, step.heavy ? 0.36f : 0.27f, color, new Color(6, 4.4f, 2.4f), _step == 0 ? 7 : _step == 1 ? -9 : 0);
+            Game.Fx.Swing(Position + Vector3.up * 0.85f, Facing, Mathf.Min(Game.Run.SwordArc(step) + 20, 359), range * 1.06f, _step % 2 == 1, (step.heavy ? 0.36f : 0.27f) * Mathf.Sqrt(Game.Run.SwordDamage(step) / step.damage), color, new Color(6, 4.4f, 2.4f), _step == 0 ? 7 : _step == 1 ? -9 : 0);
             Game.Audio.Play(step.heavy ? Sfx.SwingHeavy : Sfx.Swing, 0.8f, 0.09f);
             _landed = false;
             Game.Magic.OnSwing(Position, Facing, step.heavy);
@@ -270,23 +270,23 @@ namespace Dawn
         {
             _landed = true;
             AttackStep step = _stats.combo[_step];
-            float range = step.range;
+            float range = Game.Run.SwordRange(step), arc = Game.Run.SwordArc(step), damage = Game.Run.SwordDamage(step);
 
             int hits = 0;
             for (int i = Game.Enemies.Count - 1; i >= 0; i--)
             {
                 if (i >= Game.Enemies.Count) continue;
                 Enemy enemy = Game.Enemies[i];
-                if (!enemy.Targetable || !CombatMath.InArc(Position, Facing, range, step.arc, enemy.Position, enemy.Radius)) continue;
+                if (!enemy.Targetable || !CombatMath.InArc(Position, Facing, range, arc, enemy.Position, enemy.Radius)) continue;
                 Vector3 direction = CombatMath.FlatDirection(enemy.Position - Position, Facing);
-                if (enemy.TakeHit(Hit.Sword(step.damage, direction, step.knockback, step.heavy)))
+                if (enemy.TakeHit(Hit.Sword(damage, direction, step.knockback, step.heavy)))
                 {
                     GainBurst(_stats.burstPerHit);
                     Game.Magic.OnHit(enemy);
                 }
                 hits++;
             }
-            int cut = Game.Projectiles.Cut(Position, Facing, range, step.arc);
+            int cut = Game.Projectiles.Cut(Position, Facing, range, arc);
             if (cut > 0) Game.Magic.OnCut(cut);
             if (hits > 0) Game.Director.OnPlayerHit(step.heavy);
             if (hits + cut > 0)
@@ -483,7 +483,7 @@ namespace Dawn
             {
                 AttackStep step = _stats.combo[_step];
                 float side = _step % 2 == 1 ? -1 : 1;
-                float half = step.heavy ? 175 : step.arc * 0.5f + 14;
+                float half = step.heavy ? 175 : Mathf.Min(175, Game.Run.SwordArc(step) * 0.5f + 14);
                 bladePitch = 2;
                 if (_action == Action.Windup)
                 {
@@ -532,6 +532,7 @@ namespace Dawn
             _bodyTwist = Mathf.Lerp(_bodyTwist, twistGoal, k);
             Quaternion weapon = Quaternion.Euler(0, _swingAngle, 0) * Quaternion.Euler(bladePitch, 0, 0);
             _model.Weapon.localRotation = Quaternion.Slerp(_model.Weapon.localRotation, weapon, _action == Action.Swing ? 1 : k);
+            _model.Weapon.localScale = Vector3.one * (Game.Run.SwordRange(_stats.combo[0]) / _stats.combo[0].range);
             _model.Weapon.localPosition = Vector3.Lerp(_model.Weapon.localPosition, new Vector3(0, lift, 0), k);
 
             float bob = Mathf.Abs(Mathf.Sin(_stride)) * 0.12f * run + Mathf.Sin(_stride) * 0.025f * (1 - run);

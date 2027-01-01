@@ -12,7 +12,7 @@ namespace Dawn.Tests
     {
         private ScriptedInput _input;
         /// <summary>피해의 합으로는 잴 수 없어서 아래에서 따로 확인하는 능력.</summary>
-        private static readonly UpgradeKind[] TestedAlone = { UpgradeKind.Shield, UpgradeKind.Phoenix, UpgradeKind.Overcast, UpgradeKind.Execute };
+        private static readonly UpgradeKind[] TestedAlone = { UpgradeKind.Shield, UpgradeKind.Phoenix, UpgradeKind.Overcast, UpgradeKind.Execute, UpgradeKind.Reach, UpgradeKind.Edge };
 
         private IEnumerator Arena()
         {
@@ -127,6 +127,50 @@ namespace Dawn.Tests
             }
             Debug.Log(report);
             Assert.IsEmpty(weak.ToString(), report.ToString());
+        }
+
+        /// <summary>허수아비 앞에서 평타를 한 번 휘둘러 준 피해를 잰다. 닿지 않으면 0.</summary>
+        private IEnumerator Swing(UpgradeKind? kind, int level, float distance, System.Action<float> done)
+        {
+            Game.Horde.Clear();
+            Game.Run = new RunState(Game.Config.feel, Game.Config.magic.maxSpells);
+            for (int i = 0; i < level; i++) Game.Run.Take(Game.Config.Upgrade(kind.Value));
+            EnemyDefinition dummy = Object.Instantiate(Game.Config.Enemy(EnemyKind.Obelisk));
+            dummy.health = 100000;
+            var enemy = new ObeliskEnemy(dummy, Vector3.zero, Game.Director.transform);
+            Game.Enemies.Add(enemy);
+            yield return Pass(1.1f);
+            Game.Player.Place(enemy.Position + Vector3.back * (distance + enemy.Radius), Vector3.forward);
+            Game.Player.Health.Refill();
+            _input.Aim = enemy.Position;
+            _input.AttackHeld = true;
+            for (float t = 0; t < 0.3f && enemy.Health.Ratio >= 1; t += Time.deltaTime) yield return null;
+            _input.AttackHeld = false;
+            float dealt = enemy.Health.Max - enemy.Health.Current;
+            Game.Horde.Clear();
+            Object.Destroy(dummy);
+            yield return Pass(0.8f);
+            done(dealt);
+        }
+
+        [UnityTest]
+        public IEnumerator BiggerSwordReachesFartherAndSharperEdgeHurtsMore()
+        {
+            yield return Arena();
+            AttackStep first = Game.Config.player.combo[0];
+            float dealt = -1;
+            yield return Swing(null, 0, 1.5f, d => dealt = d);
+            Assert.AreEqual(first.damage, dealt, 0.1f);
+            yield return Swing(null, 0, first.range + 1.1f, d => dealt = d);
+            Assert.AreEqual(0, dealt, "원래는 닿지 않는 거리");
+            yield return Swing(UpgradeKind.Reach, 4, first.range + 1.1f, d => dealt = d);
+            Assert.AreEqual(first.damage, dealt, 0.1f, "큰 검은 닿고, 피해는 그대로다");
+            UpgradeDefinition edge = Game.Config.Upgrade(UpgradeKind.Edge);
+            for (int level = 1; level <= edge.MaxLevel; level++)
+            {
+                yield return Swing(UpgradeKind.Edge, level, 1.5f, d => dealt = d);
+                Assert.AreEqual(first.damage * (1 + edge.levels[level - 1].percent / 100), dealt, 0.1f, $"벼린 날 {level}단계");
+            }
         }
 
         [UnityTest]

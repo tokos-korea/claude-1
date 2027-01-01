@@ -54,7 +54,7 @@ Every Hangul letter must be clear and spelled accurately. First line is small gr
 
 ### `Assets/_Game/Resources/DawnArt/Sigils2.png` (새 능력 아이콘 16개)
 
-새 능력은 `UiKit.SecondTile`이 이 도판에서 자른다. `SigilPainter`는 파일이 누락될 때만 쓰인다.
+새 능력은 `UiKit.SecondTile`이 이 도판에서 자른다. `SigilPainter`는 파일이 누락될 때와, 도판에 칸이 없는 큰 검과 벼린 날에 쓰인다.
 정사각형(1254×1254 이상), 4×4칸, 칸 사이 선 없음. 칸 순서는 `UpgradeKind`의 `Ray`부터와 같다.
 
 | | 1열 | 2열 | 3열 | 4열 |

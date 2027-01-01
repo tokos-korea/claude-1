@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Dawn
 {
-    /// <summary>Sigils2 그림이 없을 때 쓰는 임시 아이콘. 능력 색으로 간단한 무늬를 그린다.</summary>
+    /// <summary>그림 파일에 칸이 없는 능력의 임시 아이콘. 능력 색으로 간단한 무늬를 그린다.</summary>
     public static class SigilPainter
     {
         private const int Size = 192;
@@ -94,6 +94,8 @@ namespace Dawn
                 case UpgradeKind.Execute: return Mathf.Max(Mathf.Min(Dot(p, 0, 0, 0.56f), Mathf.Abs(p.x + 0.12f * Mathf.Sin(p.y * 11)) - 0.06f), Rays(p, 0, 0, 0.7f, 0.86f, 6, 0.04f));
                 case UpgradeKind.Whim: return Mathf.Max(Star(p, 0, 0.1f, 0.66f), Dot(p, -0.55f, 0.6f, 0.11f), Dot(p, 0.58f, 0.52f, 0.09f), Dot(p, 0.42f, -0.62f, 0.12f), Dot(p, -0.5f, -0.52f, 0.08f));
                 case UpgradeKind.SwordStorm: return Mathf.Max(Sword(p, 0, 0, 0.72f, 0), Moon(p, -0.5f, 0.1f, 0.34f), Moon(new Vector2(-p.x, p.y), -0.5f, 0.1f, 0.34f), Moon(new Vector2(p.x, -p.y), 0, 0.5f, 0.24f));
+                case UpgradeKind.Reach: return Mathf.Max(Sword(p, -0.12f, -0.12f, 1.05f, -45), p.x + p.y > 0.25f ? Mathf.Max(Ring(p, -0.5f, -0.5f, 1.3f, 0.05f), Ring(p, -0.5f, -0.5f, 1.05f, 0.03f)) : -1);
+                case UpgradeKind.Edge: return Mathf.Max(Sword(p, 0, -0.06f, 1, 0), Star(p, 0.42f, 0.5f, 0.34f), Star(p, -0.46f, 0.16f, 0.22f), Line(p, -0.62f, -0.7f, 0.62f, -0.7f, 0.035f));
                 default: return Mathf.Max(Dot(p, 0, 0, 0.22f), Ring(p, 0, 0, 0.42f, 0.04f), Rays(p, 0, 0, 0.5f, 0.86f, 12, 0.045f));
             }
         }

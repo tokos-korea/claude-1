@@ -76,6 +76,24 @@ namespace Dawn.Tests
         }
 
         [Test]
+        public void SwordUpgradesChangeOnlyTheirOwnPart()
+        {
+            var light = new AttackStep { damage = 20, range = 3, arc = 140 };
+            var heavy = new AttackStep { damage = 40, range = 4, arc = 300, heavy = true };
+            UpgradeDefinition reach = Upgrade(UpgradeKind.Reach, 1), edge = Upgrade(UpgradeKind.Edge, 1);
+            reach.levels[0] = new UpgradeLevel { count = 80, percent = 50 };
+            edge.levels[0] = new UpgradeLevel { percent = 20 };
+            _run.Take(reach);
+            Assert.AreEqual(4.5f, _run.SwordRange(light), 0.001f);
+            Assert.AreEqual(220, _run.SwordArc(light));
+            Assert.AreEqual(360, _run.SwordArc(heavy), "한 바퀴를 넘지 않는다");
+            Assert.AreEqual(20, _run.SwordDamage(light));
+            _run.Take(edge);
+            Assert.AreEqual(24, _run.SwordDamage(light), 0.001f);
+            Assert.AreEqual(48, _run.SwordDamage(heavy), 0.001f, "세 번째 베기도 같은 비율로 오른다");
+        }
+
+        [Test]
         public void EachPickMovesToTheNextLevel()
         {
             UpgradeDefinition storm = Upgrade(UpgradeKind.Storm, 3);

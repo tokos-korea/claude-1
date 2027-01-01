@@ -74,6 +74,13 @@ namespace Dawn
             return null;
         }
 
+        /// <summary>능력을 더한 평타의 길이, 각도, 피해.</summary>
+        public float SwordRange(AttackStep step) => step.range * (1 + (Current(UpgradeKind.Reach)?.percent ?? 0) / 100);
+
+        public float SwordArc(AttackStep step) => Math.Min(360, step.arc + (Current(UpgradeKind.Reach)?.count ?? 0));
+
+        public float SwordDamage(AttackStep step) => step.damage * (1 + (Current(UpgradeKind.Edge)?.percent ?? 0) / 100);
+
         public void Take(UpgradeDefinition upgrade)
         {
             int level = Level(upgrade.kind);

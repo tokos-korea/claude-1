@@ -80,7 +80,7 @@ namespace Dawn
                 _aim = target.Position;
                 Vector3 to = CombatMath.Flat(target.Position - me);
                 float distance = to.magnitude;
-                float reach = Game.Config.player.combo[0].range * 0.72f + target.Radius;
+                float reach = Game.Run.SwordRange(Game.Config.player.combo[0]) * 0.72f + target.Radius;
                 want = distance > reach ? to / distance : Vector3.Cross(Vector3.up, to / Mathf.Max(distance, 0.01f)) * (_orbit * 0.3f);
                 AttackHeld = distance < reach + 1.3f && danger <= 0;
                 BurstPressed = Game.Player.BurstReady && distance < 6;

@@ -156,7 +156,8 @@ namespace Dawn.Tests
                 {
                     List<UpgradeText.Row> rows = UpgradeText.Rows(upgrade, level);
                     Assert.That(rows.Count, Is.InRange(1, 5), upgrade.name);
-                    Assert.GreaterOrEqual(rows.Count(r => r.Changed), 2, $"{upgrade.name} {level + 1}단계");
+                    // 벼린 날은 사용자가 평타 공격력만 오르게 정했다.
+                    Assert.GreaterOrEqual(rows.Count(r => r.Changed), upgrade.kind == UpgradeKind.Edge ? 1 : 2, $"{upgrade.name} {level + 1}단계");
                 }
         }
 

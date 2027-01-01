@@ -63,7 +63,8 @@ namespace Dawn
 
         public static Sprite Icon(UpgradeKind kind)
         {
-            if (!_icons.TryGetValue(kind, out Sprite icon) || icon == null) _icons[kind] = icon = kind < UpgradeKind.Ray ? Tile((int)kind) : SecondTile(kind);
+            if (!_icons.TryGetValue(kind, out Sprite icon) || icon == null) _icons[kind] = icon =
+                kind < UpgradeKind.Ray ? Tile((int)kind) : kind <= UpgradeKind.Supernova ? SecondTile(kind) : SigilPainter.Paint(kind, Game.Config.Upgrade(kind).color);
             return icon;
         }
 
