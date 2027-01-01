@@ -84,7 +84,7 @@ async function start(){
     loader.onload=resolve;loader.onerror=()=>reject(new Error('게임 로더를 받지 못했어요.'));
     loader.src="Build/f83a89af3a9ec9f6.loader.js";document.head.append(loader);
   });
-  const parts={"dataUrl":[{"path":"Build/7c2df0102a1c30ac.data.unityweb.part0","size":25165824},{"path":"Build/7c2df0102a1c30ac.data.unityweb.part1","size":15063001}]}, urls=[];
+  const parts={"dataUrl":[{"path":"Build/5edfda83388d4d8a.data.unityweb.part0","size":25165824},{"path":"Build/5edfda83388d4d8a.data.unityweb.part1","size":16365365}]}, urls=[];
   const splitBytes=Object.values(parts).flat().reduce((sum,f)=>sum+f.size,0);
   let received=0;
   const fraction=splitBytes ? 0.55 : 0;
