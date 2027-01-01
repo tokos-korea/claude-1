@@ -23,6 +23,8 @@ MonoBehaviour:
   phaseChangeTime: 1.8
   deathTime: 3.4
   restAfterPattern: 0.35
+  touchScale: 0.9
+  touchGrace: 0.5
   pressureInterval: 2.9
   pressureRadius: 1.9
   pressureWindup: 0.8

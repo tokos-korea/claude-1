@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Dawn
 {
@@ -10,10 +11,13 @@ namespace Dawn
         private static readonly int RimColorId = Shader.PropertyToID("_RimColor");
 
         private static readonly int FlashColorId = Shader.PropertyToID("_FlashColor");
+        private static readonly int AlphaId = Shader.PropertyToID("_Alpha");
+        private static readonly int SourceId = Shader.PropertyToID("_SrcBlend");
+        private static readonly int TargetId = Shader.PropertyToID("_DstBlend");
 
         private readonly Color _flashColor;
         private Color _shownFlash;
-        private bool _visible = true;
+        private float _alpha = 1;
 
         public readonly Transform Root;
         public readonly Material Material;
@@ -53,12 +57,16 @@ namespace Dawn
             Material.SetColor(FlashColorId, goal);
         }
 
-        /// <summary>맞은 뒤 깜빡일 때 쓴다.</summary>
-        public void SetVisible(bool visible)
+        /// <summary>1보다 작으면 뒤가 비친다. 바닥보다 나중에 그려야 하므로 그리는 순서도 바꾼다.</summary>
+        public void SetAlpha(float alpha)
         {
-            if (_visible == visible) return;
-            _visible = visible;
-            foreach (MeshRenderer renderer in Root.GetComponentsInChildren<MeshRenderer>()) renderer.enabled = visible;
+            if (Mathf.Approximately(alpha, _alpha)) return;
+            _alpha = alpha;
+            bool clear = alpha < 1;
+            Material.SetFloat(AlphaId, alpha);
+            Material.SetFloat(SourceId, (float)(clear ? BlendMode.SrcAlpha : BlendMode.One));
+            Material.SetFloat(TargetId, (float)(clear ? BlendMode.OneMinusSrcAlpha : BlendMode.Zero));
+            Material.renderQueue = clear ? (int)RenderQueue.Transparent - 100 : -1;
         }
 
         public void SetDissolve(float value) => Material.SetFloat(DissolveId, value);

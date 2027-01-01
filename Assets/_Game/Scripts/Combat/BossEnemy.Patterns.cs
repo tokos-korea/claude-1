@@ -193,6 +193,7 @@ namespace Dawn
                 Vector3 start = Position;
                 Vector3 landing = Game.Arena.Resolve(Game.Player.Position, Radius);
                 _tracking = false;
+                _passing = true;
                 _pose = Pose.Raise;
                 Danger.Clear();
                 Warn(Game.Telegraphs.Circle(landing, _stats.blinkRadius, _stats.blinkWindup / Pace));
@@ -206,6 +207,7 @@ namespace Dawn
                     yield return _stats.blinkWindup / steps;
                 }
                 Model.SetDissolve(0);
+                _passing = false;
                 _pose = Pose.Slam;
                 HurtInDanger();
                 Game.Fx.Slam(landing, _stats.blinkRadius, _color);

@@ -144,18 +144,125 @@ namespace Dawn.Tests
             }
         }
 
-        [UnityTest]
-        public IEnumerator DashingThroughAnAttackIsAPerfectDodge()
+        private static IEnumerator DashNextToAnEnemy(System.Action<Enemy> spawned)
         {
+            DevOptions.EmptyWaves = true;
             yield return StartFight();
+            Game.Player.Place(Vector3.zero, Vector3.forward);
+            Enemy enemy = Game.Horde.Spawn(EnemyKind.Obelisk, Vector3.forward * 4);
+            yield return Until(() => enemy.Targetable, 3, "적 등장");
+            enemy.Freeze(20);
+            spawned(enemy);
             _input.Move = Vector2.right;
             _input.Dash = true;
             yield return null;
+            _input.Move = Vector2.zero;
+        }
+
+        [UnityTest]
+        public IEnumerator PerfectDodgeSetsOffTheDawnWithoutSpendingLight()
+        {
+            Enemy enemy = null;
+            yield return DashNextToAnEnemy(e => enemy = e);
+            float light = Game.Player.BurstRatio;
             Assert.IsFalse(Game.Player.TryHurt(Vector3.forward));
             Assert.AreEqual(1, Game.Run.PerfectDodges);
             Assert.AreEqual(1, Game.Player.Health.Ratio);
-            _input.Move = Vector2.zero;
+            Assert.AreEqual(1, enemy.Health.Ratio);
+            yield return null;
+            Assert.Less(enemy.Health.Ratio, 1, "새벽빛이 바로 터진다");
+            Assert.Greater(Game.Player.BurstRatio, light, "게이지는 쓰지 않는다");
+            float left = enemy.Health.Ratio;
+            Assert.IsFalse(Game.Player.TryHurt(Vector3.forward));
             yield return Pass(2);
+            Assert.AreEqual(1, Game.Run.PerfectDodges);
+            Assert.AreEqual(left, enemy.Health.Ratio, "회피 한 번에 한 번만");
+        }
+
+        [UnityTest]
+        public IEnumerator LateDodgeIsSafeButNotPerfect()
+        {
+            Enemy enemy = null;
+            yield return DashNextToAnEnemy(e => enemy = e);
+            PlayerStats stats = Game.Config.player;
+            float middle = (stats.perfectWindow + stats.dashInvulnerable) / 2;
+            for (float t = 0; t < middle - 0.01f; t += Time.deltaTime) yield return null;
+            Assert.IsFalse(Game.Player.TryHurt(Vector3.forward));
+            yield return Pass(0.3f);
+            Assert.AreEqual(0, Game.Run.PerfectDodges);
+            Assert.AreEqual(1, Game.Player.Health.Ratio);
+            Assert.AreEqual(1, enemy.Health.Ratio);
+        }
+
+        private static IEnumerator NextTo(BossEnemy boss, float distance)
+        {
+            yield return Until(() => boss.TouchHurts, 20, "보스가 땅에 있음");
+            Game.Hazards.Clear();
+            Game.Projectiles.Clear();
+            Game.Telegraphs.Clear();
+            Game.Player.Health.Refill();
+            Vector3 inward = CombatMath.FlatDirection(-boss.Position, Vector3.back);
+            Game.Player.Place(boss.Position + inward * distance, -inward);
+        }
+
+        [UnityTest]
+        public IEnumerator TouchingABossHurtsOnceThenTwoSecondsAreSafe()
+        {
+            DevOptions.Upgrades = "Meteor1";
+            yield return Load(1, Boss);
+            _input = new ScriptedInput();
+            Game.Input = _input;
+            yield return Pass(1);
+            _input.Confirm = true;
+            yield return Until(() => Game.Director.State == GameState.Fighting, 40, "보스전 시작");
+            var boss = (BossEnemy)Game.Enemies[0];
+
+            yield return NextTo(boss, boss.TouchReach + 1.2f);
+            _input.Aim = boss.Position;
+            _input.AttackHeld = true;
+            for (float t = 0; t < 0.25f; t += Time.deltaTime)
+            {
+                yield return null;
+                Assert.IsFalse(boss.TouchHurts && boss.Touches(Game.Player.Position, Game.Player.HurtRadius), "베다가 저절로 부딪히지 않는다");
+            }
+            _input.AttackHeld = false;
+
+            yield return Pass(1);
+            yield return NextTo(boss, boss.TouchReach + 0.6f);
+            int dodges = Game.Run.PerfectDodges;
+            Vector3 into = CombatMath.FlatDirection(boss.Position - Game.Player.Position, Vector3.forward);
+            _input.Move = new Vector2(into.x, into.z);
+            _input.Dash = true;
+            yield return Pass(0.1f);
+            _input.Move = Vector2.zero;
+            Assert.AreEqual(3, Game.Player.Health.Current, "회피로 지나가면 맞지 않는다");
+            Assert.AreEqual(dodges, Game.Run.PerfectDodges, "몸을 지나간 것은 완벽한 회피가 아니다");
+
+            yield return Pass(1);
+            yield return NextTo(boss, 0.3f);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(2, Game.Player.Health.Current, "보스 몸에 닿음");
+            for (float t = 0; t < 1.9f; t += Time.deltaTime)
+            {
+                Assert.IsTrue(Game.Player.HurtGuarded);
+                Assert.AreEqual(2, Game.Player.Health.Current, "2초 동안 무적");
+                yield return null;
+            }
+            yield return Until(() => !Game.Player.HurtGuarded || Game.Player.Health.Current < 2, 0.5f, "무적 끝");
+        }
+
+        [UnityTest]
+        public IEnumerator TouchingAMonsterDoesNotHurt()
+        {
+            DevOptions.EmptyWaves = true;
+            yield return StartFight();
+            Game.Player.Place(Vector3.zero, Vector3.forward);
+            Enemy enemy = Game.Horde.Spawn(EnemyKind.Brute, Vector3.zero);
+            yield return Until(() => enemy.Targetable, 3, "적 등장");
+            enemy.Freeze(20);
+            yield return Pass(1);
+            Assert.AreEqual(3, Game.Player.Health.Current);
         }
 
         [UnityTest]

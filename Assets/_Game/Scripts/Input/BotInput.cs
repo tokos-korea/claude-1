@@ -100,7 +100,13 @@ namespace Dawn
             Move = Vector2.ClampMagnitude(new Vector2(want.x, want.z), 1);
         }
 
-        private static float Danger(Vector3 point) => Game.Telegraphs.Danger(point, Margin) + Game.Projectiles.Danger(point, Margin);
+        private static float Danger(Vector3 point)
+        {
+            float danger = Game.Telegraphs.Danger(point, Margin) + Game.Projectiles.Danger(point, Margin);
+            foreach (Enemy enemy in Game.Enemies)
+                if (enemy is BossEnemy boss && boss.Targetable && boss.Touches(point, Margin)) danger += 1;
+            return danger;
+        }
 
         /// <summary>둘러보고 가장 덜 위험한 쪽을 고른다.</summary>
         private static Vector3 Escape(Vector3 me, Vector3 wish)

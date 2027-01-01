@@ -51,6 +51,9 @@ namespace Dawn.Tests
             }
             yield return Pass(1.1f);
             bool dash = upgrade.slot == UpgradeSlot.Dash;
+            // 허수아비의 공격을 우연히 완벽하게 피하면 새벽빛이 터져 그 피해가 섞인다.
+            if (dash)
+                foreach (Enemy enemy in Game.Enemies) enemy.Freeze(20);
             // 진짜로 베면 검 피해가 섞이고 맞아서 끊기기도 한다. 같은 횟수의 베기만 알려 줘서 능력의 피해만 잰다.
             bool sword = upgrade.slot == UpgradeSlot.Attack || upgrade.kind == UpgradeKind.Shatter || upgrade.kind == UpgradeKind.SwordStorm;
             bool burst = upgrade.slot == UpgradeSlot.Burst || upgrade.kind == UpgradeKind.Supernova;

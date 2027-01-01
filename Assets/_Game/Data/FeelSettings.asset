@@ -44,6 +44,11 @@ MonoBehaviour:
   hurtVignette: 0.52
   hitAberration: 0.35
   hurtColor: {r: 0.7, g: 0.04, b: 0.05, a: 1}
+  guardAlpha: 0.45
+  guardWhite: 0.7
+  guardColor: {r: 1.5, g: 1.6, b: 1.8, a: 1}
+  guardEnding: 0.5
+  guardBlinks: 8
   flashDecay: 9
   hitSquash: 0.34
   dissolveTime: 0.45

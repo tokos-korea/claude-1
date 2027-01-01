@@ -17,6 +17,10 @@ namespace Dawn
         [Min(0)] public float deathTime = 3.4f;
         [Min(0)] public float restAfterPattern = 0.6f;
 
+        [Header("몸에 닿으면 다침")]
+        [Range(0, 1), Tooltip("몸 크기에서 닿으면 다치는 비율. 0이면 닿아도 다치지 않음")] public float touchScale = 0.9f;
+        [Min(0), Tooltip("돌진, 점프, 순간이동이 끝난 뒤 닿아도 괜찮은 시간 (초)")] public float touchGrace = 0.5f;
+
         [Header("압박")]
         [Min(0), Tooltip("다른 공격을 하는 동안에도 이 간격마다 플레이어 발밑이 터진다 (초). 0이면 쓰지 않음")] public float pressureInterval;
         [Min(0.5f)] public float pressureRadius = 1.9f;

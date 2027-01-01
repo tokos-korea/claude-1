@@ -60,6 +60,9 @@ namespace Dawn.Tests
                 _now[i] = false;
             }
             _now[Half * Size + Half] = true;
+            BossEnemy body = null;
+            foreach (Enemy enemy in Game.Enemies)
+                if (enemy is BossEnemy boss && boss.TouchHurts) body = boss;
             for (float t = 0; t <= last + tick; t += tick)
             {
                 bool any = false;
@@ -69,6 +72,7 @@ namespace Dawn.Tests
                     // 대각선은 두 걸음으로 친다. 실제보다 느리게 잡아 넉넉하게 판단하지 않는다.
                     bool here = _now[i] || x > 0 && _now[i - 1] || x < Size - 1 && _now[i + 1] || y > 0 && _now[i - Size] || y < Size - 1 && _now[i + Size];
                     if (here && !_floor[i] && i != Half * Size + Half) here = false;
+                    if (here && body != null && i != Half * Size + Half && body.Touches(_place[i], Game.Player.HurtRadius)) here = false;
                     if (here)
                         foreach (Telegraph item in Game.Telegraphs.Items)
                             if (item.Active && item.Left > t - tick && item.Left <= t && item.Shape.Contains(_place[i], Game.Player.HurtRadius))

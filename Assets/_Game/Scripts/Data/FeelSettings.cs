@@ -45,6 +45,13 @@ namespace Dawn
         [Range(0, 1)] public float hitAberration = 0.35f;
         public Color hurtColor = new Color(0.7f, 0.04f, 0.05f);
 
+        [Header("맞은 뒤 무적")]
+        [Range(0.1f, 1), Tooltip("낮을수록 더 비친다")] public float guardAlpha = 0.45f;
+        [Range(0, 1), Tooltip("하얗게 되는 정도")] public float guardWhite = 0.7f;
+        [ColorUsage(false, true)] public Color guardColor = new Color(1.5f, 1.6f, 1.8f);
+        [Min(0), Tooltip("끝나기 전 이 시간 동안 깜빡여서 알려 준다 (초)")] public float guardEnding = 0.5f;
+        [Min(1), Tooltip("끝날 때 1초에 깜빡이는 횟수")] public float guardBlinks = 8;
+
         [Header("적")]
         [Min(0.1f)] public float flashDecay = 9;
         [Min(0)] public float hitSquash = 0.34f;

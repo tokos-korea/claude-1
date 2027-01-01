@@ -10,6 +10,9 @@ Shader "Dawn/Toon"
         _Flash ("Flash", Range(0, 1)) = 0
         [HDR] _DissolveColor ("Dissolve Edge", Color) = (6,2,3,1)
         _Dissolve ("Dissolve", Range(0, 1.1)) = 0
+        _Alpha ("Alpha", Range(0, 1)) = 1
+        [HideInInspector] _SrcBlend ("Source Blend", Float) = 1
+        [HideInInspector] _DstBlend ("Target Blend", Float) = 0
         _Wind ("Wind", Range(0, 1)) = 0
         [NoScaleOffset] _Pavement ("Island paintings", 2D) = "white" {}
         _IslandUV ("Atlas scale and center", Vector) = (0,0,0,0)
@@ -31,6 +34,7 @@ Shader "Dawn/Toon"
             half _EmissionBoost;
             half _Flash;
             half _Dissolve;
+            half _Alpha;
             half _Wind;
             float4 _IslandUV;
         CBUFFER_END
@@ -65,6 +69,7 @@ Shader "Dawn/Toon"
         {
             Name "Forward"
             Tags { "LightMode"="UniversalForward" }
+            Blend [_SrcBlend] [_DstBlend], One OneMinusSrcAlpha
 
             HLSLPROGRAM
             #pragma target 3.5
@@ -151,7 +156,7 @@ Shader "Dawn/Toon"
                 color = DawnApplyFog(color, i.positionWS);
                 color = lerp(color, _FlashColor.rgb * (0.15 + 0.85 * pow(saturate(dot(n, view)), 2)), _Flash * 0.8);
                 color += _DissolveColor.rgb * step(cut, 0.07) * step(0.001, _Dissolve);
-                return half4(color, 1);
+                return half4(color, _Alpha);
             }
             ENDHLSL
         }

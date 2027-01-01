@@ -189,6 +189,13 @@ namespace Dawn.Tests
         }
 
         [Test]
+        public void PerfectDodgeIsStricterThanAPlainDodge()
+        {
+            Assert.Greater(Config.player.perfectWindow, 0.1f, "사람이 맞출 수 있어야 한다");
+            Assert.LessOrEqual(Config.player.perfectWindow, Config.player.dashInvulnerable * 0.75f);
+        }
+
+        [Test]
         public void ChatHasASecretPicture()
         {
             Assert.AreEqual("523", Config.chat.secretWord);
@@ -242,8 +249,20 @@ namespace Dawn.Tests
         public void ThreeHitsKillAndThereIsTimeToRecover()
         {
             Assert.AreEqual(3, Config.player.hearts);
-            Assert.GreaterOrEqual(Config.player.hurtInvulnerable, 1);
+            Assert.GreaterOrEqual(Config.player.hurtInvulnerable, 1.5f);
+            Assert.Less(Config.feel.guardEnding, Config.player.hurtInvulnerable);
             Assert.Less(Config.player.hurtRadius, Config.player.radius);
+        }
+
+        [Test]
+        public void TouchingABossHurtsButThereIsTimeToStepAway()
+        {
+            foreach (BossStats boss in Config.bosses)
+            {
+                float reach = Config.Enemy(boss.kind).radius * boss.touchScale;
+                Assert.Greater(reach, 0.5f, boss.name);
+                CanWalkOut(reach, boss.touchGrace, $"{boss.name} 몸");
+            }
         }
 
         [Test]

@@ -25,6 +25,9 @@ namespace Dawn
         private float _pressure;
         /// <summary>안전한 자리가 하나뿐인 공격 중에는 발밑 폭발을 멈춘다.</summary>
         private bool _calm;
+        /// <summary>점프, 순간이동, 가운데로 날아가는 중. 피할 틈이 없으므로 몸에 닿아도 괜찮다.</summary>
+        private bool _passing;
+        private float _touchWait;
 
         public bool PhaseTwo => _phaseTwo;
         public BossStats Stats => _stats;
@@ -33,6 +36,10 @@ namespace Dawn
         public override bool Targetable => base.Targetable && !_shielded;
         public override bool UsesAttackTurn => false;
         protected override float DeathTime => _stats.deathTime;
+        /// <summary>몸에 닿았다고 보는 거리.</summary>
+        public float TouchReach => Radius * _stats.touchScale;
+        /// <summary>지금 몸에 닿으면 다친다.</summary>
+        public bool TouchHurts => Targetable && _touchWait <= 0 && _stats.touchScale > 0;
         private float Pace => _phaseTwo ? _stats.phaseTwoSpeed : 1;
 
         public BossEnemy(EnemyDefinition data, Vector3 position, Transform parent) : base(data, position, parent)
@@ -43,8 +50,24 @@ namespace Dawn
 
         public void Awaken() => _shielded = false;
 
+        public bool Touches(Vector3 point, float radius) => CombatMath.Flat(point - Position).magnitude < TouchReach + radius;
+
+        private void Touch(float dt)
+        {
+            if (_shielded || _dashing || _passing)
+            {
+                _touchWait = _stats.touchGrace;
+                return;
+            }
+            _touchWait -= dt;
+            PlayerController player = Game.Player;
+            if (TouchHurts && Touches(player.Position, player.HurtRadius))
+                player.TryHurt(CombatMath.FlatDirection(player.Position - Position, Facing), true);
+        }
+
         protected override void Think(float dt)
         {
+            Touch(dt);
             if (_shielded && !_phaseTwo) return;
             Vector3 to = CombatMath.Flat(Game.Player.Position - Position);
             if (_tracking) Turn(to, 7, dt);
@@ -65,6 +88,7 @@ namespace Dawn
             _tracking = true;
             _dashing = false;
             _calm = false;
+            _passing = false;
             BossPattern[] order = _phaseTwo ? _stats.phaseTwo : _stats.phaseOne;
             Pattern = order[_pattern++ % order.Length];
             return Pattern switch
@@ -117,6 +141,7 @@ namespace Dawn
                 Game.Audio.Play(Sfx.Warn, 0.9f);
                 _pose = Pose.Raise;
                 _tracking = false;
+                _passing = true;
                 const int steps = 60;
                 for (int i = 1; i <= steps; i++)
                 {
@@ -127,6 +152,7 @@ namespace Dawn
                     yield return duration / steps;
                 }
                 Lift = 0;
+                _passing = false;
                 _pose = Pose.Slam;
                 HurtInDanger();
                 Game.Fx.Slam(landing, _stats.slamRadius, _color);
@@ -193,12 +219,17 @@ namespace Dawn
             _pose = Pose.Cast;
             _tracking = false;
             Vector3 start = Position;
+            const float travel = 0.7f;
+            _passing = true;
+            // 내려앉을 자리에 서 있으면 몸에 닿는다는 것을 미리 보여 준다.
+            if (_stats.touchScale > 0) Game.Telegraphs.Circle(Vector3.zero, TouchReach, travel / Pace + _stats.touchGrace);
             for (int i = 1; i <= 30; i++)
             {
                 Position = Vector3.Lerp(start, Vector3.zero, Mathf.SmoothStep(0, 1, i / 30f));
                 Lift = Mathf.SmoothStep(0, 0.9f, i / 30f);
-                yield return 0.7f / 30;
+                yield return travel / 30;
             }
+            _passing = false;
         }
 
         private IEnumerator<float> Settle()

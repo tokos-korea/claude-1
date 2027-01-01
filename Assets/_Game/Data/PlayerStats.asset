@@ -16,7 +16,7 @@ MonoBehaviour:
   heartsPerWave: 1
   radius: 0.45
   hurtRadius: 0.2
-  hurtInvulnerable: 1.4
+  hurtInvulnerable: 2
   hurtKnockback: 9
   moveSpeed: 7.4
   acceleration: 80
@@ -25,6 +25,7 @@ MonoBehaviour:
   dashSpeed: 25
   dashDuration: 0.17
   dashInvulnerable: 0.27
+  perfectWindow: 0.18
   dashCharges: 2
   dashRecharge: 0.85
   combo:
@@ -68,6 +69,7 @@ MonoBehaviour:
   inputBuffer: 0.16
   aimAssistRange: 4.8
   aimAssistAngle: 65
+  lungeGap: 0.4
   burstMax: 100
   burstPerHit: 1.2
   burstPerLight: 0.8

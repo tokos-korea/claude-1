@@ -38,6 +38,7 @@ namespace Dawn
         private float _bodyTwist;
         private float _squash;
         private bool _perfectUsed;
+        private bool _freeBurst;
         private bool _landed;
         private int _step;
         private float _burst;
@@ -88,6 +89,7 @@ namespace Dawn
             _dashEnergy = MaxDashes;
             _invulnerable = _dodgeWindow = 0;
             _hurtGuard = 0;
+            _freeBurst = false;
             _attackBuffer = _dashBuffer = _magicBuffer = 0;
             _combo.Reset();
             _model.SetDissolve(0);
@@ -125,6 +127,12 @@ namespace Dawn
             _flash = Mathf.MoveTowards(_flash, 0, dt * 6);
             _squash = Mathf.Lerp(_squash, 0, 1 - Mathf.Exp(-12 * dt));
             _dashEnergy = Mathf.Min(MaxDashes, _dashEnergy + dt / _stats.dashRecharge);
+            if (_freeBurst)
+            {
+                _freeBurst = false;
+                _invulnerable = Mathf.Max(_invulnerable, _stats.burstRecover);
+                Unleash();
+            }
 
             Vector3 move = Vector3.zero;
             bool attack = false;
@@ -210,6 +218,7 @@ namespace Dawn
                 if (_action == Action.Free && move.sqrMagnitude > 0.02f)
                     Facing = Vector3.Slerp(Facing, move.normalized, 1 - Mathf.Exp(-_stats.turnSpeed * dt)).normalized;
             }
+            if (_action == Action.Swing) BrakeBeforeBoss();
             _knock = Vector3.Lerp(_knock, Vector3.zero, 1 - Mathf.Exp(-9 * dt));
             Position = Game.Arena.Resolve(Position + (_velocity + _knock) * dt, _stats.radius);
             Animate(dt);
@@ -303,6 +312,19 @@ namespace Dawn
             }
         }
 
+        /// <summary>베면서 나가는 힘으로 보스 몸에 부딪히지 않을 만큼만 빠르게 한다.</summary>
+        private void BrakeBeforeBoss()
+        {
+            foreach (Enemy enemy in Game.Enemies)
+            {
+                if (!(enemy is BossEnemy boss) || !boss.Targetable) continue;
+                Vector3 to = CombatMath.Flat(boss.Position - Position);
+                if (Vector3.Dot(to, _velocity) <= 0) continue;
+                float room = Mathf.Max(0, to.magnitude - boss.TouchReach - _stats.lungeGap);
+                _velocity = Vector3.ClampMagnitude(_velocity, Mathf.Sqrt(2 * _stats.acceleration * room));
+            }
+        }
+
         private void StartDash(Vector3 move)
         {
             _dashBuffer = 0;
@@ -313,7 +335,7 @@ namespace Dawn
             _action = Action.Dash;
             _timer = _stats.dashDuration;
             _invulnerable = Mathf.Max(_invulnerable, _stats.dashInvulnerable);
-            _dodgeWindow = _stats.dashInvulnerable;
+            _dodgeWindow = _stats.perfectWindow;
             _ghostTimer = 0;
             _perfectUsed = false;
             _squash = -0.28f;
@@ -374,6 +396,11 @@ namespace Dawn
             _action = Action.BurstRecover;
             _timer = _stats.burstRecover;
             _squash = 0.4f;
+            Unleash();
+        }
+
+        private void Unleash()
+        {
             Game.Fx.Burst(Position, _stats.burstRadius);
             Game.Fx.Swing(Position + Vector3.up * 0.6f, Facing, 359, _stats.burstRadius * 0.8f, false, 0.5f, new Color(3, 1.2f, 0.35f), new Color(6, 4.2f, 2));
             Game.Camera.Shake(Game.Feel.burstShake);
@@ -394,11 +421,12 @@ namespace Dawn
             Game.Magic.OnBurst(Position);
         }
 
+        /// <param name="touch">공격이 아니라 몸에 닿은 것. 보스에게 돌진하기만 해도 새벽빛이 터지면 안 되므로 완벽한 회피로 치지 않는다.</param>
         /// <returns>공격이 닿아 사라져야 하면 true. 회피 중이면 false.</returns>
-        public bool TryHurt(Vector3 direction)
+        public bool TryHurt(Vector3 direction, bool touch = false)
         {
             if (!Alive || !Controllable) return false;
-            if (_dodgeWindow > 0)
+            if (_dodgeWindow > 0 && !touch)
             {
                 PerfectDodge();
                 return false;
@@ -444,6 +472,8 @@ namespace Dawn
         {
             if (_perfectUsed) return;
             _perfectUsed = true;
+            // 적과 탄을 훑는 도중에 불린다. 새벽빛은 탄을 지우므로 다음 차례에 터뜨린다.
+            _freeBurst = true;
             Game.Run.PerfectDodges++;
             GainBurst(_stats.burstPerPerfectDodge);
             Game.Time.SlowMotion(Game.Feel.perfectDodgeScale, Game.Feel.perfectDodgeTime);
@@ -545,12 +575,20 @@ namespace Dawn
             _model.Body.localPosition = new Vector3(0, 0.25f + bob, 0);
             _model.Body.localRotation = Quaternion.Euler(lean, _bodyTwist, Mathf.Sin(_stride) * 5 * run);
             _model.Head.localRotation = Quaternion.Euler(-lean * 0.65f, -_bodyTwist * 0.7f, 0);
-            _model.SetFlash(Mathf.Clamp01(_flash));
-            // 맞은 뒤 무적인 동안 깜빡인다.
-            _model.SetVisible(!Alive || _hurtGuard <= 0 || Mathf.Repeat(_hurtGuard * 9, 1) < 0.6f);
+            ShowGuard();
 
             _scarfA.Tick(dt);
             _scarfB.Tick(dt);
+        }
+
+        /// <summary>맞은 뒤 무적인 동안 하얗게 비친다. 끝나기 직전에는 깜빡인다.</summary>
+        private void ShowGuard()
+        {
+            FeelSettings feel = Game.Feel;
+            bool guarded = Alive && _hurtGuard > 0;
+            if (guarded && _hurtGuard < feel.guardEnding) guarded = Mathf.Repeat(_hurtGuard * feel.guardBlinks, 1) < 0.5f;
+            _model.SetAlpha(guarded ? feel.guardAlpha : 1);
+            _model.SetFlash(Mathf.Max(Mathf.Clamp01(_flash), guarded ? feel.guardWhite : 0), guarded ? feel.guardColor : (Color?)null);
         }
     }
 }

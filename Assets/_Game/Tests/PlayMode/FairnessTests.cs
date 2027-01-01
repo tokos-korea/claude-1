@@ -28,7 +28,9 @@ namespace Dawn.Tests
                 _clock += Mathf.Max(dt, 0.001f);
                 PlayerController player = Game.Player;
                 while (_warnings.Count > 0 && _warnings.Peek() < _clock - Memory) _warnings.Dequeue();
-                if (Game.Telegraphs.Danger(player.Position, player.HurtRadius) > 0)
+                // 보스 몸은 눈에 보이므로, 몸과 겹쳐 있던 시간도 예고로 친다.
+                bool body = Game.Enemies.Count > 0 && Game.Enemies[0] is BossEnemy boss && boss.Targetable && boss.Touches(player.Position, player.HurtRadius);
+                if (body || Game.Telegraphs.Danger(player.Position, player.HurtRadius) > 0)
                     for (float t = 0; t < dt; t += 0.005f) _warnings.Enqueue(_clock);
                 if (player.Health.Current < 3)
                 {

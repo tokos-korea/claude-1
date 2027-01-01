@@ -11,7 +11,7 @@ namespace Dawn
         [Min(0), Tooltip("전투 하나를 이기면 회복하는 칸")] public int heartsPerWave = 1;
         [Min(0.1f)] public float radius = 0.45f;
         [Min(0.05f), Tooltip("공격에 맞는 몸의 크기. 보이는 몸보다 작아야 억울하지 않다")] public float hurtRadius = 0.2f;
-        [Min(0), Tooltip("맞은 뒤 무적 시간 (초)")] public float hurtInvulnerable = 1.4f;
+        [Min(0), Tooltip("맞은 뒤 무적 시간 (초)")] public float hurtInvulnerable = 2;
         [Min(0)] public float hurtKnockback = 9;
 
         [Header("이동")]
@@ -24,6 +24,7 @@ namespace Dawn
         [Min(1)] public float dashSpeed = 25;
         [Min(0.05f)] public float dashDuration = 0.17f;
         [Min(0)] public float dashInvulnerable = 0.27f;
+        [Min(0), Tooltip("회피를 누른 뒤 이 시간 안에 공격이 닿으면 완벽한 회피 (초). dashInvulnerable보다 짧아야 한다")] public float perfectWindow = 0.18f;
         [Min(1)] public int dashCharges = 2;
         [Min(0.05f), Tooltip("1회 충전 시간 (초)")] public float dashRecharge = 0.85f;
 
@@ -33,6 +34,7 @@ namespace Dawn
         [Min(0), Tooltip("미리 누른 입력을 기억하는 시간 (초)")] public float inputBuffer = 0.16f;
         [Min(0)] public float aimAssistRange = 4.8f;
         [Range(0, 180)] public float aimAssistAngle = 65;
+        [Min(0), Tooltip("베면서 앞으로 나갈 때 보스 몸에서 이만큼 떨어져 멈춘다 (m). 공격하다 저절로 부딪히지 않게 한다")] public float lungeGap = 0.4f;
 
         [Header("새벽빛")]
         [Min(1)] public float burstMax = 100;
