@@ -62,7 +62,10 @@ namespace Dawn
                 new ChatSecret { word = "bong", image = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Resources/DawnArt/ChatBong.jpg"), background = new Color32(24, 20, 20, 255) },
                 new ChatSecret { word = "kingbong", image = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Resources/DawnArt/ChatKingbong.jpg"), background = new Color32(24, 6, 16, 255) },
                 new ChatSecret { word = "panza", image = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Resources/DawnArt/ChatPanza.jpg"), background = new Color32(22, 30, 18, 255) },
-                new ChatSecret { word = "pigddak", image = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Resources/DawnArt/ChatPigddak.jpg"), background = new Color32(27, 28, 38, 255) }
+                new ChatSecret { word = "pigddak", image = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Resources/DawnArt/ChatPigddak.jpg"), background = new Color32(27, 28, 38, 255) },
+                new ChatSecret { word = "leesex", image = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Resources/DawnArt/ChatLeesex.jpg"), background = new Color32(30, 14, 46, 255) },
+                new ChatSecret { word = "bongbongbong", image = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Resources/DawnArt/ChatBongbongbong.jpg"), background = new Color32(34, 26, 8, 255) },
+                new ChatSecret { word = "jiseung", image = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Resources/DawnArt/ChatJiseung.jpg") }
             });
             config.enemies = Enemies();
             config.upgrades = Upgrades();

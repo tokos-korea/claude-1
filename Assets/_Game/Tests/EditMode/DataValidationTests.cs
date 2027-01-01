@@ -198,7 +198,7 @@ namespace Dawn.Tests
         [Test]
         public void ChatHasSecretPictures()
         {
-            CollectionAssert.AreEqual(new[] { "523", "hammol", "bong", "kingbong", "panza", "pigddak" }, Config.chat.secrets.Select(s => s.word));
+            CollectionAssert.AreEqual(new[] { "523", "hammol", "bong", "kingbong", "panza", "pigddak", "leesex", "bongbongbong", "jiseung" }, Config.chat.secrets.Select(s => s.word));
             Assert.AreEqual(10, Config.chat.secretTime);
             foreach (ChatSecret secret in Config.chat.secrets)
             {

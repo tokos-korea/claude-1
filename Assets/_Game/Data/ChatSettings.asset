@@ -33,4 +33,13 @@ MonoBehaviour:
   - word: pigddak
     image: {fileID: 2800000, guid: 97e5da8bd9f97d84eb3ad739ab0a3a56, type: 3}
     background: {r: 0.105882354, g: 0.10980392, b: 0.14901961, a: 1}
+  - word: leesex
+    image: {fileID: 2800000, guid: c18e092d29c1824408315796fc6aa2c0, type: 3}
+    background: {r: 0.11764706, g: 0.05490196, b: 0.18039216, a: 1}
+  - word: bongbongbong
+    image: {fileID: 2800000, guid: b0558fd6f19c0ab4da4c375e4272349f, type: 3}
+    background: {r: 0.13333334, g: 0.101960786, b: 0.03137255, a: 1}
+  - word: jiseung
+    image: {fileID: 2800000, guid: 95fe505768315b549be7f587c4134112, type: 3}
+    background: {r: 1, g: 1, b: 1, a: 1}
   secretTime: 10
