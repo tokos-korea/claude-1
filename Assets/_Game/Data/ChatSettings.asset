@@ -14,7 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Dawn.Runtime::Dawn.ChatSettings
   maxLength: 40
   messageTime: 4
-  secretWord: 523
-  secretImage: {fileID: 2800000, guid: 4b9ab31c4db671845a7f7c2e9e18a01b, type: 3}
-  secretBackground: {r: 1, g: 1, b: 1, a: 1}
+  secrets:
+  - word: 523
+    image: {fileID: 2800000, guid: 4b9ab31c4db671845a7f7c2e9e18a01b, type: 3}
+    background: {r: 1, g: 1, b: 1, a: 1}
+  - word: hammol
+    image: {fileID: 2800000, guid: feaf9d8fadf33a147914848a1c33f2b1, type: 3}
+    background: {r: 0.6745098, g: 0.53333336, b: 0.4117647, a: 1}
+  - word: bong
+    image: {fileID: 2800000, guid: 6965da23086350c49b64846b125a1f34, type: 3}
+    background: {r: 0.09411765, g: 0.078431375, b: 0.078431375, a: 1}
   secretTime: 10

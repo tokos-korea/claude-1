@@ -196,12 +196,15 @@ namespace Dawn.Tests
         }
 
         [Test]
-        public void ChatHasASecretPicture()
+        public void ChatHasSecretPictures()
         {
-            Assert.AreEqual("523", Config.chat.secretWord);
+            CollectionAssert.AreEqual(new[] { "523", "hammol", "bong" }, Config.chat.secrets.Select(s => s.word));
             Assert.AreEqual(10, Config.chat.secretTime);
-            Assert.NotNull(Config.chat.secretImage);
-            Assert.LessOrEqual(Config.chat.secretWord.Length, Config.chat.maxLength);
+            foreach (ChatSecret secret in Config.chat.secrets)
+            {
+                Assert.IsTrue(secret.image, secret.word);
+                Assert.LessOrEqual(secret.word.Length, Config.chat.maxLength);
+            }
         }
 
         [Test]

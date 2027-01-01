@@ -55,7 +55,12 @@ namespace Dawn
             config.magic = Asset<MagicStats>("Data/MagicStats", null);
             config.bosses = Bosses();
             config.feel = Asset<FeelSettings>("Data/FeelSettings", null);
-            config.chat = Asset<ChatSettings>("Data/ChatSettings", c => c.secretImage = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Resources/DawnArt/Chat523.png"));
+            config.chat = Asset<ChatSettings>("Data/ChatSettings", c => c.secrets = new[]
+            {
+                new ChatSecret { word = "523", image = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Resources/DawnArt/Chat523.png") },
+                new ChatSecret { word = "hammol", image = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Resources/DawnArt/ChatHammol.jpg"), background = new Color32(172, 136, 105, 255) },
+                new ChatSecret { word = "bong", image = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Resources/DawnArt/ChatBong.jpg"), background = new Color32(24, 20, 20, 255) }
+            });
             config.enemies = Enemies();
             config.upgrades = Upgrades();
             config.chapters = Chapters();

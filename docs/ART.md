@@ -60,6 +60,7 @@
 웹 빌드에서는 [나눔고딕 Bold](https://github.com/google/fonts/tree/main/ofl/nanumgothic)를 내장한다. 저작권은 NHN Corporation에 있으며 배포 폴더에 [SIL Open Font License 1.1 원문](../Assets/_Game/Resources/DawnWeb/OFL.txt)을 함께 넣는다.
 
 채팅 그림 `Resources/DawnArt/Chat523.png`는 사용자가 준 `image/image.webp`에서 둘레의 갤러리 화면만 잘라낸 것이다. 원작자와 라이선스는 확인되지 않았다.
+`Resources/DawnArt/ChatHammol.jpg`와 `ChatBong.jpg`는 사용자가 2027-01-01에 대화에 첨부한 사진이다. 압축이 되도록 가로 2픽셀만 잘라냈다. 원작자와 라이선스는 확인되지 않았다.
 
 ### 후보 (승인 대기)
 

@@ -10,7 +10,9 @@ namespace Dawn
         private readonly ChatSettings _settings;
         private readonly GameObject _blocker;
         private readonly GameObject _bar;
-        private readonly GameObject _picture;
+        private readonly Image _picture;
+        private readonly RawImage _art;
+        private readonly AspectRatioFitter _fit;
         private readonly Text _line;
         private readonly Text _sent;
         private Keyboard _keyboard;
@@ -42,15 +44,12 @@ namespace Dawn
             _line.supportRichText = false;
 
             RectTransform picture = UiKit.Stretch("ChatPicture", canvas);
-            _picture = picture.gameObject;
-            _picture.AddComponent<Image>().color = settings.secretBackground;
+            _picture = picture.gameObject.AddComponent<Image>();
             RectTransform frame = UiKit.Stretch("Art", picture);
-            var art = frame.gameObject.AddComponent<RawImage>();
-            art.texture = settings.secretImage;
-            art.raycastTarget = false;
-            var fit = frame.gameObject.AddComponent<AspectRatioFitter>();
-            fit.aspectRatio = (float)settings.secretImage.width / settings.secretImage.height;
-            fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            _art = frame.gameObject.AddComponent<RawImage>();
+            _art.raycastTarget = false;
+            _fit = frame.gameObject.AddComponent<AspectRatioFitter>();
+            _fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
             Refresh();
         }
 
@@ -86,8 +85,17 @@ namespace Dawn
             if (said.Length == 0) return;
             _sent.text = said;
             _sentLeft = _settings.messageTime;
-            if (said == _settings.secretWord) _pictureLeft = _settings.secretTime;
+            foreach (ChatSecret secret in _settings.secrets)
+                if (string.Equals(said, secret.word, System.StringComparison.OrdinalIgnoreCase)) ShowPicture(secret);
             Refresh();
+        }
+
+        private void ShowPicture(ChatSecret secret)
+        {
+            _pictureLeft = _settings.secretTime;
+            _picture.color = secret.background;
+            _art.texture = secret.image;
+            _fit.aspectRatio = (float)secret.image.width / secret.image.height;
         }
 
         public void Tick(float raw)
@@ -125,7 +133,7 @@ namespace Dawn
         {
             _blocker.SetActive(Busy);
             _bar.SetActive(Typing);
-            _picture.SetActive(PictureShown);
+            _picture.gameObject.SetActive(PictureShown);
         }
     }
 }

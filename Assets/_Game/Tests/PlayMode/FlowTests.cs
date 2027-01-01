@@ -104,20 +104,23 @@ namespace Dawn.Tests
             chat.Submit();
             Assert.IsFalse(chat.Busy, "다른 말에는 그림이 뜨지 않는다");
 
-            chat.Open();
-            foreach (char c in Game.Config.chat.secretWord) chat.Type(c);
-            chat.Submit();
-            yield return null;
-            Assert.IsTrue(chat.PictureShown);
-            Assert.IsTrue(Game.Time.Paused);
-            float time = Game.Run.PlayTime;
-            yield return Pass(Game.Config.chat.secretTime - 0.5f);
-            Assert.IsTrue(chat.PictureShown);
-            Assert.AreEqual(time, Game.Run.PlayTime);
-            yield return Pass(1);
-            Assert.IsFalse(chat.PictureShown);
-            Assert.IsFalse(Game.Time.Paused);
-            Assert.Greater(Game.Run.PlayTime, time);
+            foreach (ChatSecret secret in Game.Config.chat.secrets)
+            {
+                chat.Open();
+                foreach (char c in secret.word.ToUpperInvariant()) chat.Type(c);
+                chat.Submit();
+                yield return null;
+                Assert.IsTrue(chat.PictureShown, secret.word);
+                Assert.IsTrue(Game.Time.Paused);
+                float time = Game.Run.PlayTime;
+                yield return Pass(Game.Config.chat.secretTime - 0.5f);
+                Assert.IsTrue(chat.PictureShown);
+                Assert.AreEqual(time, Game.Run.PlayTime);
+                yield return Pass(1);
+                Assert.IsFalse(chat.PictureShown);
+                Assert.IsFalse(Game.Time.Paused);
+                Assert.Greater(Game.Run.PlayTime, time);
+            }
         }
 
         [UnityTest]
