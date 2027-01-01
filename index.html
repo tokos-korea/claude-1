@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#051026">
+<title>클로드로 “재밌는 게임 만들어줘” 해서 만든 겜</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffd485' d='M16 0 20 12 30 16 20 20 16 32 12 20 2 16 12 12Z'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#030817;color:#fff4d9;font-family:'Malgun Gothic',sans-serif;overflow:hidden}
+#game{position:fixed;inset:0;display:grid;place-items:center;background:#030817}
+canvas{width:min(100vw,238dvh);height:min(100dvh,75vw);display:block;outline:0;touch-action:none}
+#veil{position:absolute;inset:0;display:grid;align-items:center;background:linear-gradient(90deg,#020920b0,transparent 75%),url('dawn.png') center/cover,#081932;transition:opacity .4s;z-index:1}
+#loader{width:min(39vw,630px);margin-left:5vw;text-align:center;padding:16px}
+#loader img{width:100%;display:block;margin:0 auto 6vh}
+progress{display:block;width:85%;margin:auto;height:4px;appearance:none;background:#d8def336;border:0;color:#ffd17c}
+progress::-webkit-progress-bar{background:#d8def336}progress::-webkit-progress-value{background:#ffd17c;box-shadow:0 0 12px #ffb75d99}
+progress::-moz-progress-bar{background:#ffd17c}
+#status{font-size:clamp(13px,1vw,17px);letter-spacing:.06em;line-height:1.7;text-shadow:0 2px 5px #030917;word-break:keep-all}
+button{font:inherit;color:inherit;background:#08132be8;border:1px solid #fcda9b99;cursor:pointer;padding:9px 18px;border-radius:6px}
+button:hover,button:focus-visible{color:#fff;border-color:#ffe9bb;background:#1d2f4b}
+#expand{position:absolute;z-index:2;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));opacity:.7;display:flex;gap:8px;align-items:center;font-size:13px;padding:9px;transition:opacity .22s}
+#expand[hidden]{display:none}
+#expand.quiet:not(:hover):not(:focus-visible){opacity:0;pointer-events:none}
+@media(max-aspect-ratio:1/1){#loader{margin:auto;width:min(96vw,580px)}#veil{background-position:65% center;background-color:#02091c99;background-blend-mode:multiply}}
+</style>
+</head>
+<body>
+<main id="game">
+ <canvas id="unity-canvas" tabindex="0" aria-label="게임 화면"></canvas>
+ <section id="veil">
+  <div id="loader">
+   <img src="title.png" alt="클로드로 “재밌는 게임 만들어줘” 해서 만든 겜">
+   <progress id="progress" value="0" max="100" aria-label="게임 로딩"></progress>
+   <p id="status" role="status">하늘섬을 불러오는 중</p>
+   <button id="retry" hidden>다시 시도</button>
+  </div>
+ </section>
+ <button id="expand" type="button" aria-label="전체 화면" title="전체 화면" hidden>
+  <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg>
+ </button>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), canvas=$('unity-canvas'), veil=$('veil'), expand=$('expand');
+$('retry').onclick=()=>location.reload();
+canvas.oncontextmenu=e=>e.preventDefault();
+let delay, started=false;
+function showControl(){
+  expand.classList.remove('quiet');
+  clearTimeout(delay);
+  if(started)delay=setTimeout(()=>expand.classList.add('quiet'),2400);
+}
+expand.hidden=!document.fullscreenEnabled;
+expand.onclick=async()=>{
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else await $('game').requestFullscreen();
+  }catch(e){console.warn(e)}
+  canvas.focus();
+};
+document.addEventListener('fullscreenchange',()=>{
+  expand.title=document.fullscreenElement?'전체 화면 종료':'전체 화면';
+  expand.setAttribute('aria-label',expand.title);
+  expand.querySelector('path').setAttribute('d',document.fullscreenElement?'M3 9h6V3m6 0v6h6M9 21v-6H3m12 6v-6h6':'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6');
+  showControl();
+});
+document.addEventListener('pointermove',e=>{
+  if(e.clientX>innerWidth-100 && e.clientY>innerHeight-100)showControl();
+});
+expand.onfocus=showControl;
+function progress(value){
+  const percent=Math.max($('progress').value,Math.min(100,Math.round(100*value)));
+  $('progress').value=percent;
+  $('status').textContent='하늘섬을 불러오는 중  '+percent+'%';
+}
+async function start(){
+  if(!window.WebAssembly||!document.createElement('canvas').getContext('webgl2')){
+    throw new Error('WebGL 2를 사용할 수 없어요. 브라우저의 그래픽 가속을 확인해 주세요.');
+  }
+  const config={"companyName":"DefaultCompany","productName":"클로드로 “재밌는 게임 만들어줘” 해서 만든 겜","productVersion":"1.0","frameworkUrl":"Build/39ef8763c1d8f3fb.framework.js.unityweb","codeUrl":"Build/9800e1122ec2b115.wasm.unityweb"};
+  const loader=document.createElement('script');
+  await new Promise((resolve,reject)=>{
+    loader.onload=resolve;loader.onerror=()=>reject(new Error('게임 로더를 받지 못했어요.'));
+    loader.src="Build/f3f896d17885ca7d.loader.js";document.head.append(loader);
+  });
+  const parts={"dataUrl":[{"path":"Build/bfef8823491357d7.data.unityweb.part0","size":25165824},{"path":"Build/bfef8823491357d7.data.unityweb.part1","size":12356235}]}, urls=[];
+  const splitBytes=Object.values(parts).flat().reduce((sum,f)=>sum+f.size,0);
+  let received=0;
+  const fraction=splitBytes ? 0.55 : 0;
+  for(const [field,files] of Object.entries(parts)){
+    const buffers=[];
+    for(const {path,size} of files){
+      const res=await fetch(path);
+      if(!res.ok)throw new Error('게임 파일을 받지 못했어요.');
+      const reader=res.body.getReader();
+      let remaining=size;
+      for(;;){
+        const {done,value}=await reader.read();
+        if(done)break;
+        buffers.push(value);
+        remaining-=value.byteLength;
+        received+=value.byteLength;
+        progress(fraction*received/splitBytes);
+      }
+      if(remaining!==0)throw new Error('게임 파일 크기가 일치하지 않아요.');
+    }
+    const url=URL.createObjectURL(new Blob(buffers,{type:'application/octet-stream'}));
+    urls.push(url);config[field]=url;
+  }
+  config.devicePixelRatio=Math.min(1.5,devicePixelRatio||1);
+  config.streamingAssetsUrl='StreamingAssets';
+  config.autoSyncPersistentDataPath=true;
+  await createUnityInstance(canvas,config,p=>progress(fraction+(1-fraction)*p));
+  urls.forEach(url=>URL.revokeObjectURL(url));
+  progress(1);
+  started=true;showControl();
+  canvas.focus();veil.style.opacity=0;veil.style.pointerEvents='none';
+  setTimeout(()=>veil.remove(),450);
+}
+start().catch(err=>{
+  console.error(err);$('progress').hidden=true;
+  $('status').textContent=err.message?.startsWith('WebGL 2')?err.message:'게임을 불러오지 못했어요. 연결을 확인한 뒤 다시 시도해 주세요.';
+  $('retry').hidden=false;
+});
+</script>
+</body>
+</html>
