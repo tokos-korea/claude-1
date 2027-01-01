@@ -78,13 +78,13 @@ async function start(){
   if(!window.WebAssembly||!document.createElement('canvas').getContext('webgl2')){
     throw new Error('WebGL 2를 사용할 수 없어요. 브라우저의 그래픽 가속을 확인해 주세요.');
   }
-  const config={"companyName":"DefaultCompany","productName":"클로드로 “재밌는 게임 만들어줘” 해서 만든 겜","productVersion":"1.0","frameworkUrl":"Build/998cc748b6cbd7ee.framework.js.unityweb","codeUrl":"Build/1f9a6f9d3e9c53b4.wasm.unityweb"};
+  const config={"companyName":"DefaultCompany","productName":"클로드로 “재밌는 게임 만들어줘” 해서 만든 겜","productVersion":"1.0","frameworkUrl":"Build/bc10d1477a776974.framework.js.unityweb","codeUrl":"Build/1c690445865ddce6.wasm.unityweb"};
   const loader=document.createElement('script');
   await new Promise((resolve,reject)=>{
     loader.onload=resolve;loader.onerror=()=>reject(new Error('게임 로더를 받지 못했어요.'));
-    loader.src="Build/78309b7649f6dd97.loader.js";document.head.append(loader);
+    loader.src="Build/f83a89af3a9ec9f6.loader.js";document.head.append(loader);
   });
-  const parts={"dataUrl":[{"path":"Build/431a422aa9e6ed07.data.unityweb.part0","size":25165824},{"path":"Build/431a422aa9e6ed07.data.unityweb.part1","size":13318884}]}, urls=[];
+  const parts={"dataUrl":[{"path":"Build/bdf1708e16bb8d8a.data.unityweb.part0","size":25165824},{"path":"Build/bdf1708e16bb8d8a.data.unityweb.part1","size":14029997}]}, urls=[];
   const splitBytes=Object.values(parts).flat().reduce((sum,f)=>sum+f.size,0);
   let received=0;
   const fraction=splitBytes ? 0.55 : 0;
