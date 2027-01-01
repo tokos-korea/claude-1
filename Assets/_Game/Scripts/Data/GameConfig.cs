@@ -10,6 +10,7 @@ namespace Dawn
         public MagicStats magic;
         public BossStats[] bosses = System.Array.Empty<BossStats>();
         public FeelSettings feel;
+        public ChatSettings chat;
         public EnemyDefinition[] enemies = System.Array.Empty<EnemyDefinition>();
         public ChapterDefinition[] chapters = System.Array.Empty<ChapterDefinition>();
         public UpgradeDefinition[] upgrades = System.Array.Empty<UpgradeDefinition>();

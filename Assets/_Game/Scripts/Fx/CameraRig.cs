@@ -33,11 +33,19 @@ namespace Dawn
             camera.clearFlags = CameraClearFlags.Skybox;
             camera.nearClipPlane = 0.3f;
             camera.farClipPlane = 600;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // WebGL's forward renderer may strip UberPost. Resolve directly to the canvas.
+            camera.allowHDR = false;
+            var data = camera.GetUniversalAdditionalCameraData();
+            data.renderPostProcessing = false;
+            data.antialiasing = AntialiasingMode.None;
+#else
             camera.allowHDR = true;
             var data = camera.GetUniversalAdditionalCameraData();
             data.renderPostProcessing = true;
             data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
             data.antialiasingQuality = AntialiasingQuality.Medium;
+#endif
         }
 
         public void ShowTitle(bool cut)

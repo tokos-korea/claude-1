@@ -57,6 +57,10 @@
 
 타이틀 원화와 로고, 축복 도판 및 바닥 그림은 [내장 이미지 생성 도구로 만든 원본](ART-PROMPTS.md)이다. 글꼴은 Windows에 설치된 바탕과 맑은 고딕을 실행할 때 불러온다. 외부 게임의 그림과 글꼴 파일은 포함하지 않는다.
 
+웹 빌드에서는 [나눔고딕 Bold](https://github.com/google/fonts/tree/main/ofl/nanumgothic)를 내장한다. 저작권은 NHN Corporation에 있으며 배포 폴더에 [SIL Open Font License 1.1 원문](../Assets/_Game/Resources/DawnWeb/OFL.txt)을 함께 넣는다.
+
+채팅 그림 `Resources/DawnArt/Chat523.png`는 사용자가 준 `image/image.webp`에서 둘레의 갤러리 화면만 잘라낸 것이다. 원작자와 라이선스는 확인되지 않았다.
+
 ### 후보 (승인 대기)
 
 | 에셋 | 종류 | 제작자 | 출처 링크 | 라이선스 (원문 링크) | 상업 이용 | 출처 표기 | 확인한 날짜 | 그림체 일치 | 사용자 승인 |

@@ -27,6 +27,11 @@ namespace Dawn
             Vector2 move = Vector2.zero;
             AttackHeld = AttackPressed = DashPressed = BurstPressed = PausePressed = ConfirmPressed = false;
             ChoicePressed = MagicPressed = -1;
+            if (Game.Ui.Chat.Busy)
+            {
+                Move = Vector2.zero;
+                return;
+            }
 
             if (key != null)
             {
@@ -40,7 +45,7 @@ namespace Dawn
                 if (key.eKey.wasPressedThisFrame) MagicPressed = 1;
                 if (key.rKey.wasPressedThisFrame) MagicPressed = 2;
                 PausePressed |= key.escapeKey.wasPressedThisFrame;
-                ConfirmPressed |= (key.enterKey.wasPressedThisFrame && !key.altKey.isPressed) || key.spaceKey.wasPressedThisFrame;
+                ConfirmPressed |= key.spaceKey.wasPressedThisFrame;
                 if (key.digit1Key.wasPressedThisFrame || key.numpad1Key.wasPressedThisFrame) ChoicePressed = 0;
                 if (key.digit2Key.wasPressedThisFrame || key.numpad2Key.wasPressedThisFrame) ChoicePressed = 1;
                 if (key.digit3Key.wasPressedThisFrame || key.numpad3Key.wasPressedThisFrame) ChoicePressed = 2;

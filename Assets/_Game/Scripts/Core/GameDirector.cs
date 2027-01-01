@@ -14,6 +14,7 @@ namespace Dawn
 
         private IslandBuilder _island;
         private bool _trapsArmed;
+        private bool _paused;
         private System.Random _random;
         private Coroutine _flow;
         private ChapterDefinition _chapter;
@@ -96,7 +97,9 @@ namespace Dawn
             Game.Ui.StartRequested += () => _startPressed = true;
             Game.Ui.TitleRequested += OnTitleRequested;
             Game.Ui.ResumeRequested += () => SetPaused(false);
+#if !UNITY_WEBGL || UNITY_EDITOR
             Game.Ui.QuitRequested += Quit;
+#endif
             Game.Ui.Chosen += index => _choice = index;
         }
 
@@ -110,7 +113,8 @@ namespace Dawn
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
             Game.Input.Tick(dt);
 
-            if (State == GameState.Fighting && Game.Input.PausePressed) SetPaused(!Game.Time.Paused);
+            if (State == GameState.Fighting && Game.Input.PausePressed) SetPaused(!_paused);
+            Game.Time.Paused = _paused || Game.Ui.Chat.Busy;
             if (!Game.Time.Paused)
             {
                 if (State == GameState.Fighting) Game.Run.Tick(dt);
@@ -154,11 +158,12 @@ namespace Dawn
 
         private void OnApplicationFocus(bool focused)
         {
-            if (!focused && State == GameState.Fighting && Game.Input is PlayerInput && !Game.Time.Paused) SetPaused(true);
+            if (!focused && State == GameState.Fighting && Game.Input is PlayerInput && !_paused) SetPaused(true);
         }
 
         private void OnDestroy()
         {
+            Game.Ui?.Chat.Close();
             Game.Screen?.Dispose();
             Game.Audio?.Dispose();
             _island?.Clear();
@@ -556,14 +561,14 @@ namespace Dawn
 
         private void SetPaused(bool paused)
         {
-            Game.Time.Paused = paused;
+            Game.Time.Paused = _paused = paused;
             Game.Ui.Show(paused ? Panel.Pause : Panel.None);
         }
 
         private void OnTitleRequested()
         {
             _titlePressed = true;
-            if (!Game.Time.Paused) return;
+            if (!_paused) return;
             SetPaused(false);
             Game.Time.Clear();
             StopCoroutine(_flow);

@@ -18,6 +18,26 @@ namespace Dawn.Tests
         private static GameConfig Config => AssetDatabase.LoadAssetAtPath<GameConfig>(Folder + "/GameConfig.asset");
 
         [Test]
+        public void WebPlayerHasKoreanFontAndMatchingMusicLoops()
+        {
+            var font = Resources.Load<Font>("DawnWeb/NanumGothic-Bold");
+            Assert.NotNull(font);
+            foreach (char c in "시작하기전투") Assert.IsTrue(font.HasCharacter(c), c.ToString());
+            Assert.NotNull(Resources.Load<TextAsset>("DawnWeb/OFL"));
+            var loops = new HashSet<AudioClip>();
+            int samples = 0;
+            for (int i = 0; i < 4; i++)
+            {
+                var clip = Resources.Load<AudioClip>("DawnWeb/Loop" + i);
+                Assert.NotNull(clip);
+                Assert.IsTrue(loops.Add(clip));
+                Assert.Greater(clip.samples, 0);
+                if (i == 0) samples = clip.samples;
+                Assert.AreEqual(samples, clip.samples);
+            }
+        }
+
+        [Test]
         public void AllNewIconsAndBossPortraitsHaveDistinctCells()
         {
             var sheet = Resources.Load<Texture2D>("DawnArt/Sigils2");
@@ -62,7 +82,7 @@ namespace Dawn.Tests
         public void EveryDataAssetIsUsedByTheConfig()
         {
             GameConfig config = Config;
-            var used = new HashSet<ScriptableObject> { config, config.player, config.magic, config.feel };
+            var used = new HashSet<ScriptableObject> { config, config.player, config.magic, config.feel, config.chat };
             used.UnionWith(config.bosses);
             used.UnionWith(config.enemies);
             used.UnionWith(config.chapters);
@@ -144,9 +164,36 @@ namespace Dawn.Tests
         public void ThereAreEnoughUpgradesForTheWholeRun()
         {
             int picks = Config.chapters.Sum(c => c.waves.Length + (c.endsWithBoss ? 1 : 0));
-            int others = Config.upgrades.Where(u => u.needsLevel == 0 && u.slot != UpgradeSlot.Spell).Sum(u => u.MaxLevel);
+            int others = Config.upgrades.Where(u => !u.locked && u.needsLevel == 0 && u.slot != UpgradeSlot.Spell).Sum(u => u.MaxLevel);
             int spells = Config.upgrades.Where(u => u.slot == UpgradeSlot.Spell).OrderBy(u => u.MaxLevel).Take(Config.magic.maxSpells).Sum(u => u.MaxLevel);
             Assert.GreaterOrEqual(others + spells, picks + 3);
+        }
+
+        [Test]
+        public void CrescentIsLockedAndNeverOffered()
+        {
+            Assert.IsTrue(Config.Upgrade(UpgradeKind.Crescent).locked);
+            for (int seed = 0; seed < 20; seed++)
+            {
+                var random = new System.Random(seed);
+                var run = new RunState(Config.feel, Config.magic.maxSpells);
+                for (int pick = 0; pick < 42; pick++)
+                {
+                    List<UpgradeDefinition> offer = run.Offer(Config.upgrades, 3, random);
+                    Assert.AreEqual(3, offer.Count, $"{pick + 1}번째 선택");
+                    Assert.IsFalse(offer.Any(u => u.locked || u.kind == UpgradeKind.Shatter || u.kind == UpgradeKind.SwordStorm));
+                    run.Take(offer[random.Next(offer.Count)]);
+                }
+            }
+        }
+
+        [Test]
+        public void ChatHasASecretPicture()
+        {
+            Assert.AreEqual("523", Config.chat.secretWord);
+            Assert.AreEqual(10, Config.chat.secretTime);
+            Assert.NotNull(Config.chat.secretImage);
+            Assert.LessOrEqual(Config.chat.secretWord.Length, Config.chat.maxLength);
         }
 
         [Test]

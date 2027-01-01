@@ -22,6 +22,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 35cd0fe8027ffc54cb4722d8ba7d1c68, type: 2}
   - {fileID: 11400000, guid: 4ebefb21baf7d824b90d965559b65a7d, type: 2}
   feel: {fileID: 11400000, guid: e6da349ba6433b74e8f250a3080858c4, type: 2}
+  chat: {fileID: 11400000, guid: f7711c5ca5d1fb84996c4a68109039be, type: 2}
   enemies:
   - {fileID: 11400000, guid: eaebfb3c32b2f8e4c8ec59bced44a38a, type: 2}
   - {fileID: 11400000, guid: 0aa7def61a6dba243854d51ff4b6fe23, type: 2}

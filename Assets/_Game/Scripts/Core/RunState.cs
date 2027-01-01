@@ -86,7 +86,7 @@ namespace Dawn
             upgrade.slot != UpgradeSlot.Spell || Level(upgrade.kind) > 0 || SpellCount < _maxSpells;
 
         public bool CanTake(UpgradeDefinition upgrade) =>
-            Level(upgrade.kind) < upgrade.MaxLevel && HasRoom(upgrade) &&
+            !upgrade.locked && Level(upgrade.kind) < upgrade.MaxLevel && HasRoom(upgrade) &&
             (upgrade.needsLevel <= 0 || (Level(upgrade.needsA) >= upgrade.needsLevel && Level(upgrade.needsB) >= upgrade.needsLevel));
 
         /// <summary>

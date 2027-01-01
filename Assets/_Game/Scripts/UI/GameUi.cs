@@ -58,6 +58,8 @@ namespace Dawn
         private float _choiceGoal;
 
         public Hud Hud { get; }
+        public ChatBox Chat { get; }
+        public SoundPanel Sound { get; }
         public DamageNumbers Numbers { get; }
         public Panel Current { get; private set; }
         public bool Letterbox { get; set; }
@@ -66,7 +68,9 @@ namespace Dawn
         public event Action StartRequested;
         public event Action ResumeRequested;
         public event Action TitleRequested;
+#if !UNITY_WEBGL || UNITY_EDITOR
         public event Action QuitRequested;
+#endif
         public event Action<int> Chosen;
 
         public GameUi(Transform parent)
@@ -134,10 +138,14 @@ namespace Dawn
             UiKit.Label("Line2", title, menu, mid, new Vector2(0, 12), new Vector2(680, 58), 31, UiKit.Ivory, TextAnchor.MiddleCenter, false, "밤을 베어, 아침을 되찾아라");
             UiKit.Flourish(title, menu, new Vector2(0, -40), 430, UiKit.Gold);
             UiButton.Create(title, menu, new Vector2(-190, -123), "시작하기", 40, () => StartRequested?.Invoke());
-            UiButton.Create(title, menu, new Vector2(-190, -210), "끝내기", 32, () => QuitRequested?.Invoke());
+            UiButton.Create(title, menu, new Vector2(-190, -210), "소리 설정", 32, () => Sound.Show(true));
+#if !UNITY_WEBGL || UNITY_EDITOR
+            UiButton.Create(title, menu, new Vector2(-190, -285), "끝내기", 32, () => QuitRequested?.Invoke());
+#endif
             UiKit.Image("Foot", title, Vector2.zero, mid, new Vector2(380, -70), new Vector2(2850, 690), new Color(0.01f, 0.025f, 0.07f, 0.92f), UiKit.Soft);
             UiKit.Label("Keys", title, Vector2.zero, Vector2.zero, new Vector2(65, 44), new Vector2(1300, 40), 23, new Color(0.83f, 0.89f, 1), TextAnchor.LowerLeft, false,
-                "이동  <b>WASD</b>     공격  <b>왼쪽 클릭</b>     회피  <b>Space</b>     마법  <b>Q E R</b>     새벽빛  <b>오른쪽 클릭</b>");
+                "이동  <b>WASD</b>     공격  <b>왼쪽 클릭</b>     회피  <b>Space</b>     마법  <b>Q E R</b>     새벽빛  <b>오른쪽 클릭</b>     채팅  <b>Enter</b>");
+            Sound = new SoundPanel(title, menu, new Vector2(0, -62));
 
             RectTransform pause = UiKit.Stretch("Pause", _canvas);
             _pause = UiKit.Group(pause.gameObject);
@@ -149,9 +157,11 @@ namespace Dawn
             UiKit.Flourish(pause, left, new Vector2(312, 76), 380, UiKit.Gold);
             UiButton.Create(pause, left, new Vector2(122, 14), "계속하기", 38, () => ResumeRequested?.Invoke());
             UiButton.Create(pause, left, new Vector2(122, -62), "타이틀로", 32, () => TitleRequested?.Invoke());
+#if !UNITY_WEBGL || UNITY_EDITOR
             UiButton.Create(pause, left, new Vector2(122, -132), "끝내기", 32, () => QuitRequested?.Invoke());
+#endif
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-            _titleDisplay = UiButton.Create(title, menu, new Vector2(-190, -285), "화면 전환", 28, SwitchDisplay);
+            _titleDisplay = UiButton.Create(title, menu, new Vector2(-190, -360), "화면 전환", 28, SwitchDisplay);
             _pauseDisplay = UiButton.Create(pause, left, new Vector2(122, -202), "화면 전환", 28, SwitchDisplay);
 #endif
 
@@ -171,9 +181,14 @@ namespace Dawn
             _black = black.gameObject.AddComponent<Image>();
             _black.color = Color.black;
             _black.raycastTarget = false;
+            Chat = new ChatBox(_canvas, Game.Config.chat);
         }
 
-        public void Show(Panel panel) => Current = panel;
+        public void Show(Panel panel)
+        {
+            Current = panel;
+            Sound.Show(false);
+        }
 
         public void FadeTo(float black, float seconds)
         {
@@ -265,6 +280,7 @@ namespace Dawn
             Panels(_results, Panel.Results, raw);
             TickReticle();
 
+            Chat.Tick(raw);
             Hud.Tick(raw);
             Numbers.Tick(raw);
         }
@@ -272,7 +288,7 @@ namespace Dawn
         private void TickReticle()
         {
             Mouse mouse = Mouse.current;
-            bool fighting = Game.Director.State == GameState.Fighting && Current == Panel.None && mouse != null;
+            bool fighting = Game.Director.State == GameState.Fighting && Current == Panel.None && !Chat.Busy && mouse != null;
             _reticle.enabled = fighting && Game.Input is PlayerInput;
             Cursor.visible = !_reticle.enabled;
             if (!_reticle.enabled) return;

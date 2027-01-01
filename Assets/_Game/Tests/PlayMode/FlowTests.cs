@@ -92,6 +92,59 @@ namespace Dawn.Tests
         }
 
         [UnityTest]
+        public IEnumerator ChatStopsTheWorldAndTheSecretWordShowsThePicture()
+        {
+            yield return StartFight();
+            yield return Pass(1);
+            ChatBox chat = Game.Ui.Chat;
+            chat.Open();
+            foreach (char c in "hi") chat.Type(c);
+            yield return null;
+            Assert.IsTrue(Game.Time.Paused);
+            chat.Submit();
+            Assert.IsFalse(chat.Busy, "다른 말에는 그림이 뜨지 않는다");
+
+            chat.Open();
+            foreach (char c in Game.Config.chat.secretWord) chat.Type(c);
+            chat.Submit();
+            yield return null;
+            Assert.IsTrue(chat.PictureShown);
+            Assert.IsTrue(Game.Time.Paused);
+            float time = Game.Run.PlayTime;
+            yield return Pass(Game.Config.chat.secretTime - 0.5f);
+            Assert.IsTrue(chat.PictureShown);
+            Assert.AreEqual(time, Game.Run.PlayTime);
+            yield return Pass(1);
+            Assert.IsFalse(chat.PictureShown);
+            Assert.IsFalse(Game.Time.Paused);
+            Assert.Greater(Game.Run.PlayTime, time);
+        }
+
+        [UnityTest]
+        public IEnumerator SoundSlidersChangeTheVolumeOnTheTitle()
+        {
+            yield return Load();
+            float music = Game.Audio.MusicLevel, effects = Game.Audio.SfxLevel;
+            try
+            {
+                yield return Until(() => Game.Ui.Current == Panel.Title, 5, "시작 화면");
+                Game.Ui.Sound.Show(true);
+                Game.Ui.Sound.Music.value = 3;
+                Game.Ui.Sound.Effects.value = 0;
+                Assert.AreEqual(0.3f, Game.Audio.MusicLevel, 0.001f);
+                Assert.AreEqual(0, Game.Audio.SfxLevel);
+                Game.Ui.Show(Panel.None);
+                Assert.IsFalse(Game.Ui.Sound.Shown);
+            }
+            finally
+            {
+                Game.Audio.MusicLevel = music;
+                Game.Audio.SfxLevel = effects;
+                PlayerPrefs.Save();
+            }
+        }
+
+        [UnityTest]
         public IEnumerator DashingThroughAnAttackIsAPerfectDodge()
         {
             yield return StartFight();

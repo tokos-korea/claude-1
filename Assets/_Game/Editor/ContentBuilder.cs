@@ -55,6 +55,7 @@ namespace Dawn
             config.magic = Asset<MagicStats>("Data/MagicStats", null);
             config.bosses = Bosses();
             config.feel = Asset<FeelSettings>("Data/FeelSettings", null);
+            config.chat = Asset<ChatSettings>("Data/ChatSettings", c => c.secretImage = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Resources/DawnArt/Chat523.png"));
             config.enemies = Enemies();
             config.upgrades = Upgrades();
             config.chapters = Chapters();
@@ -323,7 +324,7 @@ namespace Dawn
                 Lv(4, 45, 5, 0, 7), Lv(7, 50, 6, 0, 7), Lv(12, 55, 7, 0, 7), Lv(18, 62, 8, 0, 6.5f)),
             Upgrade(UpgradeKind.Vortex, UpgradeSlot.Spell, "밤의 소용돌이", "적을 한곳으로 끌어모은 뒤\n터진다", "#B98CFF", u => { u.secondsName = "끄는 시간"; u.damageName = "폭발 피해"; },
                 Lv(0, 50, 4, 1.6f, 10), Lv(0, 70, 5, 1.9f, 10), Lv(0, 95, 6, 2.2f, 10), Lv(0, 130, 7, 2.5f, 9)),
-            Upgrade(UpgradeKind.Crescent, UpgradeSlot.Attack, "초승달", "세 번째 베기가\n날아가는 칼날이 된다", "#FFD36B", u => { u.countName = "칼날"; u.radiusName = "크기"; },
+            Upgrade(UpgradeKind.Crescent, UpgradeSlot.Attack, "초승달", "세 번째 베기가\n날아가는 칼날이 된다", "#FFD36B", u => { u.countName = "칼날"; u.radiusName = "크기"; u.locked = true; },
                 Lv(1, 28, 1.1f), Lv(3, 30, 1.3f), Lv(5, 34, 1.6f), Lv(7, 38, 1.9f)),
             Upgrade(UpgradeKind.Thunder, UpgradeSlot.Attack, "벼락", "여러 번 맞히면\n하늘에서 벼락이 떨어진다", "#C9D4FF", u => { u.countName = "필요한 타격"; u.countUnit = "번"; },
                 Lv(8, 45, 1.8f), Lv(5, 55, 2.2f), Lv(3, 60, 2.6f), Lv(2, 60, 3)),

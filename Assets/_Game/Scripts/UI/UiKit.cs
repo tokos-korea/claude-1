@@ -21,7 +21,11 @@ namespace Dawn
         private static Sprite _star;
         private static Sprite _facet;
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+        public static Font Display => Font;
+#else
         public static Font Display => _display != null ? _display : _display = Font.CreateDynamicFontFromOSFont(new[] { "Batang", "바탕", "Malgun Gothic", "맑은 고딕" }, 64);
+#endif
         public static Sprite Star => _star != null ? _star : _star = Draw(80, p =>
             Edge(1 - Mathf.Sqrt(Mathf.Abs(p.x)) - Mathf.Sqrt(Mathf.Abs(p.y)), 80));
         public static Sprite Facet => _facet != null ? _facet : _facet = Draw(128, p =>
@@ -31,7 +35,11 @@ namespace Dawn
         private static Sprite _diamond;
         private static Sprite _fade;
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+        public static Font Font => _font != null ? _font : _font = Resources.Load<Font>("DawnWeb/NanumGothic-Bold");
+#else
         public static Font Font => _font != null ? _font : _font = Font.CreateDynamicFontFromOSFont(new[] { "Malgun Gothic", "맑은 고딕", "Segoe UI", "Arial" }, 48);
+#endif
         public static Sprite Soft => _soft != null ? _soft : _soft = Draw(64, p => Mathf.Pow(Mathf.Clamp01(1 - p.magnitude), 2));
         public static Sprite Diamond => _diamond != null ? _diamond : _diamond = Draw(48, p => Edge(0.86f - Mathf.Abs(p.x) - Mathf.Abs(p.y), 48));
         /// <summary>왼쪽이 진하고 오른쪽으로 사라지는 판.</summary>

@@ -10,6 +10,7 @@ namespace Dawn
         public string title;
         [TextArea] public string description;
         public Color color = Color.white;
+        [Tooltip("켜면 카드에 나오지 않는다")] public bool locked;
         public UpgradeLevel[] levels = System.Array.Empty<UpgradeLevel>();
 
         [Header("카드에 적는 이름 (비우면 표시하지 않음)")]
