@@ -28,6 +28,27 @@ MonoBehaviour:
   perfectWindow: 0.18
   dashCharges: 2
   dashRecharge: 0.85
+  parryWindow: 0.12
+  parryMiss: 0.38
+  parryBackDistance: 4.6
+  parryBackTime: 0.34
+  parryHop: 1.5
+  parryStance: 0.12
+  parryCuts: 3
+  parryCutGap: 0.09
+  parryCutRange: 5
+  parryWaveSpeed: 46
+  parryWaveSize: 2.6
+  parryDamage: 160
+  parryBossShare: 0.015
+  parryFinishShare: 0.55
+  parryFinishDelay: 0.16
+  parryFinishLines: 6
+  parryLineLength: 7
+  parryStagger: 0.9
+  parryGuard: 0.35
+  parryHintGap: 1.5
+  parryHintTime: 10
   combo:
   - damage: 20
     range: 3
@@ -74,6 +95,7 @@ MonoBehaviour:
   burstPerHit: 1.2
   burstPerLight: 0.8
   burstPerPerfectDodge: 14
+  burstPerParry: 20
   burstDamage: 110
   burstRadius: 9
   burstKnockback: 18

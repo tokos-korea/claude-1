@@ -7,6 +7,7 @@ namespace Dawn
     {
         private const int Directions = 16;
         private const float Margin = 0.45f;
+        private const float ParryLead = 0.07f;
 
         private float _dashWait;
         private float _confirmWait;
@@ -21,6 +22,7 @@ namespace Dawn
         public bool AttackPressed => AttackHeld;
         public bool DashPressed { get; private set; }
         public bool BurstPressed { get; private set; }
+        public bool ParryPressed { get; private set; }
         public int MagicPressed { get; private set; } = -1;
         public bool PausePressed => false;
         public bool ConfirmPressed { get; private set; }
@@ -36,7 +38,7 @@ namespace Dawn
         {
             float raw = TimeDirector.RawDelta;
             Move = Vector2.zero;
-            AttackHeld = DashPressed = BurstPressed = ConfirmPressed = false;
+            AttackHeld = DashPressed = BurstPressed = ParryPressed = ConfirmPressed = false;
             ChoicePressed = MagicPressed = -1;
             _dashWait -= dt;
             _castWait -= dt;
@@ -74,6 +76,11 @@ namespace Dawn
             float danger = Danger(me);
             _noticed = danger > 0 ? _noticed + dt : 0;
             if (_noticed <= DevOptions.BotDelay) danger = 0;
+            if (DevOptions.ParryBot && target is BossEnemy)
+            {
+                danger = 0;
+                ParryPressed = Game.Telegraphs.Soonest(me, Game.Player.HurtRadius) < ParryLead;
+            }
             Vector3 want = -me * 0.1f;
             if (target != null)
             {

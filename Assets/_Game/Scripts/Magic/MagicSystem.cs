@@ -11,7 +11,7 @@ namespace Dawn
             public Vector3 Center;
             public Color Color;
             public float Radius, Damage, Knockback, Left, Burn;
-            public bool Quiet;
+            public bool Quiet, Killed;
         }
 
         private readonly Ability[] _abilities;
@@ -110,14 +110,15 @@ namespace Dawn
             _blasts.Add(new PendingBlast { Center = center, Radius = radius, Damage = damage, Knockback = knockback, Left = delay, Quiet = true });
 
         /// <param name="burn">0보다 크면 맞은 적이 이만큼 (초당 피해) 탄다.</param>
-        public void Blast(Vector3 center, float radius, float damage, float knockback, float delay, Color color, float burn = 0) =>
-            _blasts.Add(new PendingBlast { Center = center, Radius = radius, Damage = damage, Knockback = knockback, Left = delay, Color = color, Burn = burn });
+        /// <param name="killed">쓰러진 적이 터지는 것이면 true.</param>
+        public void Blast(Vector3 center, float radius, float damage, float knockback, float delay, Color color, float burn = 0, bool killed = false) =>
+            _blasts.Add(new PendingBlast { Center = center, Radius = radius, Damage = damage, Knockback = knockback, Left = delay, Color = color, Burn = burn, Killed = killed });
 
         private void Explode(PendingBlast blast)
         {
             if (!blast.Quiet)
             {
-                Game.Fx.Blast(blast.Center, blast.Radius, blast.Color);
+                Game.Fx.Blast(blast.Center, blast.Radius, blast.Color, blast.Killed);
                 Game.Camera.Shake(_stats.blastShake);
             }
             bool hit = false;

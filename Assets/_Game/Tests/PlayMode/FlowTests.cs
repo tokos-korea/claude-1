@@ -131,13 +131,13 @@ namespace Dawn.Tests
             try
             {
                 yield return Until(() => Game.Ui.Current == Panel.Title, 5, "시작 화면");
-                Game.Ui.Sound.Show(true);
-                Game.Ui.Sound.Music.value = 3;
-                Game.Ui.Sound.Effects.value = 0;
+                Game.Ui.Settings.Show(true);
+                Game.Ui.Settings.Music.value = 3;
+                Game.Ui.Settings.Effects.value = 0;
                 Assert.AreEqual(0.3f, Game.Audio.MusicLevel, 0.001f);
                 Assert.AreEqual(0, Game.Audio.SfxLevel);
                 Game.Ui.Show(Panel.None);
-                Assert.IsFalse(Game.Ui.Sound.Shown);
+                Assert.IsFalse(Game.Ui.Settings.Shown);
             }
             finally
             {
@@ -285,6 +285,145 @@ namespace Dawn.Tests
             yield return Until(() => !Game.Player.HurtGuarded || Game.Player.Health.Current < 2, 0.5f, "무적 끝");
         }
 
+        private static IEnumerator StartBoss(System.Action<BossEnemy> ready)
+        {
+            DevOptions.Upgrades = "Meteor1";
+            yield return Load(1, Boss);
+            _input = new ScriptedInput();
+            Game.Input = _input;
+            yield return Pass(1);
+            _input.Confirm = true;
+            yield return Until(() => Game.Director.State == GameState.Fighting, 40, "보스전 시작");
+            var boss = (BossEnemy)Game.Enemies[0];
+            yield return NextTo(boss, 4);
+            ready(boss);
+        }
+
+        [UnityTest]
+        public IEnumerator ParryingABossLeapsBackAndCutsIt()
+        {
+            BossEnemy boss = null;
+            yield return StartBoss(b => boss = b);
+            float health = boss.Health.Current, gap = CombatMath.Flat(boss.Position - Game.Player.Position).magnitude;
+            _input.Parry = true;
+            yield return null;
+            Assert.IsTrue(Game.Player.Parrying);
+            Assert.IsTrue(Game.Player.TryHurt(Vector3.back, false, boss), "튕겨낸 탄은 사라진다");
+            Assert.AreEqual(1, Game.Run.Parries);
+            Assert.AreEqual(3, Game.Player.Health.Current);
+            Assert.IsTrue(Game.Player.Countering);
+            Assert.IsFalse(Game.Player.TryHurt(Vector3.back, false, boss), "한 번에 한 번만");
+            yield return Until(() => Game.Player.Countering == false, 4, "검격 끝");
+            Assert.Greater(CombatMath.Flat(boss.Position - Game.Player.Position).magnitude, gap + 1, "뒤로 물러난다");
+            yield return Pass(0.8f);
+            PlayerStats stats = Game.Config.player;
+            Assert.AreEqual(health - stats.parryDamage - boss.Health.Max * stats.parryBossShare, boss.Health.Current, 1, "검격의 피해");
+            Assert.AreEqual(1, Game.Run.Parries);
+        }
+
+        [UnityTest]
+        public IEnumerator BadlyTimedParryGetsHitAndCannotBeMashed()
+        {
+            BossEnemy boss = null;
+            yield return StartBoss(b => boss = b);
+            PlayerStats stats = Game.Config.player;
+            _input.Parry = true;
+            yield return null;
+            for (float t = 0; t < stats.parryWindow + 0.03f; t += Time.deltaTime)
+            {
+                _input.Parry = _input.Dash = true;
+                yield return null;
+            }
+            Assert.IsFalse(Game.Player.Parrying, "굳어 있는 동안 다시 눌러도 막지 못한다");
+            Assert.IsFalse(Game.Player.Dodging, "굳어 있는 동안 회피할 수 없다");
+            Assert.IsTrue(Game.Player.TryHurt(Vector3.back, false, boss));
+            Assert.AreEqual(2, Game.Player.Health.Current);
+            Assert.AreEqual(0, Game.Run.Parries);
+        }
+
+        [UnityTest]
+        public IEnumerator BossBodyTouchCannotBeParried()
+        {
+            BossEnemy boss = null;
+            yield return StartBoss(b => boss = b);
+            _input.Parry = true;
+            yield return null;
+            Assert.IsTrue(Game.Player.TryHurt(Vector3.back, true, boss));
+            Assert.AreEqual(2, Game.Player.Health.Current);
+            Assert.AreEqual(0, Game.Run.Parries);
+        }
+
+        [UnityTest]
+        public IEnumerator MonstersCannotBeParried()
+        {
+            DevOptions.EmptyWaves = true;
+            yield return StartFight();
+            Enemy enemy = Game.Horde.Spawn(EnemyKind.Brute, Vector3.forward * 5);
+            yield return Until(() => enemy.Targetable, 3, "적 등장");
+            enemy.Freeze(20);
+            _input.Parry = true;
+            yield return null;
+            Assert.IsFalse(Game.Player.Parrying);
+            Assert.IsTrue(Game.Player.TryHurt(Vector3.back, false, enemy));
+            Assert.AreEqual(2, Game.Player.Health.Current);
+        }
+
+        [UnityTest]
+        public IEnumerator ParryingABossBodyAttackMakesItReelAndStopsTheCharge()
+        {
+            DevOptions.Upgrades = "Meteor1";
+            yield return Load(2, Boss);
+            _input = new ScriptedInput();
+            Game.Input = _input;
+            yield return Pass(1);
+            _input.Confirm = true;
+            yield return Until(() => Game.Director.State == GameState.Fighting, 40, "보스전 시작");
+            var boss = (BossEnemy)Game.Enemies[0];
+            BossStats stats = boss.Stats;
+            foreach (BossPattern pattern in new[] { BossPattern.Leap, BossPattern.Charges })
+            {
+                yield return Until(() => boss.Pattern != pattern && !boss.Reeling, 40, "다른 공격");
+                while (boss.Pattern != pattern || boss.Reeling)
+                {
+                    Game.Hazards.Clear();
+                    Game.Player.Health.Refill();
+                    yield return null;
+                }
+                Vector3 inward = CombatMath.FlatDirection(-boss.Position, Vector3.back);
+                Game.Player.Place(boss.Position + inward * 7, -inward);
+                int before = Game.Run.Parries;
+                Vector3 last = boss.Position;
+                for (float t = 0; t < 4 && Game.Run.Parries == before; t += Time.deltaTime)
+                {
+                    Game.Hazards.Clear();
+                    Game.Player.Health.Refill();
+                    float distance = CombatMath.Flat(boss.Position - Game.Player.Position).magnitude;
+                    bool rushing = (boss.Position - last).magnitude > 0.5f;
+                    last = boss.Position;
+                    _input.Parry = pattern == BossPattern.Leap
+                        ? Game.Telegraphs.Soonest(Game.Player.Position, Game.Player.HurtRadius) < 0.07f
+                        : rushing && distance < stats.chargeWidth + stats.chargeSpeed * 0.1f;
+                    yield return null;
+                }
+                Assert.AreEqual(before + 1, Game.Run.Parries, $"{pattern} 패링");
+                Assert.IsTrue(boss.Reeling, $"{pattern} 뒤에 휘청인다");
+                Vector3 stopped = boss.Position;
+                yield return Pass(0.5f);
+                Assert.Less((boss.Position - stopped).magnitude, 1.5f, "돌진이 멈춘다");
+            }
+        }
+
+        /// <summary>실제 보스의 공격을 예고만 보고 튕겨낸다.</summary>
+        [UnityTest]
+        public IEnumerator RealBossAttacksCanBeParriedByWatchingTheWarning()
+        {
+            DevOptions.ParryBot = true;
+            DevOptions.Upgrades = "Meteor1";
+            yield return Load(1, Boss);
+            yield return Until(() => Game.Enemies.Count > 0 && Game.Enemies[0] is BossEnemy && Game.Run.Parries >= 3, 90, "패링 3번");
+            Assert.Less(Game.Enemies[0].Health.Ratio, 1);
+        }
+
         [UnityTest]
         public IEnumerator TouchingAMonsterDoesNotHurt()
         {
@@ -296,6 +435,44 @@ namespace Dawn.Tests
             enemy.Freeze(20);
             yield return Pass(1);
             Assert.AreEqual(3, Game.Player.Health.Current);
+        }
+
+        [UnityTest]
+        public IEnumerator LeanModeStopsPiecesWhenMonstersFall()
+        {
+            DevOptions.EmptyWaves = true;
+            yield return StartFight();
+            bool before = Game.Fx.Lean;
+            try
+            {
+                ParticleSystem debris = GameObject.Find("Debris").GetComponent<ParticleSystem>();
+                ParticleSystem sparks = GameObject.Find("Sparks").GetComponent<ParticleSystem>();
+                Game.Fx.Lean = false;
+                foreach (bool lean in new[] { true, false })
+                {
+                    // 켤 때는 일시정지 메뉴, 끌 때는 설정 창의 버튼을 쓴다.
+                    (lean ? Game.Ui.PauseLean : Game.Ui.Settings.Lean).Clicked();
+                    Assert.AreEqual(lean, Game.Fx.Lean);
+                    foreach (EnemyKind kind in new[] { EnemyKind.Shade, EnemyKind.Brute, EnemyKind.Bomber, EnemyKind.Splitter })
+                        foreach (Hit hit in new[] { Hit.Sword(9999, Vector3.forward, 1, true), Hit.Spell(9999, Vector3.forward, 1), Hit.Touch(9999, Vector3.forward) })
+                        {
+                            Enemy enemy = Game.Horde.Spawn(kind, Vector3.forward * 4);
+                            yield return Until(() => enemy.Targetable, 3, "적 등장");
+                            debris.Clear();
+                            sparks.Clear();
+                            enemy.TakeHit(hit);
+                            Assert.IsTrue(enemy.Health.Dead);
+                            Assert.AreEqual(lean, debris.particleCount == 0, $"{kind} 파편");
+                            Assert.AreEqual(lean, sparks.particleCount == 0, $"{kind} 불꽃");
+                            Game.Horde.Clear();
+                        }
+                }
+            }
+            finally
+            {
+                Game.Fx.Lean = before;
+                PlayerPrefs.Save();
+            }
         }
 
         [UnityTest]

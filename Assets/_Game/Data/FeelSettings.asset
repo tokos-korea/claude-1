@@ -19,6 +19,14 @@ MonoBehaviour:
   perfectDodgeScale: 0.3
   perfectDodgeTime: 0.55
   hurtHitStop: 0.1
+  parryHitStop: 0.16
+  parrySlowScale: 0.42
+  parrySlowTime: 0.66
+  parryShake: 0.75
+  parryZoom: 5
+  parryFlash: 0.45
+  parryDrain: 0.6
+  parryFinishStop: 0.13
   cameraPitch: 56
   cameraDistance: 24.5
   cameraFov: 34

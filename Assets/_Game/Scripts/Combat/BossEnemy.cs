@@ -8,7 +8,7 @@ namespace Dawn
     /// </summary>
     public sealed partial class BossEnemy : Enemy
     {
-        private enum Pose { Rest, Raise, Slam, Aim, Thrust, Cast }
+        private enum Pose { Rest, Raise, Slam, Aim, Thrust, Cast, Reel }
 
         private readonly BossStats _stats;
         private readonly Color _color;
@@ -31,7 +31,12 @@ namespace Dawn
         /// <summary>플레이어가 회피로 몸에 들어왔다. 빠져나갈 때까지 닿아도 괜찮다.</summary>
         private bool _slipped;
 
+        /// <summary>몸으로 직접 때리는 순간. 이때 패링당하면 휘청인다.</summary>
+        private bool _striking;
+
         public bool PhaseTwo => _phaseTwo;
+        /// <summary>패링당해 휘청이는 중.</summary>
+        public bool Reeling => _pose == Pose.Reel;
         public BossStats Stats => _stats;
         /// <summary>지금 쓰는 공격.</summary>
         public BossPattern Pattern { get; private set; }
@@ -67,6 +72,28 @@ namespace Dawn
             _touchWait -= dt;
             if (TouchHurts && touching && !_slipped)
                 player.TryHurt(CombatMath.FlatDirection(player.Position - Position, Facing), true);
+        }
+
+        protected override bool HurtInDanger()
+        {
+            _striking = true;
+            bool hit = base.HurtInDanger();
+            _striking = false;
+            return hit;
+        }
+
+        /// <summary>
+        /// 플레이어가 공격을 튕겨냈다. 몸으로 때린 것이면 휘청이며 다음 행동이 늦어진다.
+        /// 멀리서 온 공격은 이미 그려 둔 예고와 어긋나지 않게 순서를 그대로 둔다.
+        /// </summary>
+        public void OnParried(float stagger)
+        {
+            Flinch();
+            if (!_striking) return;
+            _dashing = false;
+            Velocity = Vector3.zero;
+            _pose = Pose.Reel;
+            _wait += stagger * Pace;
         }
 
         protected override void Think(float dt)
@@ -166,7 +193,7 @@ namespace Dawn
                 if (_phaseTwo)
                     for (int i = 0; i < _stats.eruptions; i++)
                     {
-                        Game.Hazards.Add(Game.Telegraphs.Circle(Game.Player.Position, _stats.eruptionRadius, _stats.eruptionDelay), HazardStyle.Slam, _color);
+                        Game.Hazards.Add(Game.Telegraphs.Circle(Game.Player.Position, _stats.eruptionRadius, _stats.eruptionDelay), HazardStyle.Slam, _color, this);
                         yield return _stats.eruptionInterval * Pace;
                     }
                 yield return n == leaps - 1 ? _stats.slamRecover : 0.3f;
@@ -264,7 +291,7 @@ namespace Dawn
                 for (int i = 0; i < _stats.orbsPerVolley; i++)
                 {
                     Vector3 direction = Quaternion.Euler(0, offset + i * 360f / _stats.orbsPerVolley, 0) * Vector3.forward;
-                    Game.Projectiles.Fire(center + direction * 1.4f, direction * _stats.orbSpeed, reach);
+                    Game.Projectiles.Fire(center + direction * 1.4f, direction * _stats.orbSpeed, reach, this);
                 }
                 Game.Fx.Ring(Position, 5, 0.35f, _color);
                 Game.Camera.Shake(0.22f);
@@ -291,7 +318,7 @@ namespace Dawn
                     float time = (_stats.ringWindup + i * _stats.ringInterval) / Pace;
                     float inner = i * _stats.ringWidth, outer = inner + _stats.ringWidth;
                     Telegraph warning = i == 0 ? Game.Telegraphs.Circle(Position, outer, time) : Game.Telegraphs.Ring(Position, inner, outer, time);
-                    Game.Hazards.Add(warning, HazardStyle.Ring, _color);
+                    Game.Hazards.Add(warning, HazardStyle.Ring, _color, this);
                 }
                 yield return _stats.ringWindup + _stats.rings * _stats.ringInterval;
             }
@@ -312,7 +339,7 @@ namespace Dawn
                 for (int i = 0; i < _stats.beamLines; i++)
                 {
                     Vector3 direction = Quaternion.Euler(0, angle + i * 180f / _stats.beamLines, 0) * Vector3.forward;
-                    Game.Hazards.Add(Game.Telegraphs.Line(Position - direction * reach, direction, reach * 2, _stats.beamWidth, _stats.beamWindup / Pace), HazardStyle.Beam, _color);
+                    Game.Hazards.Add(Game.Telegraphs.Line(Position - direction * reach, direction, reach * 2, _stats.beamWidth, _stats.beamWindup / Pace), HazardStyle.Beam, _color, this);
                 }
                 Game.Audio.Play(Sfx.Warn, 0.6f, 0.05f);
                 angle += 90f / _stats.beamLines;
@@ -336,7 +363,7 @@ namespace Dawn
                 // 셋 중 하나는 플레이어 발밑이라 멈춰 있을 수 없다.
                 Vector2 random = Random.insideUnitCircle * (Game.Arena.Radius - 1);
                 Vector3 spot = i % 3 == 0 ? Game.Player.Position : new Vector3(random.x, 0, random.y);
-                Game.Hazards.Add(Game.Telegraphs.Circle(spot, _stats.rainRadius, _stats.rainWindup), HazardStyle.Slam, _color);
+                Game.Hazards.Add(Game.Telegraphs.Circle(spot, _stats.rainRadius, _stats.rainWindup), HazardStyle.Slam, _color, this);
                 yield return _stats.rainInterval;
             }
             yield return _stats.rainWindup;
@@ -363,7 +390,7 @@ namespace Dawn
                     {
                         Vector3 spot = Position + direction * (Radius + _stats.crackRadius + i * _stats.crackGap);
                         if (spot.magnitude > Game.Arena.Radius + 0.5f) break;
-                        Game.Hazards.Add(Game.Telegraphs.Circle(spot, _stats.crackRadius, _stats.crackWindup / Pace + i * _stats.crackInterval), HazardStyle.Slam, _color);
+                        Game.Hazards.Add(Game.Telegraphs.Circle(spot, _stats.crackRadius, _stats.crackWindup / Pace + i * _stats.crackInterval), HazardStyle.Slam, _color, this);
                     }
                 }
                 Game.Audio.Play(Sfx.Warn, 0.8f, 0.05f);
@@ -446,10 +473,10 @@ namespace Dawn
 
         protected override void AnimateParts(float dt)
         {
-            float k = 1 - Mathf.Exp(-(_pose == Pose.Slam || _pose == Pose.Thrust ? 34 : 9) * dt);
+            float k = 1 - Mathf.Exp(-(_pose == Pose.Slam || _pose == Pose.Thrust || _pose == Pose.Reel ? 34 : 9) * dt);
             _spin += dt * (_pose == Pose.Cast ? 260 : _phaseTwo ? 70 : 28);
             float hover = Mathf.Sin(Clock * 1.7f) * 0.09f;
-            float lean = _pose switch { Pose.Raise => -20, Pose.Slam => 38, Pose.Aim => -12, Pose.Thrust => 44, Pose.Cast => -14, _ => 5 };
+            float lean = _pose switch { Pose.Raise => -20, Pose.Slam => 38, Pose.Aim => -12, Pose.Thrust => 44, Pose.Cast => -14, Pose.Reel => -34, _ => 5 };
             Model.Body.localPosition = new Vector3(0, 0.38f + hover, 0);
             Model.Body.localRotation = Quaternion.Slerp(Model.Body.localRotation, Quaternion.Euler(lean, 0, Mathf.Sin(Clock * 1.1f) * 2), k);
             Model.Head.localRotation = Quaternion.Slerp(Model.Head.localRotation, Quaternion.Euler(-lean * 0.7f - 9, 0, 0), k);
@@ -460,14 +487,14 @@ namespace Dawn
             {
                 Pose.Raise => new Vector3(0.6f, 2.5f, -0.1f), Pose.Slam => new Vector3(0.35f, 0.7f, 1.1f),
                 Pose.Aim => new Vector3(0.9f, 1.4f, -0.7f), Pose.Thrust => new Vector3(0.35f, 1.1f, 1.3f),
-                Pose.Cast => new Vector3(1.35f, 2.15f, 0.1f), _ => new Vector3(1.16f, 1.19f, 0.53f)
+                Pose.Cast => new Vector3(1.35f, 2.15f, 0.1f), Pose.Reel => new Vector3(1.5f, 1.9f, -0.7f), _ => new Vector3(1.16f, 1.19f, 0.53f)
             };
             Vector3 left = _pose switch
             {
                 Pose.Raise => new Vector3(-0.6f, 2.45f, -0.1f), Pose.Slam => new Vector3(-0.35f, 0.7f, 1.05f),
-                Pose.Cast => new Vector3(-1.35f, 2.15f, 0.1f), Pose.Thrust => new Vector3(-0.9f, 1.2f, -0.4f), _ => new Vector3(-0.98f, 1.3f, 0.32f)
+                Pose.Cast => new Vector3(-1.35f, 2.15f, 0.1f), Pose.Thrust => new Vector3(-0.9f, 1.2f, -0.4f), Pose.Reel => new Vector3(-1.45f, 1.6f, -0.6f), _ => new Vector3(-0.98f, 1.3f, 0.32f)
             };
-            float glaive = _pose switch { Pose.Raise => -112, Pose.Slam => 34, Pose.Aim => 4, Pose.Thrust => -26, Pose.Cast => -92, _ => -58 };
+            float glaive = _pose switch { Pose.Raise => -112, Pose.Slam => 34, Pose.Aim => 4, Pose.Thrust => -26, Pose.Cast => -92, Pose.Reel => -128, _ => -58 };
             Model.RightArm.localPosition = Vector3.Lerp(Model.RightArm.localPosition, right + Vector3.up * hover, k);
             Model.LeftArm.localPosition = Vector3.Lerp(Model.LeftArm.localPosition, left - Vector3.up * hover, k);
             Model.Weapon.localRotation = Quaternion.Slerp(Model.Weapon.localRotation, Quaternion.Euler(glaive, _pose == Pose.Rest ? 14 : 0, 0), k);

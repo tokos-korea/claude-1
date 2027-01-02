@@ -14,7 +14,7 @@ namespace Dawn
         public override void OnKill(Enemy enemy)
         {
             if (Level.radius <= 0 || !enemy.Burning) return;
-            Game.Magic.Blast(enemy.Position, Level.radius, Level.damage * Stats.emberBlast, 6, 0.1f, Fire, Level.damage);
+            Game.Magic.Blast(enemy.Position, Level.radius, Level.damage * Stats.emberBlast, 6, 0.1f, Fire, Level.damage, true);
         }
     }
 }

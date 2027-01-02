@@ -15,13 +15,15 @@ namespace Dawn
             public AttackShape Shape;
             public HazardStyle Style;
             public Color Color;
+            public Enemy Owner;
             public float Left;
         }
 
         private readonly List<Item> _items = new List<Item>();
 
-        public void Add(Telegraph warning, HazardStyle style, Color color) =>
-            _items.Add(new Item { Warning = warning, Shape = warning.Shape, Style = style, Color = color, Left = warning.Duration });
+        /// <param name="owner">때리는 적. 보스의 공격은 패링할 수 있다.</param>
+        public void Add(Telegraph warning, HazardStyle style, Color color, Enemy owner = null) =>
+            _items.Add(new Item { Warning = warning, Shape = warning.Shape, Style = style, Color = color, Owner = owner, Left = warning.Duration });
 
         public void Tick(float dt)
         {
@@ -41,7 +43,7 @@ namespace Dawn
             AttackShape shape = item.Shape;
             PlayerController player = Game.Player;
             if (shape.Contains(player.Position, player.HurtRadius))
-                player.TryHurt(shape.Kind == ShapeKind.Line ? Vector3.Cross(Vector3.up, shape.Direction) : CombatMath.FlatDirection(player.Position - shape.Origin, Vector3.back));
+                player.TryHurt(shape.Kind == ShapeKind.Line ? Vector3.Cross(Vector3.up, shape.Direction) : CombatMath.FlatDirection(player.Position - shape.Origin, Vector3.back), false, item.Owner);
             switch (item.Style)
             {
                 case HazardStyle.Beam:

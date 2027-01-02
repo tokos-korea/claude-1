@@ -14,6 +14,7 @@ namespace Dawn
             public Vector3 Position, Velocity;
             public float Life, Trail;
             public bool Active;
+            public Enemy Owner;
         }
 
         private const float Radius = 0.3f;
@@ -38,7 +39,8 @@ namespace Dawn
         public const float LaneWidth = Radius;
 
         /// <param name="range">예고선의 길이. 그보다 멀리 날아가지 않는다.</param>
-        public void Fire(Vector3 position, Vector3 velocity, float range)
+        /// <param name="owner">쏜 적. 보스의 탄은 패링할 수 있다.</param>
+        public void Fire(Vector3 position, Vector3 velocity, float range, Enemy owner = null)
         {
             Shot shot = null;
             foreach (Shot candidate in _shots)
@@ -58,6 +60,7 @@ namespace Dawn
             shot.Velocity = velocity;
             shot.Life = range / Mathf.Max(0.1f, velocity.magnitude);
             shot.Active = true;
+            shot.Owner = owner;
             shot.Object.transform.SetPositionAndRotation(position, Quaternion.LookRotation(velocity));
             shot.Object.SetActive(true);
         }
@@ -101,7 +104,7 @@ namespace Dawn
                 }
                 Vector3 d = flat - player.Position;
                 float reach = Radius + player.HurtRadius;
-                if (d.x * d.x + d.z * d.z < reach * reach && player.TryHurt(shot.Velocity.normalized)) Pop(shot);
+                if (d.x * d.x + d.z * d.z < reach * reach && player.TryHurt(shot.Velocity.normalized, false, shot.Owner)) Pop(shot);
             }
         }
 

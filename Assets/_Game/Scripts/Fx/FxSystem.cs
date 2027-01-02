@@ -32,6 +32,7 @@ namespace Dawn
         }
 
         private const float GhostLife = 0.32f;
+        private const string LeanKey = "dawn.lean";
         private static readonly int ProgressId = Shader.PropertyToID("_Progress");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
         private static readonly int CoreId = Shader.PropertyToID("_CoreColor");
@@ -55,6 +56,14 @@ namespace Dawn
         private int _nextSlash;
         private int _nextGhost;
         private int _nextStreak;
+        private bool _lean = PlayerPrefs.GetInt(LeanKey, 0) == 1;
+
+        /// <summary>최적화 모드. 켜면 적이 쓰러질 때 파편과 불꽃이 튀지 않는다. 다음에 켜도 남는다.</summary>
+        public bool Lean
+        {
+            get => _lean;
+            set => PlayerPrefs.SetInt(LeanKey, (_lean = value) ? 1 : 0);
+        }
 
         public FxSystem(GameConfig config, Transform parent)
         {
@@ -201,9 +210,9 @@ namespace Dawn
             system.Emit(p, 1);
         }
 
-        public void Hit(Vector3 position, Vector3 direction, Color color, bool heavy)
+        public void Hit(Vector3 position, Vector3 direction, Color color, bool heavy, bool killed)
         {
-            int count = heavy ? 26 : 13;
+            int count = _lean && killed ? 0 : heavy ? 26 : 13;
             for (int i = 0; i < count; i++)
             {
                 Vector3 spread = Quaternion.Euler(Random.Range(-38f, 14f), Random.Range(-46f, 46f), 0) * Vector3.forward;
@@ -213,7 +222,8 @@ namespace Dawn
             Emit(_glow, position, Vector3.zero, heavy ? 2.7f : 1.7f, 0.1f, new Color(1, 0.8f, 0.5f, 0.55f));
             Emit(_glow, position, Vector3.zero, heavy ? 1f : 0.65f, 0.06f, Color.white);
             if (heavy) Ring(position, 4.4f, 0.26f, new Color(1, 0.8f, 0.5f, 0.8f));
-            Debris(position, direction, color, heavy ? 7 : 3, 7);
+            // 앞선 타격의 파편이 공중에 남아 쓰러질 때 나온 것처럼 보이므로, 최적화 모드에서는 매번 뺀다.
+            if (!_lean) Debris(position, direction, color, heavy ? 7 : 3, 7);
             Light(position, new Color(1, 0.78f, 0.45f), heavy ? 20 : 9);
         }
 
@@ -240,13 +250,14 @@ namespace Dawn
 
         public void Death(Vector3 position, Vector3 direction, Color color, float scale)
         {
+            Ring(position, 5.5f * scale, 0.34f, color);
+            Light(position, color, 22);
+            if (_lean) return;
             Debris(position, direction, color, Mathf.RoundToInt(13 * scale), 10);
             for (int i = 0; i < 18 * scale; i++)
                 Emit(_sparks, position, (Random.onUnitSphere + Vector3.up * 0.3f + direction * 0.5f) * Random.Range(4f, 15f), Random.Range(0.1f, 0.22f), Random.Range(0.25f, 0.6f), color);
             for (int i = 0; i < 6; i++)
                 Emit(_glow, position + Random.insideUnitSphere * 0.4f * scale, Random.insideUnitSphere * 2 + Vector3.up, Random.Range(0.7f, 1.6f) * scale, Random.Range(0.2f, 0.45f), color * 0.7f);
-            Ring(position, 5.5f * scale, 0.34f, color);
-            Light(position, color, 22);
         }
 
         public void Ring(Vector3 position, float size, float life, Color color)
@@ -255,8 +266,10 @@ namespace Dawn
             Emit(_rings, position, Vector3.zero, size, life, color);
         }
 
-        public void Slam(Vector3 position, float radius, Color color)
+        /// <param name="killed">적이 쓰러지며 터지는 것이면 true.</param>
+        public void Slam(Vector3 position, float radius, Color color, bool killed = false)
         {
+            bool pieces = !_lean || !killed;
             Ring(position, radius * 2.5f, 0.42f, color);
             Ring(position, radius * 1.6f, 0.3f, Color.white * 0.8f);
             for (int i = 0; i < 26; i++)
@@ -264,9 +277,9 @@ namespace Dawn
                 float a = i / 26f * Mathf.PI * 2;
                 var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
                 Emit(_dust, position + d * radius * 0.55f + Vector3.up * 0.2f, d * Random.Range(4f, 8f) + Vector3.up * Random.Range(0.4f, 1.6f), Random.Range(1f, 2.1f), Random.Range(0.35f, 0.75f), new Color(color.r, color.g, color.b, 0.16f));
-                Emit(_sparks, position + d * 0.3f + Vector3.up * 0.2f, d * Random.Range(6f, 16f) + Vector3.up * Random.Range(2f, 9f), 0.16f, Random.Range(0.25f, 0.5f), color);
+                if (pieces) Emit(_sparks, position + d * 0.3f + Vector3.up * 0.2f, d * Random.Range(6f, 16f) + Vector3.up * Random.Range(2f, 9f), 0.16f, Random.Range(0.25f, 0.5f), color);
             }
-            Debris(position + Vector3.up * 0.2f, Vector3.up * 0.8f, color, 13, 9);
+            if (pieces) Debris(position + Vector3.up * 0.2f, Vector3.up * 0.8f, color, 13, 9);
             Light(position + Vector3.up, color, 30);
         }
 
@@ -296,7 +309,8 @@ namespace Dawn
             Emit(_sparks, position + d * r, -d * (r / 0.24f), 0.14f, 0.24f, color);
         }
 
-        public void Burst(Vector3 position, float radius)
+        /// <param name="killed">보스가 쓰러진 마무리이면 true.</param>
+        public void Burst(Vector3 position, float radius, bool killed = false)
         {
             var gold = new Color(1, 0.78f, 0.42f);
             Ring(position, radius * 2.3f, 0.6f, gold);
@@ -305,7 +319,8 @@ namespace Dawn
             // 큰 빌보드는 바닥에 잘린 선이 보이므로 바닥에 눕힌 빛을 쓴다.
             Emit(_pools, position + Vector3.up * 0.15f, Vector3.zero, radius * 2.6f, 0.4f, new Color(1, 0.6f, 0.25f, 0.42f));
             Emit(_glow, position + new Vector3(0, 2, -1.2f), Vector3.zero, 2.6f, 0.12f, new Color(1, 0.75f, 0.4f, 0.6f));
-            for (int i = 0; i < 110; i++)
+            int count = _lean && killed ? 0 : 110;
+            for (int i = 0; i < count; i++)
             {
                 float a = Random.value * Mathf.PI * 2;
                 var d = new Vector3(Mathf.Cos(a), Random.Range(0.02f, 0.4f), Mathf.Sin(a));
@@ -435,6 +450,51 @@ namespace Dawn
                 Emit(_sparks, origin + direction * Random.Range(0, length) + Vector3.up * 0.4f, Vector3.up * Random.Range(2f, 8f) + Random.insideUnitSphere * 3, 0.14f, Random.Range(0.2f, 0.45f), color);
         }
 
+        /// <summary>칼날이 번뜩이는 작은 빛.</summary>
+        public void Glint(Vector3 position, Color color)
+        {
+            Emit(_glow, position, Vector3.zero, 1.3f, 0.12f, color);
+            Cut(position, 24, 2.2f, 0.07f, 0.14f, color);
+        }
+
+        /// <summary>화면에 곧게 그어지는 베인 자국. angle은 화면 가로에서 기운 각도.</summary>
+        public void Cut(Vector3 center, float angle, float length, float width, float life, Color color)
+        {
+            Transform view = Game.Camera.Camera.transform;
+            Vector3 along = Quaternion.AngleAxis(angle, view.forward) * view.right * (length * 0.5f);
+            // 몸에 가리지 않게 화면 쪽으로 당긴다.
+            center -= view.forward * 2;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                Streak streak = TakeStreak(pass == 0 ? color : Color.white, width * (pass == 0 ? 2.6f : 1), life * (pass == 0 ? 1 : 0.8f), 2);
+                streak.Line.SetPosition(0, center - along);
+                streak.Line.SetPosition(1, center + along);
+            }
+        }
+
+        /// <summary>칼끼리 부딪힌 순간. 바로 시간이 멈추므로 불꽃을 이미 퍼진 모양으로 뿌린다.</summary>
+        public void Parry(Vector3 contact, Vector3 direction)
+        {
+            var steel = new Color(0.62f, 0.88f, 1);
+            Cut(contact, 0, 9, 0.2f, 0.2f, steel);
+            Cut(contact, 90, 6, 0.17f, 0.18f, steel);
+            Cut(contact, 38, 4, 0.1f, 0.14f, steel);
+            Cut(contact, -38, 4, 0.1f, 0.14f, steel);
+            Emit(_glow, contact, Vector3.zero, 3.4f, 0.14f, new Color(0.7f, 0.9f, 1, 0.6f));
+            Emit(_glow, contact, Vector3.zero, 1.5f, 0.09f, Color.white);
+            Ring(contact, 8, 0.34f, steel);
+            Ring(contact, 4.6f, 0.24f, Color.white);
+            Vector3 side = Vector3.Cross(Vector3.up, direction);
+            for (int i = 0; i < 54; i++)
+            {
+                Vector3 fan = side * ((i % 2 == 0 ? 1 : -1) * Random.Range(0.35f, 1f)) - direction * Random.Range(0.1f, 0.8f) + Vector3.up * Random.Range(-0.1f, 0.9f);
+                Vector3 velocity = fan.normalized * Random.Range(9f, 30f);
+                Emit(_sparks, contact + velocity * Random.Range(0.01f, 0.06f), velocity, Random.Range(0.1f, 0.24f), Random.Range(0.22f, 0.55f),
+                    Color.Lerp(new Color(1, 0.84f, 0.5f), Color.white, Random.value * 0.7f));
+            }
+            Light(contact, steel, 34);
+        }
+
         /// <summary>안쪽 반지름에서 바깥 반지름까지 퍼지는 물결.</summary>
         public void Wave(Vector3 center, float inner, float outer, Color color)
         {
@@ -453,13 +513,14 @@ namespace Dawn
         }
 
         /// <summary>플레이어 마법이 터질 때.</summary>
-        public void Blast(Vector3 center, float radius, Color color)
+        /// <param name="killed">쓰러진 적이 터지는 것이면 true.</param>
+        public void Blast(Vector3 center, float radius, Color color, bool killed = false)
         {
             Ring(center, radius * 2.4f, 0.4f, color);
             Ring(center, radius * 1.5f, 0.28f, Color.white * 0.8f);
             Glow(center, radius * 2.6f, 0.32f, new Color(color.r, color.g, color.b, 0.5f));
             Emit(_glow, center + Vector3.up * 0.8f, Vector3.zero, Mathf.Min(3, radius * 1.2f), 0.12f, new Color(color.r, color.g, color.b, 0.6f));
-            int count = Mathf.Clamp(Mathf.RoundToInt(radius * 11), 14, 48);
+            int count = _lean && killed ? 0 : Mathf.Clamp(Mathf.RoundToInt(radius * 11), 14, 48);
             for (int i = 0; i < count; i++)
             {
                 float a = Random.value * Mathf.PI * 2;

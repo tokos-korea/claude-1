@@ -196,6 +196,17 @@ namespace Dawn.Tests
         }
 
         [Test]
+        public void ParryIsStricterThanAPerfectDodgeAndCannotBeMashed()
+        {
+            PlayerStats stats = Config.player;
+            Assert.GreaterOrEqual(stats.parryWindow, 0.1f, "사람이 맞출 수 있어야 한다");
+            Assert.LessOrEqual(stats.parryWindow, stats.perfectWindow * 0.75f);
+            Assert.LessOrEqual(stats.parryWindow / (stats.parryWindow + stats.parryMiss), 0.3f, "마구 눌러도 대부분 빗나간다");
+            Assert.Greater(stats.parryDamage, stats.burstDamage, "더 어려우므로 완벽한 회피보다 세다");
+            Assert.LessOrEqual(Config.feel.parryHitStop + Config.feel.parrySlowTime, 1, "너무 오래 느려지지 않는다");
+        }
+
+        [Test]
         public void ChatHasSecretPictures()
         {
             CollectionAssert.AreEqual(new[] { "523", "hammol", "bong", "kingbong", "panza", "pigddak", "leesex", "bongbongbong", "jiseung" }, Config.chat.secrets.Select(s => s.word));

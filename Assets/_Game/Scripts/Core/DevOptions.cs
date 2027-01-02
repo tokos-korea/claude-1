@@ -15,6 +15,8 @@ namespace Dawn
         public static int StartWave;
         /// <summary>싸우지 않고 맞기만 한다. 피해와 쓰러짐을 확인할 때 쓴다.</summary>
         public static bool IdleBot;
+        /// <summary>자동 플레이가 보스의 공격을 피하지 않고 패링한다.</summary>
+        public static bool ParryBot;
         /// <summary>적이 저절로 나오지 않는다. 테스트가 원하는 적만 놓을 때 쓴다.</summary>
         public static bool EmptyWaves;
         /// <summary>시작할 때 가질 능력. 예: Meteor3,Orbit2. 비우면 건너뛴 전투 수만큼 자동으로 고른다.</summary>
@@ -35,7 +37,7 @@ namespace Dawn
         {
             Autoplay = false;
             StartChapter = StartWave = 0;
-            IdleBot = EmptyWaves = false;
+            IdleBot = ParryBot = EmptyWaves = false;
             Upgrades = null;
             Fast = QuitAtChapterEnd = false;
             BotDelay = 0;
@@ -64,6 +66,7 @@ namespace Dawn
                     case "-seed": if (int.TryParse(next, out int seed)) Seed = seed; break;
                     case "-botdelay": if (float.TryParse(next, NumberStyles.Float, CultureInfo.InvariantCulture, out float delay)) BotDelay = delay; break;
                     case "-idlebot": Autoplay = IdleBot = true; break;
+                    case "-parrybot": Autoplay = ParryBot = true; break;
                     case "-quitafter": if (float.TryParse(next, NumberStyles.Float, CultureInfo.InvariantCulture, out float limit)) QuitAfter = limit; break;
                     case "-capture": CaptureFolder = next; break;
                     case "-capturestep": if (float.TryParse(next, NumberStyles.Float, CultureInfo.InvariantCulture, out float step)) CaptureStep = step; break;

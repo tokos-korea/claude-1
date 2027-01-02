@@ -191,12 +191,12 @@ namespace Dawn
         }
 
         /// <summary>예고한 자리 안에 플레이어가 있으면 때린다.</summary>
-        protected bool HurtInDanger()
+        protected virtual bool HurtInDanger()
         {
             PlayerController player = Game.Player;
             foreach (AttackShape shape in Danger)
                 if (shape.Contains(player.Position, player.HurtRadius))
-                    return player.TryHurt(shape.Kind == ShapeKind.Line ? shape.Direction : CombatMath.FlatDirection(player.Position - shape.Origin, Facing));
+                    return player.TryHurt(shape.Kind == ShapeKind.Line ? shape.Direction : CombatMath.FlatDirection(player.Position - shape.Origin, Facing), false, this);
             return false;
         }
 
@@ -252,11 +252,11 @@ namespace Dawn
             _squash = Game.Feel.hitSquash * (hit.Heavy ? 1.3f : hit.Light ? 0.4f : 1);
             if (hit.Knockback > 0) _knock = hit.Direction * (hit.Knockback * (1 - Data.knockbackResist));
             Vector3 point = Center - hit.Direction * Radius * 0.5f;
-            if (hit.Light) Game.Fx.Sparkle(point, Tint, 4);
-            else Game.Fx.Hit(point, hit.Direction, Tint, hit.Heavy);
+            if (!Health.Dead && Game.Magic.Execute.Finish(this)) Health.Damage(Health.Current);
+            if (!hit.Light) Game.Fx.Hit(point, hit.Direction, Tint, hit.Heavy, Health.Dead);
+            else if (!Health.Dead || !Game.Fx.Lean) Game.Fx.Sparkle(point, Tint, 4);
             Game.Ui.Numbers.Damage(Center + Vector3.up * 0.7f, dealt, hit.Heavy);
 
-            if (!Health.Dead && Game.Magic.Execute.Finish(this)) Health.Damage(Health.Current);
             if (Health.Dead)
             {
                 Die(hit.Direction, hit.Light);
@@ -265,6 +265,13 @@ namespace Dawn
             if (hit.Light || Data.stagger <= 0 || State == Phase.Strike) return true;
             Stagger(Data.stagger * (hit.Heavy ? 1.5f : 1));
             return true;
+        }
+
+        /// <summary>피해 없이 움찔한다.</summary>
+        protected void Flinch()
+        {
+            _flash = 1;
+            _squash = Game.Feel.hitSquash * 1.3f;
         }
 
         protected void Stagger(float seconds)

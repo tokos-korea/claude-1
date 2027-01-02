@@ -19,7 +19,7 @@ namespace Dawn
             _pressure -= dt * Pace;
             if (_pressure > 0 || Game.Horde.Crowded()) return;
             _pressure = _stats.pressureInterval;
-            Game.Hazards.Add(Game.Telegraphs.Circle(Game.Player.Position, _stats.pressureRadius, _stats.pressureWindup), HazardStyle.Slam, _color);
+            Game.Hazards.Add(Game.Telegraphs.Circle(Game.Player.Position, _stats.pressureRadius, _stats.pressureWindup), HazardStyle.Slam, _color, this);
         }
 
         /// <summary>돌면서 쏘는 탄. 탄 사이의 틈을 따라 같이 돌아야 한다. 2단계에서는 중간에 방향이 바뀐다.</summary>
@@ -50,7 +50,7 @@ namespace Dawn
                     }
                     if (i < delay) continue;
                     Vector3 direction = Lane(i - delay, arm);
-                    Game.Projectiles.Fire(center + direction * 1.4f, direction * _stats.orbSpeed, reach);
+                    Game.Projectiles.Fire(center + direction * 1.4f, direction * _stats.orbSpeed, reach, this);
                 }
                 Game.Audio.Play(i < delay ? Sfx.Warn : Sfx.Shoot, 0.3f, 0.08f);
                 yield return _stats.spiralInterval;
@@ -93,7 +93,7 @@ namespace Dawn
                 for (int i = 0; i < lanes; i++)
                 {
                     Vector3 d = Aim(middle + (i - (lanes - 1) * 0.5f) * _stats.boomerangAngle);
-                    Game.Projectiles.Fire(center + d, d * _stats.boomerangSpeed, Rim(center, d));
+                    Game.Projectiles.Fire(center + d, d * _stats.boomerangSpeed, Rim(center, d), this);
                 }
                 Game.Audio.Play(Sfx.EnemySwing, 1, 0.05f);
                 yield return Mathf.Max(0.05f, longest / _stats.boomerangSpeed * Pace - _stats.boomerangWindup * 0.5f);
@@ -109,7 +109,7 @@ namespace Dawn
                 {
                     Vector3 d = Aim(middle + (i - lanes * 0.5f) * _stats.boomerangAngle);
                     float reach = Rim(center, d);
-                    Game.Projectiles.Fire(center + d * reach, -d * _stats.boomerangSpeed, reach - 1);
+                    Game.Projectiles.Fire(center + d * reach, -d * _stats.boomerangSpeed, reach - 1, this);
                 }
                 _pose = Pose.Cast;
                 Game.Audio.Play(Sfx.EnemySwing, 0.8f, 0.05f);
@@ -147,7 +147,7 @@ namespace Dawn
                 {
                     if (to <= from) return;
                     Vector3 origin = side * ((from + to) / 2) - along * reach;
-                    Game.Hazards.Add(Game.Telegraphs.Line(origin, along, reach * 2, (to - from) / 2, _stats.curtainWindup / Pace), HazardStyle.Curtain, _color);
+                    Game.Hazards.Add(Game.Telegraphs.Line(origin, along, reach * 2, (to - from) / 2, _stats.curtainWindup / Pace), HazardStyle.Curtain, _color, this);
                 }
             }
             yield return Mathf.Max(0.05f, _stats.curtainWindup - _stats.curtainInterval + 0.2f);
@@ -175,7 +175,7 @@ namespace Dawn
                     spot = Game.Arena.Resolve(Game.Player.Position * 0.5f, 1);
                 }
                 float time = _stats.safeWindup / Pace;
-                Game.Hazards.Add(Game.Telegraphs.Ring(spot, _stats.safeRadius, Game.Arena.Radius * 2, time), HazardStyle.Flood, _color);
+                Game.Hazards.Add(Game.Telegraphs.Ring(spot, _stats.safeRadius, Game.Arena.Radius * 2, time), HazardStyle.Flood, _color, this);
                 Game.Fx.Glow(spot, _stats.safeRadius * 2.4f, time, new Color(1, 0.86f, 0.5f, 0.7f));
                 Game.Audio.Play(Sfx.Bell, 0.7f, 0.04f);
                 yield return _stats.safeWindup + 0.25f;
@@ -217,7 +217,7 @@ namespace Dawn
                 for (int i = 0; i < _stats.blinkRays; i++)
                 {
                     Vector3 d = Aim(angle + i * 360f / _stats.blinkRays);
-                    Game.Hazards.Add(Game.Telegraphs.Line(landing + d, d, Rim(landing, d), _stats.pinWidth, _stats.pinWindup / Pace), HazardStyle.Sweep, _color);
+                    Game.Hazards.Add(Game.Telegraphs.Line(landing + d, d, Rim(landing, d), _stats.pinWidth, _stats.pinWindup / Pace), HazardStyle.Sweep, _color, this);
                 }
                 yield return 0.32f;
             }
@@ -250,7 +250,7 @@ namespace Dawn
                     float wish = Vector3.SignedAngle(Vector3.forward, CombatMath.FlatDirection(to, Vector3.forward), Vector3.up);
                     angles[h] = Mathf.MoveTowardsAngle(angles[h], wish, _stats.chaseTurn);
                     places[h] = Vector3.ClampMagnitude(places[h] + Aim(angles[h]) * _stats.chaseGap, Game.Arena.Radius);
-                    Game.Hazards.Add(Game.Telegraphs.Circle(places[h], _stats.chaseRadius, _stats.chaseWindup / Pace), HazardStyle.Slam, _color);
+                    Game.Hazards.Add(Game.Telegraphs.Circle(places[h], _stats.chaseRadius, _stats.chaseWindup / Pace), HazardStyle.Slam, _color, this);
                 }
                 yield return _stats.chaseInterval;
             }
@@ -271,7 +271,7 @@ namespace Dawn
                 for (int arm = 0; arm < _stats.pinArms; arm++)
                 {
                     Vector3 d = Aim(angle + arm * 360f / _stats.pinArms);
-                    Game.Hazards.Add(Game.Telegraphs.Line(Position + d * 0.8f, d, reach, _stats.pinWidth, _stats.pinWindup / Pace), HazardStyle.Sweep, _color);
+                    Game.Hazards.Add(Game.Telegraphs.Line(Position + d * 0.8f, d, reach, _stats.pinWidth, _stats.pinWindup / Pace), HazardStyle.Sweep, _color, this);
                 }
                 if (_phaseTwo && i == _stats.pinSteps / 2) turn = -turn;
                 angle += turn * _stats.pinStep;
@@ -300,7 +300,7 @@ namespace Dawn
                         if (((x + z + b) & 1) != 0) continue;
                         Vector3 spot = offset + new Vector3(x * gap, 0, z * gap);
                         if (spot.magnitude > Game.Arena.Radius) continue;
-                        Game.Hazards.Add(Game.Telegraphs.Circle(spot, _stats.checkerRadius, _stats.checkerWindup / Pace), HazardStyle.Tile, _color);
+                        Game.Hazards.Add(Game.Telegraphs.Circle(spot, _stats.checkerRadius, _stats.checkerWindup / Pace), HazardStyle.Tile, _color, this);
                     }
                 Game.Audio.Play(Sfx.Toll, 0.7f, 0.03f);
                 yield return _stats.checkerWindup;

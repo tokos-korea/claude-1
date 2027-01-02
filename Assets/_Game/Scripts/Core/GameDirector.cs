@@ -303,7 +303,8 @@ namespace Dawn
             Game.Ui.Letterbox = false;
             Game.Camera.Follow();
             Game.Ui.Hud.Visible = true;
-            Game.Ui.Hud.HintVisible = index == 0 && Game.Run.Deaths == 0;
+            Game.Ui.Hud.HintVisible = false;
+            if (index == 0 && Game.Run.Deaths == 0) Game.Ui.Hud.ShowHint(false);
 
             int first = _startWave;
             _startWave = 0;
@@ -434,7 +435,16 @@ namespace Dawn
             State = GameState.Fighting;
             yield return Wait(0.5f);
             boss.Awaken();
-            while (!_bossDefeated && !_playerDown) yield return null;
+            // 아직 한 번도 성공하지 못했으면 패링을 알려 준다.
+            if (Game.Run.Parries == 0) Game.Ui.Hud.ShowHint(true);
+            float hint = config.player.parryHintTime;
+            while (!_bossDefeated && !_playerDown)
+            {
+                hint -= Time.deltaTime;
+                if (hint <= 0 || Game.Run.Parries > 0) Game.Ui.Hud.HintVisible = false;
+                yield return null;
+            }
+            Game.Ui.Hud.HintVisible = false;
             if (_playerDown) yield break;
 
             State = GameState.Cinematic;
@@ -461,7 +471,7 @@ namespace Dawn
                 }
                 yield return null;
             }
-            Game.Fx.Burst(boss.Position, 12);
+            Game.Fx.Burst(boss.Position, 12, true);
             Game.Screen.Flash(1.6f);
             Game.Audio.Play(Sfx.Burst);
             Game.Camera.Shake(1);

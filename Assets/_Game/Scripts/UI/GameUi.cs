@@ -34,6 +34,7 @@ namespace Dawn
         private static void SwitchDisplay() => SetFullscreen(!Screen.fullScreen);
 #endif
         private readonly Image _black;
+        private readonly Image _white;
         private readonly Image _barTop;
         private readonly Image _barBottom;
         private readonly Image _reticle;
@@ -59,7 +60,8 @@ namespace Dawn
 
         public Hud Hud { get; }
         public ChatBox Chat { get; }
-        public SoundPanel Sound { get; }
+        public SettingsPanel Settings { get; }
+        public UiButton PauseLean { get; }
         public DamageNumbers Numbers { get; }
         public Panel Current { get; private set; }
         public bool Letterbox { get; set; }
@@ -92,6 +94,10 @@ namespace Dawn
             events.AddComponent<InputSystemUIInputModule>().AssignDefaultActions();
 
             Vector2 mid = Vector2.one / 2, left = new Vector2(0, 0.5f), top = new Vector2(0.5f, 1), bottom = new Vector2(0.5f, 0);
+            _white = UiKit.Stretch("White", _canvas).gameObject.AddComponent<Image>();
+            _white.color = Color.clear;
+            _white.raycastTarget = false;
+            _white.enabled = false;
             Numbers = new DamageNumbers(_canvas);
             Hud = new Hud(_canvas);
             _reticle = UiKit.Image("Reticle", _canvas, Vector2.zero, mid, Vector2.zero, new Vector2(46, 46), new Color(1, 0.9f, 0.7f, 0.9f), UiKit.Draw(64, p =>
@@ -138,27 +144,29 @@ namespace Dawn
             UiKit.Label("Line2", title, menu, mid, new Vector2(0, 12), new Vector2(680, 58), 31, UiKit.Ivory, TextAnchor.MiddleCenter, false, "밤을 베어, 아침을 되찾아라");
             UiKit.Flourish(title, menu, new Vector2(0, -40), 430, UiKit.Gold);
             UiButton.Create(title, menu, new Vector2(-190, -123), "시작하기", 40, () => StartRequested?.Invoke());
-            UiButton.Create(title, menu, new Vector2(-190, -210), "소리 설정", 32, () => Sound.Show(true));
+            UiButton.Create(title, menu, new Vector2(-190, -210), "설정", 32, () => Settings.Show(true));
 #if !UNITY_WEBGL || UNITY_EDITOR
             UiButton.Create(title, menu, new Vector2(-190, -285), "끝내기", 32, () => QuitRequested?.Invoke());
 #endif
             UiKit.Image("Foot", title, Vector2.zero, mid, new Vector2(380, -70), new Vector2(2850, 690), new Color(0.01f, 0.025f, 0.07f, 0.92f), UiKit.Soft);
+            UiKit.Image("FootEnd", title, Vector2.zero, mid, new Vector2(1000, 52), new Vector2(760, 200), new Color(0.01f, 0.025f, 0.07f, 0.9f), UiKit.Soft);
             UiKit.Label("Keys", title, Vector2.zero, Vector2.zero, new Vector2(65, 44), new Vector2(1300, 40), 23, new Color(0.83f, 0.89f, 1), TextAnchor.LowerLeft, false,
-                "이동  <b>WASD</b>     공격  <b>왼쪽 클릭</b>     회피  <b>Space</b>     마법  <b>Q E R</b>     새벽빛  <b>오른쪽 클릭</b>     채팅  <b>Enter</b>");
-            Sound = new SoundPanel(title, menu, new Vector2(0, -62));
+                "이동  <b>WASD</b>     공격  <b>왼쪽 클릭</b>     회피  <b>Space</b>     마법  <b>Q E R</b>     새벽빛  <b>오른쪽 클릭</b>     패링  <b>F</b>     채팅  <b>Enter</b>");
+            Settings = new SettingsPanel(title, menu, new Vector2(0, -62));
 
             RectTransform pause = UiKit.Stretch("Pause", _canvas);
             _pause = UiKit.Group(pause.gameObject);
             Image dim = UiKit.Stretch("Dim", pause).gameObject.AddComponent<Image>();
             dim.color = new Color(0.015f, 0.04f, 0.115f, 0.75f);
-            UiKit.Image("PortraitFrame", pause, left, mid, new Vector2(312, 270), new Vector2(148, 148), UiKit.Gold);
-            UiKit.Image("Warden", pause, left, mid, new Vector2(312, 270), new Vector2(144, 144), Color.white, UiKit.Portrait);
-            UiKit.Label("Heading", pause, left, mid, new Vector2(312, 134), new Vector2(540, 90), 68, UiKit.Ivory, TextAnchor.MiddleCenter, true, "잠시 멈춤");
-            UiKit.Flourish(pause, left, new Vector2(312, 76), 380, UiKit.Gold);
-            UiButton.Create(pause, left, new Vector2(122, 14), "계속하기", 38, () => ResumeRequested?.Invoke());
-            UiButton.Create(pause, left, new Vector2(122, -62), "타이틀로", 32, () => TitleRequested?.Invoke());
+            UiKit.Image("PortraitFrame", pause, left, mid, new Vector2(312, 300), new Vector2(148, 148), UiKit.Gold);
+            UiKit.Image("Warden", pause, left, mid, new Vector2(312, 300), new Vector2(144, 144), Color.white, UiKit.Portrait);
+            UiKit.Label("Heading", pause, left, mid, new Vector2(312, 168), new Vector2(540, 90), 68, UiKit.Ivory, TextAnchor.MiddleCenter, true, "잠시 멈춤");
+            UiKit.Flourish(pause, left, new Vector2(312, 112), 380, UiKit.Gold);
+            UiButton.Create(pause, left, new Vector2(122, 52), "계속하기", 38, () => ResumeRequested?.Invoke());
+            UiButton.Create(pause, left, new Vector2(122, -18), "타이틀로", 32, () => TitleRequested?.Invoke());
+            PauseLean = SettingsPanel.LeanButton(pause, left, new Vector2(122, -80));
 #if !UNITY_WEBGL || UNITY_EDITOR
-            UiButton.Create(pause, left, new Vector2(122, -132), "끝내기", 32, () => QuitRequested?.Invoke());
+            UiButton.Create(pause, left, new Vector2(122, -142), "끝내기", 32, () => QuitRequested?.Invoke());
 #endif
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             _titleDisplay = UiButton.Create(title, menu, new Vector2(-190, -360), "화면 전환", 28, SwitchDisplay);
@@ -171,10 +179,10 @@ namespace Dawn
             UiKit.Label("Heading", results, left, left, new Vector2(134, 270), new Vector2(1100, 130), 84, UiKit.Ivory, TextAnchor.MiddleLeft, true, "아침이 밝았다");
             UiKit.Flourish(results, left, new Vector2(340, 190), 470, UiKit.Gold);
             _resultNames = UiKit.Label("Names", results, left, left, new Vector2(138, 20), new Vector2(300, 280), 32, new Color(1, 0.957f, 0.863f, 0.82f), TextAnchor.MiddleLeft, false,
-                "점수<size=46>\u200A</size>\n시간\n쓰러뜨린 적\n최고 연타\n완벽한 회피\n쓰러진 횟수");
-            _resultNames.lineSpacing = 1.35f;
+                "점수<size=46>\u200A</size>\n시간\n쓰러뜨린 적\n최고 연타\n완벽한 회피\n패링\n쓰러진 횟수");
+            _resultNames.lineSpacing = 1.2f;
             _resultStats = UiKit.Label("Stats", results, left, left, new Vector2(372, 20), new Vector2(900, 280), 32, UiKit.Ivory, TextAnchor.MiddleLeft);
-            _resultStats.lineSpacing = 1.35f;
+            _resultStats.lineSpacing = 1.2f;
             UiButton.Create(results, left, new Vector2(122, -210), "타이틀로", 38, () => TitleRequested?.Invoke());
 
             RectTransform black = UiKit.Stretch("Black", _canvas);
@@ -187,8 +195,12 @@ namespace Dawn
         public void Show(Panel panel)
         {
             Current = panel;
-            Sound.Show(false);
+            Settings.Show(false);
+            PauseLean.Caption = SettingsPanel.LeanCaption;
         }
+
+        /// <summary>화면 전체가 하얗게 번쩍인다. 후처리가 없는 웹에서도 보인다.</summary>
+        public void Flash(float strength) => _white.color = new Color(0.93f, 0.97f, 1, Mathf.Max(_white.color.a, strength));
 
         public void FadeTo(float black, float seconds)
         {
@@ -237,7 +249,7 @@ namespace Dawn
         public void SetResults(RunState run)
         {
             int seconds = Mathf.RoundToInt(run.PlayTime);
-            _resultStats.text = $"<b><size=46>{run.Score:N0}</size>\n{seconds / 60}분 {seconds % 60:00}초\n{run.Kills}\n{run.BestChain}\n{run.PerfectDodges}\n{run.Deaths}</b>";
+            _resultStats.text = $"<b><size=46>{run.Score:N0}</size>\n{seconds / 60}분 {seconds % 60:00}초\n{run.Kills}\n{run.BestChain}\n{run.PerfectDodges}\n{run.Parries}\n{run.Deaths}</b>";
         }
 
         public void Tick(float raw)
@@ -257,6 +269,11 @@ namespace Dawn
             black.a = Mathf.MoveTowards(black.a, _blackGoal, raw * _blackSpeed);
             _black.color = black;
             _black.enabled = black.a > 0;
+
+            Color white = _white.color;
+            white.a = Mathf.MoveTowards(white.a * Mathf.Exp(-17 * raw), 0, raw * 0.3f);
+            _white.color = white;
+            _white.enabled = white.a > 0;
 
             _letterbox = Mathf.MoveTowards(_letterbox, Letterbox ? 1 : 0, raw * 2.2f);
             float bar = Mathf.SmoothStep(0, 1, _letterbox) * 118;

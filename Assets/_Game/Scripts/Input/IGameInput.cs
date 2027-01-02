@@ -11,6 +11,8 @@ namespace Dawn
         bool AttackPressed { get; }
         bool DashPressed { get; }
         bool BurstPressed { get; }
+        /// <summary>패링. 보스의 공격만 튕겨낼 수 있다.</summary>
+        bool ParryPressed { get; }
         /// <summary>쓰려는 마법 칸. 0~2 (Q, E, R), 누르지 않았으면 -1.</summary>
         int MagicPressed { get; }
         bool PausePressed { get; }

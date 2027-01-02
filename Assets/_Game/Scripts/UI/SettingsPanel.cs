@@ -4,39 +4,57 @@ using UnityEngine.UI;
 
 namespace Dawn
 {
-    /// <summary>시작 화면에서 여는 소리 조절 창.</summary>
-    public sealed class SoundPanel
+    /// <summary>시작 화면에서 여는 설정 창. 소리와 최적화 모드.</summary>
+    public sealed class SettingsPanel
     {
         private readonly GameObject _root;
 
         public Slider Music { get; }
         public Slider Effects { get; }
+        public UiButton Lean { get; }
         public bool Shown => _root.activeSelf;
 
-        public SoundPanel(Transform parent, Vector2 anchor, Vector2 top)
+        public SettingsPanel(Transform parent, Vector2 anchor, Vector2 top)
         {
             Vector2 mid = Vector2.one / 2, above = new Vector2(0.5f, 1);
-            Image back = UiKit.Image("SoundPanel", parent, anchor, above, top, new Vector2(620, 350), new Color(0.016f, 0.047f, 0.12f));
+            Image back = UiKit.Image("SettingsPanel", parent, anchor, above, top, new Vector2(620, 350), new Color(0.016f, 0.047f, 0.12f));
             back.raycastTarget = true;
             _root = back.gameObject;
             Transform root = back.transform;
             foreach (int side in new[] { 0, 1 })
                 UiKit.Image("Edge", root, new Vector2(0.5f, side), mid, Vector2.zero, new Vector2(620, 2), UiKit.Gold);
-            UiKit.Label("Heading", root, above, above, new Vector2(0, -18), new Vector2(400, 56), 36, UiKit.Ivory, TextAnchor.MiddleCenter, true, "소리");
-            Music = Row(root, -118, "음악", Game.Audio.MusicLevel, v => Game.Audio.MusicLevel = v);
-            Effects = Row(root, -188, "효과음", Game.Audio.SfxLevel, v =>
+            UiKit.Label("Heading", root, above, above, new Vector2(0, -18), new Vector2(400, 56), 36, UiKit.Ivory, TextAnchor.MiddleCenter, true, "설정");
+            Music = Row(root, -100, "음악", Game.Audio.MusicLevel, v => Game.Audio.MusicLevel = v);
+            Effects = Row(root, -152, "효과음", Game.Audio.SfxLevel, v =>
             {
                 Game.Audio.SfxLevel = v;
                 Game.Audio.Play(Sfx.Hit);
             });
-            UiButton.Create(root, above, new Vector2(-190, -290), "닫기", 30, () => Show(false));
+            Lean = LeanButton(root, above, new Vector2(-190, -210));
+            UiKit.Label("Hint", root, above, mid, new Vector2(0, -253), new Vector2(580, 34), 21, new Color(0.83f, 0.89f, 1), TextAnchor.MiddleCenter, false, "켜면 적이 쓰러질 때 조각과 불꽃이 튀지 않아요");
+            UiButton.Create(root, above, new Vector2(-190, -307), "닫기", 30, () => Show(false));
             _root.SetActive(false);
         }
 
         public void Show(bool shown)
         {
             if (Shown && !shown) PlayerPrefs.Save();
+            if (shown) Lean.Caption = LeanCaption;
             _root.SetActive(shown);
+        }
+
+        public static string LeanCaption => Game.Fx.Lean ? "최적화 모드  켜짐" : "최적화 모드  꺼짐";
+
+        public static UiButton LeanButton(Transform parent, Vector2 anchor, Vector2 position)
+        {
+            UiButton button = UiButton.Create(parent, anchor, position, LeanCaption, 25, null);
+            button.Clicked = () =>
+            {
+                Game.Fx.Lean = !Game.Fx.Lean;
+                PlayerPrefs.Save();
+                button.Caption = LeanCaption;
+            };
+            return button;
         }
 
         private static Slider Row(Transform parent, float y, string name, float level, Action<float> changed)

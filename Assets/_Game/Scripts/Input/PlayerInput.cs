@@ -13,6 +13,7 @@ namespace Dawn
         public bool AttackPressed { get; private set; }
         public bool DashPressed { get; private set; }
         public bool BurstPressed { get; private set; }
+        public bool ParryPressed { get; private set; }
         public int MagicPressed { get; private set; } = -1;
         public bool PausePressed { get; private set; }
         public bool ConfirmPressed { get; private set; }
@@ -25,7 +26,7 @@ namespace Dawn
             Gamepad pad = Gamepad.current;
 
             Vector2 move = Vector2.zero;
-            AttackHeld = AttackPressed = DashPressed = BurstPressed = PausePressed = ConfirmPressed = false;
+            AttackHeld = AttackPressed = DashPressed = BurstPressed = ParryPressed = PausePressed = ConfirmPressed = false;
             ChoicePressed = MagicPressed = -1;
             if (Game.Ui.Chat.Busy)
             {
@@ -41,6 +42,7 @@ namespace Dawn
                 AttackPressed |= key.jKey.wasPressedThisFrame;
                 DashPressed |= key.spaceKey.wasPressedThisFrame || key.leftShiftKey.wasPressedThisFrame;
                 BurstPressed |= key.kKey.wasPressedThisFrame;
+                ParryPressed |= key.fKey.wasPressedThisFrame;
                 if (key.qKey.wasPressedThisFrame) MagicPressed = 0;
                 if (key.eKey.wasPressedThisFrame) MagicPressed = 1;
                 if (key.rKey.wasPressedThisFrame) MagicPressed = 2;
@@ -70,6 +72,7 @@ namespace Dawn
                 AttackPressed |= pad.buttonWest.wasPressedThisFrame;
                 DashPressed |= pad.buttonSouth.wasPressedThisFrame;
                 BurstPressed |= pad.buttonNorth.wasPressedThisFrame;
+                ParryPressed |= pad.rightTrigger.wasPressedThisFrame;
                 if (pad.leftShoulder.wasPressedThisFrame) MagicPressed = 0;
                 if (pad.rightShoulder.wasPressedThisFrame) MagicPressed = 1;
                 if (pad.buttonEast.wasPressedThisFrame) MagicPressed = 2;

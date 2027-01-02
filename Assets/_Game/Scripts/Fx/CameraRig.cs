@@ -22,6 +22,8 @@ namespace Dawn
         private float _trauma;
         private Vector3 _kick;
         private float _zoom;
+        private float _holdZoom;
+        private float _holdLeft;
         private float _clock;
 
         public Camera Camera { get; }
@@ -81,6 +83,13 @@ namespace Dawn
         public void Kick(Vector3 direction, float strength) => _kick += direction * (Game.Feel.kickDistance * strength);
         public void Punch(float strength) => _zoom = Mathf.Max(_zoom, Game.Feel.zoomPunch * strength);
 
+        /// <summary>정한 시간 동안 당겨서 보여 준다.</summary>
+        public void Hold(float degrees, float seconds)
+        {
+            _holdZoom = degrees;
+            _holdLeft = seconds;
+        }
+
         public void Tick(float rawDelta)
         {
             FeelSettings feel = Game.Feel;
@@ -103,7 +112,8 @@ namespace Dawn
 
             _trauma = Mathf.Max(0, _trauma - feel.shakeDecay * rawDelta);
             _kick = Vector3.Lerp(_kick, Vector3.zero, 1 - Mathf.Exp(-13 * rawDelta));
-            _zoom = Mathf.Lerp(_zoom, 0, 1 - Mathf.Exp(-9 * rawDelta));
+            _holdLeft -= rawDelta;
+            _zoom = Mathf.Lerp(_zoom, _holdLeft > 0 ? _holdZoom : 0, 1 - Mathf.Exp(-9 * rawDelta));
 
             float shake = _trauma * _trauma;
             float s = _clock * feel.shakeFrequency;

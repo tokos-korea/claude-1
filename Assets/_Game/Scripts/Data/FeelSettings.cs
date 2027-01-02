@@ -14,6 +14,16 @@ namespace Dawn
         [Min(0)] public float perfectDodgeTime = 0.55f;
         [Min(0)] public float hurtHitStop = 0.1f;
 
+        [Header("패링")]
+        [Min(0)] public float parryHitStop = 0.16f;
+        [Range(0.05f, 1)] public float parrySlowScale = 0.42f;
+        [Min(0)] public float parrySlowTime = 0.66f;
+        [Range(0, 1)] public float parryShake = 0.75f;
+        [Range(0, 15), Tooltip("느려진 동안 화각이 줄어드는 정도")] public float parryZoom = 5;
+        [Range(0, 0.6f), Tooltip("튕겨낸 순간 화면이 하얘지는 정도")] public float parryFlash = 0.45f;
+        [Range(0, 1), Tooltip("느려진 동안 색이 빠지는 정도")] public float parryDrain = 0.6f;
+        [Min(0)] public float parryFinishStop = 0.13f;
+
         [Header("카메라")]
         [Range(20, 80)] public float cameraPitch = 51;
         [Min(1)] public float cameraDistance = 21;

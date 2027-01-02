@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace Dawn
 {
-    public sealed class PlayerController
+    public sealed partial class PlayerController
     {
-        private enum Action { Free, Windup, Swing, Recover, Dash, Cast, BurstCharge, BurstRecover, Down }
+        private enum Action { Free, Windup, Swing, Recover, Dash, Cast, BurstCharge, BurstRecover, Guard, Backstep, Stance, Counter, Down }
 
         private static readonly Color Gold = new Color(1, 0.77f, 0.42f);
 
@@ -72,6 +72,7 @@ namespace Dawn
             var root = new Color(1, 0.62f, 0.25f, 0.22f);
             var tip = new Color(1, 0.36f, 0.2f, 0.5f);
             _scarfA = new Ribbon(_model.Body, new Vector3(-0.1f, 0.96f, -0.2f), 11, 1.75f, 0.27f, root, tip, _model.Material);
+            _counter = new CounterSlash(_stats, config.slash, parent);
             _light = new GameObject("WardenLight").AddComponent<Light>();
             _light.transform.SetParent(_model.Root, false);
             _light.transform.localPosition = new Vector3(0, config.feel.playerLightHeight, 0.5f);
@@ -93,6 +94,9 @@ namespace Dawn
             _invulnerable = _dodgeWindow = _dodgeLeft = 0;
             _hurtGuard = 0;
             _freeBurst = false;
+            _parryWindow = 0;
+            _parried = null;
+            _counter.Clear();
             _attackBuffer = _dashBuffer = _magicBuffer = 0;
             _combo.Reset();
             _model.SetDissolve(0);
@@ -128,6 +132,9 @@ namespace Dawn
             _dashBuffer -= dt;
             _magicBuffer -= dt;
             _hurtGuard -= dt;
+            _parryWindow -= dt;
+            _noBossHint -= dt;
+            _counter.Tick(dt);
             _flash = Mathf.MoveTowards(_flash, 0, dt * 6);
             _squash = Mathf.Lerp(_squash, 0, 1 - Mathf.Exp(-12 * dt));
             _dashEnergy = Mathf.Min(MaxDashes, _dashEnergy + dt / _stats.dashRecharge);
@@ -153,8 +160,9 @@ namespace Dawn
                     if (Game.Magic.SpellAt(_magicSlot)?.Ready != true) Game.Ui.Hud.OnSpellDenied(_magicSlot);
                 }
                 attack = input.AttackHeld || _attackBuffer > 0;
-                bool busy = _action == Action.Dash || _action == Action.BurstCharge;
-                if (_dashBuffer > 0 && (_dashEnergy >= 1 || Game.Magic.Noon.Active) && !busy) StartDash(move);
+                bool busy = _action == Action.Dash || _action == Action.BurstCharge || _action == Action.Guard || Countering;
+                if (input.ParryPressed && !busy) StartGuard();
+                else if (_dashBuffer > 0 && (_dashEnergy >= 1 || Game.Magic.Noon.Active) && !busy) StartDash(move);
                 else if (input.BurstPressed && BurstReady && !busy) StartBurst();
                 else if (_magicBuffer > 0 && !busy && _action != Action.Swing) StartCast();
             }
@@ -209,6 +217,16 @@ namespace Dawn
                 case Action.BurstRecover:
                     control = 0.3f;
                     if (_timer <= 0) _action = Action.Free;
+                    break;
+                case Action.Guard:
+                    control = 0;
+                    if (_timer <= 0) _action = Action.Free;
+                    break;
+                case Action.Backstep:
+                case Action.Stance:
+                case Action.Counter:
+                    control = 0;
+                    TickCounter(dt);
                     break;
                 case Action.Down:
                     control = 0;
@@ -427,10 +445,16 @@ namespace Dawn
         }
 
         /// <param name="touch">공격이 아니라 몸에 닿은 것. 보스에게 돌진하기만 해도 새벽빛이 터지면 안 되므로 완벽한 회피로 치지 않는다.</param>
+        /// <param name="attacker">때린 적. 보스일 때만 패링할 수 있다.</param>
         /// <returns>공격이 닿아 사라져야 하면 true. 회피 중이면 false.</returns>
-        public bool TryHurt(Vector3 direction, bool touch = false)
+        public bool TryHurt(Vector3 direction, bool touch = false, Enemy attacker = null)
         {
             if (!Alive || !Controllable) return false;
+            if (_parryWindow > 0 && !touch && attacker is BossEnemy boss)
+            {
+                Deflect(boss);
+                return true;
+            }
             if (_dodgeWindow > 0 && !touch)
             {
                 PerfectDodge();
@@ -499,6 +523,7 @@ namespace Dawn
         {
             _scarfA.Destroy();
             _scarfB.Destroy();
+            _counter.Destroy();
             _model.Destroy();
         }
 
@@ -512,8 +537,12 @@ namespace Dawn
             root.rotation = Quaternion.Slerp(root.rotation, Quaternion.LookRotation(Facing), 1 - Mathf.Exp(-28 * dt));
             root.localScale = new Vector3(1 + _squash * 0.45f, 1 - _squash * 0.5f, 1 + _squash * 0.45f);
 
+            if (_action == Action.Backstep) Flip(root);
+            _light.transform.position = Position + Vector3.up * Game.Feel.playerLightHeight + Facing * 0.5f;
+
             float swingGoal = 62, twistGoal = 0, lift = 0.8f, bladePitch = 24;
             float follow = 14;
+            var hold = Vector3.zero;
             if (_action == Action.Windup || _action == Action.Swing || _action == Action.Recover)
             {
                 AttackStep step = _stats.combo[_step];
@@ -555,6 +584,30 @@ namespace Dawn
                 lift = _action == Action.BurstCharge ? 1.35f : 0.7f;
                 follow = 26;
             }
+            else if (_action == Action.Guard)
+            {
+                // 칼을 몸 앞에 가로로 세운다.
+                swingGoal = 82;
+                bladePitch = -14;
+                lift = 1.05f;
+                hold = new Vector3(-0.85f, 0, 0.55f);
+                follow = 70;
+            }
+            else if (_action == Action.Backstep || _action == Action.Stance)
+            {
+                swingGoal = 158;
+                twistGoal = 52;
+                bladePitch = 8;
+                lift = 0.68f;
+                follow = _action == Action.Stance ? 50 : 20;
+            }
+            else if (_action == Action.Counter)
+            {
+                swingGoal = _cut % 2 == 1 ? 135 : -135;
+                twistGoal = swingGoal * 0.3f;
+                bladePitch = 2;
+                follow = 46;
+            }
             else if (_action == Action.Down)
             {
                 swingGoal = 40;
@@ -568,10 +621,10 @@ namespace Dawn
             Quaternion weapon = Quaternion.Euler(0, _swingAngle, 0) * Quaternion.Euler(bladePitch, 0, 0);
             _model.Weapon.localRotation = Quaternion.Slerp(_model.Weapon.localRotation, weapon, _action == Action.Swing ? 1 : k);
             _model.Weapon.localScale = Vector3.one * (Game.Run.SwordRange(_stats.combo[0]) / _stats.combo[0].range);
-            _model.Weapon.localPosition = Vector3.Lerp(_model.Weapon.localPosition, new Vector3(0, lift, 0), k);
+            _model.Weapon.localPosition = Vector3.Lerp(_model.Weapon.localPosition, new Vector3(0, lift, 0) + hold, k);
 
             float bob = Mathf.Abs(Mathf.Sin(_stride)) * 0.12f * run + Mathf.Sin(_stride) * 0.025f * (1 - run);
-            float lean = _action == Action.Dash ? 38 : run * 13;
+            float lean = _action == Action.Dash ? 38 : _action == Action.Stance ? 24 : _action == Action.Counter ? 16 : run * 13;
             if (_action == Action.Down)
             {
                 bob = -0.25f;

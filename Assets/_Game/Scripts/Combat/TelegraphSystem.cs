@@ -118,11 +118,15 @@ namespace Dawn
             return danger;
         }
 
-        public bool Urgent(Vector3 point, float margin)
+        public bool Urgent(Vector3 point, float margin) => Soonest(point, margin) < 0.16f;
+
+        /// <summary>그 자리에 가장 먼저 터질 예고까지 남은 시간. 없으면 아주 큰 수.</summary>
+        public float Soonest(Vector3 point, float margin)
         {
+            float soonest = float.MaxValue;
             foreach (Telegraph item in _items)
-                if (item.Active && item.Left < 0.16f && item.Shape.Contains(point, margin)) return true;
-            return false;
+                if (item.Active && item.Left < soonest && item.Shape.Contains(point, margin)) soonest = item.Left;
+            return soonest;
         }
     }
 }

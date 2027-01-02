@@ -19,6 +19,7 @@ namespace Dawn
         public int Deaths { get; set; }
         public int HurtCount { get; set; }
         public int PerfectDodges { get; set; }
+        public int Parries { get; set; }
         public float PlayTime { get; set; }
 
         public RunState(FeelSettings feel, int maxSpells)

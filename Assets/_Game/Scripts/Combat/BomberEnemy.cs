@@ -37,7 +37,7 @@ namespace Dawn
 
         private void Explode()
         {
-            Game.Fx.Slam(Position, Data.attackRadius, Blast);
+            Game.Fx.Slam(Position, Data.attackRadius, Blast, true);
             Game.Audio.Play(Sfx.Slam, 0.7f, 0.12f);
             Game.Magic.Blast(Position, Data.attackRadius, Data.blastDamage, 10, 0.05f);
         }

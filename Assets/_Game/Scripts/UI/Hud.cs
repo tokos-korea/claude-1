@@ -40,7 +40,11 @@ namespace Dawn
         private readonly Text _bossName;
         private readonly Image _bossBar;
         private readonly Image _bossLag;
+        private const string MoveHint = "이동 <b>WASD</b>     공격 <b>왼쪽 클릭</b>     회피 <b>Space</b>     마법 <b>Q E R</b>     새벽빛 <b>오른쪽 클릭</b>";
+        private const string ParryHint = "패링 <b>F</b>     보스의 공격이 닿기 바로 직전에 누르세요";
+
         private readonly CanvasGroup _hint;
+        private readonly Text _hintText;
         private readonly RectTransform _corner;
         private float _shownScore;
         private float _chainPop;
@@ -162,8 +166,14 @@ namespace Dawn
             RectTransform hint = UiKit.Rect("Hint", root, bottom, bottom, new Vector2(0, 66), new Vector2(1000, 44));
             _hint = UiKit.Group(hint.gameObject);
             UiKit.Image("Back", hint, Vector2.one / 2, Vector2.one / 2, Vector2.zero, new Vector2(1100, 110), new Color(0, 0, 0, 0.6f), UiKit.Soft);
-            UiKit.Label("Text", hint, Vector2.one / 2, Vector2.one / 2, Vector2.zero, new Vector2(1000, 44), 25, UiKit.Ivory, TextAnchor.MiddleCenter, false,
-                "이동 <b>WASD</b>     공격 <b>왼쪽 클릭</b>     회피 <b>Space</b>     마법 <b>Q E R</b>     새벽빛 <b>오른쪽 클릭</b>");
+            _hintText = UiKit.Label("Text", hint, Vector2.one / 2, Vector2.one / 2, Vector2.zero, new Vector2(1000, 44), 25, UiKit.Ivory, TextAnchor.MiddleCenter, false, MoveHint);
+        }
+
+        /// <summary>아래쪽 조작 안내를 띄운다.</summary>
+        public void ShowHint(bool parry)
+        {
+            _hintText.text = parry ? ParryHint : MoveHint;
+            HintVisible = true;
         }
 
         public void SetPlace(string place, string wave)

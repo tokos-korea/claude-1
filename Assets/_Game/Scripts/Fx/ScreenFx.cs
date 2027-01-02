@@ -19,6 +19,8 @@ namespace Dawn
         private float _pulse;
         private float _flash;
         private float _gray;
+        private float _drain;
+        private float _drainLeft;
         private float _average = 12;
         private float _scaleWait = 4;
 
@@ -54,6 +56,13 @@ namespace Dawn
         public void Pulse(float strength) => _pulse = Mathf.Max(_pulse, strength);
         public void Flash(float strength) => _flash = Mathf.Max(_flash, strength);
 
+        /// <summary>정한 시간 동안 색을 뺀다.</summary>
+        public void Drain(float strength, float seconds)
+        {
+            _drain = strength;
+            _drainLeft = seconds;
+        }
+
         public void Tick(float raw)
         {
             FeelSettings feel = Game.Feel;
@@ -61,6 +70,9 @@ namespace Dawn
             _pulse = Mathf.Lerp(_pulse, 0, 1 - Mathf.Exp(-9 * raw));
             _flash = Mathf.Lerp(_flash, 0, 1 - Mathf.Exp(-6 * raw));
             _gray = Mathf.MoveTowards(_gray, GrayGoal, raw * 1.4f);
+
+            _drainLeft -= raw;
+            if (_drainLeft <= 0) _drain = Mathf.MoveTowards(_drain, 0, raw * 4);
 
             float beat = Danger * (0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 5.5f));
             float red = Mathf.Max(_hurt, beat * 0.6f);
@@ -70,7 +82,7 @@ namespace Dawn
             _lens.intensity.value = -_pulse * 0.13f;
             _bloom.intensity.value = feel.bloom * (1 + _flash * 1.5f);
             _color.postExposure.value = Game.Sky.Exposure + _flash * 1.1f;
-            _color.saturation.value = Mathf.Lerp(Game.Sky.Saturation, -88, _gray);
+            _color.saturation.value = Mathf.Lerp(Game.Sky.Saturation, -88, Mathf.Max(_gray, _drain));
             AdaptResolution(raw, feel);
         }
 

@@ -13,7 +13,7 @@ namespace Dawn
         public bool Finish(Enemy enemy)
         {
             if (!Owned || enemy.Health.Ratio * 100 > Level.percent || Game.Config.IsBoss(enemy.Kind)) return false;
-            Game.Magic.Blast(enemy.Position, Level.radius, Level.damage, 7, 0.08f, Dusk);
+            Game.Magic.Blast(enemy.Position, Level.radius, Level.damage, 7, 0.08f, Dusk, killed: true);
             return true;
         }
     }
